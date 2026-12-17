@@ -1,5 +1,13 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.0.1 (2026-12-17) — 다듬기 · Polish
+- 잠금 화면: 패드 조작 안내(스틱 = 마우스 · A = 클릭 · Y = 화상 키보드)가 화면 아래에 잠깐 뜸. 가이드 버튼을 누르면 다시 보여 줌.
+- 영어 화면: 잘리던 버튼 안내(Game options 등) · 라이브러리 추가 칸 이름, 번역되지 않던 "2시간 전" · "12개" 고침.
+- 안내 줄: LB · RB 를 한 표시로 묶음.
+- Lock screen: a short gamepad hint (stick = mouse, A = click, Y = on-screen keyboard) at the bottom; press Guide to show it again.
+- English UI: fixed cut-off button hints and the library "Add game" tile, and untranslated "2 h ago" and counts.
+- Hint bar: LB and RB shown as one badge.
+
 ## 1.0.0 (2026-12-17) — 첫 버전 · First release
 - 콘솔 홈: 최근 게임 · 바로 가기 · 라이브러리(Steam · Epic 자동, 직접 추가) · 설정을 게임패드로. LB/RB 탭, 큰 글씨, 다크/라이트(자동).
 - 가이드 메뉴(가이드 버튼 · Back + Start): 게임으로 돌아가기 · 화상 키보드 · 볼륨 · 밝기 · 해상도 · 이 게임 키 맵핑 · 열린 창 · 스크린샷 · 게임 닫기 · 전원.

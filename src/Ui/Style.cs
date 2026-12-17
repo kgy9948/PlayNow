@@ -91,6 +91,7 @@ namespace PlayNow
 
         public static readonly StringFormat Left = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap };
         public static readonly StringFormat Center = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap };
+        public static readonly StringFormat Fit = new StringFormat(StringFormat.GenericTypographic) { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center, FormatFlags = StringFormatFlags.NoWrap | StringFormatFlags.NoClip };
         public static readonly StringFormat Right = new StringFormat { Alignment = StringAlignment.Far, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap };
         public static readonly StringFormat Wrap = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Near, Trimming = StringTrimming.EllipsisWord };
 
@@ -132,7 +133,7 @@ namespace PlayNow
             foreach (var it in items.Reverse())
             {
                 float tw = Measure(g, it.text, f) + P(8);
-                x -= tw; Str(g, it.text, f, Sub, new RectangleF(x, area.Y, tw + P(4), area.Height));
+                x -= tw; if (it.text.Length > 0) Str(g, it.text, f, Sub, new RectangleF(x, area.Y, tw + P(4), area.Height), Fit); else x += tw - P(4);
                 float gw = it.b.Length == 1 ? P(34) : Math.Max(P(34) * 1.3f, Measure(g, it.b, F(34 * 0.42f, true)) + P(16));
                 x -= gw + P(10); Glyph(g, it.b, x, cy);
                 x -= P(34);

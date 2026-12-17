@@ -8,6 +8,7 @@
 //   서비스용 exe 는 관리자만 쓸 수 있는 ProgramData\NAMU.LABS\PlayNow\bin 에 복사해서 쓴다 (권한 상승 막기).
 using System;
 using System.ComponentModel;
+using System.Drawing;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -258,15 +259,62 @@ namespace PlayNow
             var root = new Control(); root.CreateControl();
             Hub.Post = a => { try { if (!root.IsDisposed) root.BeginInvoke(a); } catch { } };
             OskForm osk = null;
+            var hint = new LockHint();
             Hub.OnCommand = c =>
             {
-                if (c != "keyboard") return;   // 홈 · 가이드는 잠금 화면에서 쓰지 않음
+                if (c != "keyboard") { hint.Flash(); return; }   // 홈 · 가이드 대신 조작 안내만
                 if (osk == null) osk = new OskForm();
                 if (osk.Visible) osk.CloseKb(); else osk.Open();
+                hint.Hide();
             };
             Hub.Start(new SendInputSink());
+            root.BeginInvoke(new Action(() => hint.Flash(9000)));
             Application.Run();
             return 0;
+        }
+
+        /// <summary>잠금 화면 아래쪽에 잠깐 뜨는 조작 안내 (포커스를 가져가지 않음)</summary>
+        sealed class LockHint : Form
+        {
+            readonly System.Windows.Forms.Timer _t = new System.Windows.Forms.Timer();
+            public LockHint()
+            {
+                FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; TopMost = true; StartPosition = FormStartPosition.Manual;
+                BackColor = Color.FromArgb(24, 24, 30); DoubleBuffered = true;
+                _t.Tick += (s, e) => { _t.Stop(); Hide(); };
+            }
+            protected override bool ShowWithoutActivation => true;
+            protected override CreateParams CreateParams { get { var cp = base.CreateParams; cp.ExStyle |= 0x08000000 | 0x80 | 0x8; return cp; } }   // NOACTIVATE · TOOLWINDOW · TOPMOST
+            string Msg => I18n.T("PlayNow  ·  스틱 = 마우스   A = 클릭   B = 오른쪽 클릭   Y 또는 Back + Y = 화상 키보드   RS = Enter");
+            public void Flash(int ms = 5000)
+            {
+                var scr = Screen.PrimaryScreen.Bounds;
+                using (var g = CreateGraphics())
+                using (var f = new Font("Segoe UI", 13f, FontStyle.Bold))
+                {
+                    var sz = g.MeasureString(Msg, f);
+                    Size = new Size((int)sz.Width + 48, (int)sz.Height + 24);
+                }
+                Location = new Point(scr.X + (scr.Width - Width) / 2, scr.Bottom - Height - scr.Height / 12);
+                Region = new Region(Rounded(new Rectangle(0, 0, Width, Height), Height / 2));
+                if (!Visible) Show();
+                Invalidate(); _t.Stop(); _t.Interval = ms; _t.Start();
+            }
+            static System.Drawing.Drawing2D.GraphicsPath Rounded(Rectangle r, int rad)
+            {
+                var gp = new System.Drawing.Drawing2D.GraphicsPath(); int d = rad * 2;
+                gp.AddArc(r.X, r.Y, d, d, 180, 90); gp.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+                gp.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90); gp.AddArc(r.X, r.Bottom - d, d, d, 90, 90); gp.CloseFigure(); return gp;
+            }
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                e.Graphics.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
+                using (var f = new Font("Segoe UI", 13f, FontStyle.Bold))
+                using (var b = new SolidBrush(Color.FromArgb(240, 240, 245)))
+                using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+                    e.Graphics.DrawString(Msg, f, b, ClientRectangle, sf);
+                using (var p = new Pen(Color.FromArgb(0xE8, 0x4A, 0x9A), 2)) e.Graphics.DrawPath(p, Rounded(new Rectangle(1, 1, Width - 3, Height - 3), Height / 2 - 1));
+            }
         }
 
         // ── Win32 ──

@@ -366,3 +366,11 @@ Windows 가 켜지면	When Windows starts
 실행 안 함 · 자동 실행 · 관리자 권한 · 서비스(잠금 화면에서도). 관리자 권한은 확인 창이 뜹니다	Don't start · at sign-in · as administrator · service (lock screen too). Administrator options show a prompt
 서비스 방식은 로그인 전 잠금 화면 · UAC 확인 창에서도 패드로 마우스와 화상 키보드(PIN 입력)를 씁니다.	Service mode gives you a gamepad mouse and on-screen keyboard (PIN entry) on the lock screen and UAC prompts, even before sign-in.
 바꾸는 중…	Changing…
+{0}분 전	{0} min ago
+{0}시간 전	{0} h ago
+{0}일 전	{0} days ago
+{0}개월 전	{0} months ago
+{0}년 전	{0} years ago
+PlayNow  ·  스틱 = 마우스   A = 클릭   B = 오른쪽 클릭   Y 또는 Back + Y = 화상 키보드   RS = Enter	PlayNow  ·  Stick = mouse   A = click   B = right-click   Y or Back + Y = on-screen keyboard   RS = Enter
+게임 추가	Add game
+열린 창에서	from open windows

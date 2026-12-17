@@ -213,7 +213,7 @@ namespace PlayNow
             else if (_tab == 1) DrawLib(g, R);
             else DrawSettings(g, R);
             var hr = new RectangleF(St.P(60), R.Height - St.P(84), R.Width - St.P(120), St.P(56));
-            if (_tab == 0) St.Hints(g, hr, ("A", T("선택")), ("X", T("게임 옵션")), ("Y", T("새로 고침")), ("LB", ""), ("RB", T("탭")), ("B", T("닫기")));
+            if (_tab == 0) St.Hints(g, hr, ("A", T("선택")), ("X", T("게임 옵션")), ("Y", T("새로 고침")), ("LB RB", T("탭")), ("B", T("닫기")));
             else if (_tab == 1) St.Hints(g, hr, ("A", T("실행")), ("X", T("게임 옵션")), ("Y", FilterName(_filter)), ("B", T("홈")));
             else St.Hints(g, hr, ("A", T("선택")), ("◀▶", T("바꾸기")), ("B", T("뒤로")));
             St.Str(g, T("가이드 버튼 · Back + Start = 메뉴    Back + Y = 키보드"), St.F(21), St.Sub, new RectangleF(St.P(60), hr.Y, St.P(900), hr.Height));
@@ -279,7 +279,7 @@ namespace PlayNow
             float left = St.P(60);
             // 제목: 고른 칸
             string title, sub;
-            if (_row == 0 && _col0 < Recent.Count) { var gm = Recent[_col0]; title = gm.Name; sub = SourceName(gm) + (gm.Played > DateTime.MinValue ? "  ·  " + I18n.F("최근 플레이 {0}", Kit.Ago(gm.Played)) : ""); }
+            if (_row == 0 && _col0 < Recent.Count) { var gm = Recent[_col0]; title = gm.Name; sub = SourceName(gm) + (gm.Played > DateTime.MinValue ? "  ·  " + I18n.F("최근 플레이 {0}", I18n.T(Kit.Ago(gm.Played))) : ""); }
             else if (_row == 0) { title = T("라이브러리"); sub = I18n.F("게임 {0}개", _games.Count); }
             else { title = _quick[_col1].label; sub = QuickSub(_quick[_col1].id); }
             St.Str(g, title, St.F(54, true), St.Text, new RectangleF(left, St.P(140), R.Width - left * 2, St.P(80)));
@@ -304,7 +304,7 @@ namespace PlayNow
                 int ii = i;
                 _hits.Add((r, () => { _row = 0; if (_col0 == ii) PadHome(Pad.A, false); else _col0 = ii; }));
                 if (i < rec.Count) DrawTile(g, r, rec[i], f, true);
-                else DrawIconTile(g, r, Style.ILibrary, T("모든 게임"), f, I18n.F("{0}개", _games.Count));
+                else DrawIconTile(g, r, Style.ILibrary, T("모든 게임"), f, (I18n.En ? _games.Count.ToString() : _games.Count + "개"));
             }
             g.Restore(st);
             if (rec.Count == 0) St.Str(g, T("게임을 찾지 못했습니다. Steam · Epic 게임은 저절로 보이고, 다른 게임은 '라이브러리 › 열린 창에서 추가'로 넣습니다."), St.F(24), St.Sub, new RectangleF(left + wide + gap * 2 + tw, ty, R.Width - left * 2 - wide - tw - gap * 2, th), Style.Wrap);
@@ -375,7 +375,9 @@ namespace PlayNow
             St.Fill(g, r, focus ? St.Surface2 : Color.FromArgb(St.Dark ? 210 : 235, St.Surface), 14);
             if (focus) St.FocusRing(g, r, 14);
             St.Icon(g, glyph, 64, focus ? St.Accent : St.Text, new RectangleF(r.X, r.Y + r.Height * 0.28f, r.Width, St.P(90)));
-            St.Str(g, label, St.F(26, true), St.Text, new RectangleF(r.X + St.P(10), r.Y + r.Height * 0.28f + St.P(100), r.Width - St.P(20), St.P(44)), Style.Center);
+            var lf = St.F(26, true);
+            if (St.Measure(g, label, lf) > r.Width - St.P(24)) lf = St.F(21, true);
+            St.Str(g, label, lf, St.Text, new RectangleF(r.X + St.P(10), r.Y + r.Height * 0.28f + St.P(100), r.Width - St.P(20), St.P(44)), Style.Center);
             if (sub != null) St.Str(g, sub, St.F(21), St.Sub, new RectangleF(r.X + St.P(10), r.Y + r.Height * 0.28f + St.P(146), r.Width - St.P(20), St.P(36)), Style.Center);
         }
 
@@ -384,7 +386,7 @@ namespace PlayNow
             float left = St.P(60), top = St.P(150), tw = St.P(220), th = St.P(330), gap = St.P(28);
             int c = Cols; int n = _lib.Count + 1;
             var title = Selected?.Name ?? T("열린 창에서 추가");
-            St.Str(g, FilterName(_filter) + "  ·  " + I18n.F("{0}개", _lib.Count), St.F(26, true), St.Sub, new RectangleF(left, top - St.P(30), R.Width / 2, St.P(40)));
+            St.Str(g, FilterName(_filter) + "  ·  " + (I18n.En ? _lib.Count.ToString() : _lib.Count + "개"), St.F(26, true), St.Sub, new RectangleF(left, top - St.P(30), R.Width / 2, St.P(40)));
             St.Str(g, title, St.F(26, true), St.Text, new RectangleF(R.Width / 2, top - St.P(30), R.Width / 2 - left, St.P(40)), Style.Right);
             float areaTop = top + St.P(30), areaH = R.Height - areaTop - St.P(110);
             int row = _libIdx / c;
@@ -400,7 +402,7 @@ namespace PlayNow
                 var r = new RectangleF(x, y, tw, th);
                 bool f = i == _libIdx; int ii = i;
                 _hits.Add((r, () => { if (_libIdx == ii) PadLib(Pad.A, false); else _libIdx = ii; }));
-                if (i == 0) DrawIconTile(g, r, Style.IAdd, T("열린 창에서 추가"), f, T("실행 중인 게임"));
+                if (i == 0) DrawIconTile(g, r, Style.IAdd, T("게임 추가"), f, T("열린 창에서"));
                 else DrawTile(g, r, _lib[i - 1], f, false);
             }
             g.Restore(st);
