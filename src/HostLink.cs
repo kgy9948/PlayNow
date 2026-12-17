@@ -4,6 +4,7 @@
 //     https://127.0.0.1:<포트+1>/api/playnow/pin 으로 보냄 (이 PC 에서만, <Host>\config\playnow-local.token 필요)
 //   - 서비스 다시 시작 · Host 설정(웹) 열기
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Net;
@@ -66,6 +67,71 @@ namespace PlayNow
                     return Regex.IsMatch(rd.ReadToEnd(), "\"status\"\\s*:\\s*true") ? null : I18n.T("PIN 이 맞지 않거나 연결 요청이 끝났습니다");
             }
             catch (Exception ex) { return ex.GetBaseException().Message; }
+        }
+
+        // ── 스트리밍 소리: 폰에서만 · PC 기본 출력 장치 · PC 의 다른 출력 장치 · 둘 다 (Host 0.1.3+) ──
+        public static readonly string[] AudioModes = { "phone", "pc", "pcdevice", "both" };
+        public static string AudioModeName(string m) => m == "pc" ? I18n.T("PC 기본 출력 장치") : m == "pcdevice" ? I18n.T("PC 의 다른 출력 장치") : m == "both" ? I18n.T("PC 와 폰 둘 다") : I18n.T("폰에서만");
+
+        public class AudioState
+        {
+            public string Mode = "phone", Device = "";
+            public bool Virtual, Streaming;
+            public List<(string id, string name, bool def)> Devices = new List<(string, string, bool)>();
+            public string NameOf(string id) { foreach (var d in Devices) if (d.id == id) return d.name; return ""; }
+        }
+
+        static string Api(string path, string body)
+        {
+            string token = File.ReadAllText(Path.Combine(Dir, "config", "playnow-local.token")).Trim();
+            ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
+            var req = (HttpWebRequest)WebRequest.Create("https://127.0.0.1:" + WebPort() + path);
+            req.Method = body == null ? "GET" : "POST"; req.Timeout = 3000; req.ReadWriteTimeout = 3000;
+            req.Headers["X-PlayNow-Token"] = token;
+            req.ServerCertificateValidationCallback = (s, c, ch, e) => true;   // 이 PC 의 Host 자체 서명 인증서
+            if (body != null)
+            {
+                req.ContentType = "application/json";
+                var b = Encoding.UTF8.GetBytes(body);
+                using (var st = req.GetRequestStream()) st.Write(b, 0, b.Length);
+            }
+            using (var resp = (HttpWebResponse)req.GetResponse())
+            using (var rd = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                return rd.ReadToEnd();
+        }
+
+        static string JStr(string json, string key)
+        {
+            var m = Regex.Match(json, "\"" + key + "\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"");
+            return m.Success ? Regex.Unescape(m.Groups[1].Value) : "";
+        }
+
+        static AudioState ParseAudio(string j)
+        {
+            var a = new AudioState { Mode = JStr(j, "mode"), Device = JStr(j, "device") };
+            if (a.Mode.Length == 0) a.Mode = "phone";
+            a.Virtual = Regex.IsMatch(j, "\"virtual\"\\s*:\\s*true");
+            a.Streaming = Regex.IsMatch(j, "\"streaming\"\\s*:\\s*true");
+            foreach (Match m in Regex.Matches(j, "\\{\"default\":(true|false),\"id\":\"((?:[^\"\\\\]|\\\\.)*)\",\"name\":\"((?:[^\"\\\\]|\\\\.)*)\"\\}"))
+                a.Devices.Add((Regex.Unescape(m.Groups[2].Value), Regex.Unescape(m.Groups[3].Value), m.Groups[1].Value == "true"));
+            return a;
+        }
+
+        /// <summary>지금 설정 (Host 가 꺼져 있거나 오래된 버전이면 null)</summary>
+        public static AudioState GetAudio()
+        {
+            try { return Dir.Length == 0 ? null : ParseAudio(Api("/api/playnow/audio", null)); } catch { return null; }
+        }
+
+        /// <summary>바꾸기 (스트리밍 중이면 바로 적용). 성공하면 새 상태</summary>
+        public static AudioState SetAudio(string mode, string device)
+        {
+            try
+            {
+                string esc(string s) => (s ?? "").Replace("\\", "\\\\").Replace("\"", "\\\"");
+                return ParseAudio(Api("/api/playnow/audio", "{\"mode\":\"" + esc(mode) + "\",\"device\":\"" + esc(device) + "\"}"));
+            }
+            catch { return null; }
         }
 
         /// <summary>페어링 요청을 지켜보다 PIN 창을 띄움 (UI 스레드에서 한 번)</summary>

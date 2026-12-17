@@ -240,6 +240,31 @@ namespace PlayNow
                 var pinAuto = new TCheck("폰이 연결을 요청하면 PIN 입력 창을 바로 띄우기") { Checked = Kit.GetBool("host.pinprompt", true) };
                 pinAuto.CheckedChanged += (s, e) => Kit.Set("host.pinprompt", pinAuto.Checked);
                 Full(hc, pinAuto);
+                var aud = _demo || !ph.Item2 ? null : HostLink.GetAudio();
+                if (aud == null) Row(hc, "스트리밍 소리", L.Text(I18n.T(ph.Item2 ? "PlayNow Host 0.1.3 이상에서 쓸 수 있습니다" : "Host 가 켜져 있을 때 바꿀 수 있습니다"), true));
+                else
+                {
+                    var mode = new TCombo(220, HostLink.AudioModes.Select(m => (object)HostLink.AudioModeName(m)).ToArray()) { SelectedIndex = Math.Max(0, Array.IndexOf(HostLink.AudioModes, aud.Mode)) };
+                    var dev = new TCombo(320, aud.Devices.Select(d => (object)(d.name + (d.def ? "  · " + I18n.T("기본") : ""))).ToArray());
+                    dev.SelectedIndex = Math.Max(0, aud.Devices.FindIndex(d => d.id == aud.Device));
+                    dev.Enabled = aud.Mode == "pcdevice";
+                    var note = L.Text(aud.Virtual ? "" : I18n.T("가상 스피커가 없어 '폰에서만' 에서도 PC 에서 소리가 날 수 있습니다"), true);
+                    bool busy = false;
+                    void Save()
+                    {
+                        if (busy) return;
+                        string m = HostLink.AudioModes[Math.Max(0, mode.SelectedIndex)];
+                        string id = dev.SelectedIndex >= 0 && dev.SelectedIndex < aud.Devices.Count ? aud.Devices[dev.SelectedIndex].id : "";
+                        dev.Enabled = m == "pcdevice";
+                        if (m == "pcdevice" && id.Length == 0) return;
+                        var r = HostLink.SetAudio(m, m == "pcdevice" ? id : "");
+                        if (r == null) Dialogs.Info(this, I18n.T("PlayNow Host 에 적용하지 못했습니다"));
+                    }
+                    mode.SelectedIndexChanged += (s, e) => Save();
+                    dev.SelectedIndexChanged += (s, e) => Save();
+                    Row(hc, "스트리밍 소리", L.Row(mode, dev));
+                    if (!aud.Virtual) Full(hc, note);
+                }
             }
             var getApk = new TButton("Android 앱 받기", BtnKind.Normal, "");
             getApk.Click += (s, e) => { if (!_demo) Kit.Open("https://github.com/kgy9948/PlayNowAndroid/releases"); };

@@ -346,6 +346,18 @@ namespace PlayNow
             return l;
         }
 
+        // 스트리밍 소리 상태 (Host 에 묻는 값을 잠깐 기억: 그릴 때마다 묻지 않게)
+        static HostLink.AudioState _aud; static DateTime _audT = DateTime.MinValue;
+        static HostLink.AudioState Aud()
+        {
+            if ((DateTime.Now - _audT).TotalSeconds > (_aud == null ? 15 : 4))
+            {
+                _audT = DateTime.Now;
+                _aud = Remote.HostInfo().running ? HostLink.GetAudio() : null;
+            }
+            return _aud;
+        }
+
         static List<Opt> RemoteOpts(PadForm h)
         {
             var l = new List<Opt>
@@ -353,6 +365,26 @@ namespace PlayNow
                 new Opt { Glyph = Style.IRemote, Label = T("지금"), Value = () => Hub.RemoteNow.Active ? I18n.F("{0} 연결됨", Hub.RemoteNow.Host) : T("원격 연결 없음"), Run = () => { } },
                 new Opt { Glyph = Style.IKeyboard, Label = T("기기 연결 (PIN)"), Sub = T("PlayNow for Android 에 보이는 4자리 숫자"), Show = () => Remote.HostInfo().dir.Length > 0, Run = HostLink.AskPin },
                 new Opt { Label = T("PlayNow Host 다시 시작"), Show = () => Remote.HostInfo().dir.Length > 0, Run = HostLink.Restart },
+                new Opt { Label = T("스트리밍 소리"), Sub = T("스트리밍할 때 소리가 나는 곳 · 스트리밍 중에도 바로 바뀜"), Show = () => Aud() != null,
+                    Value = () => HostLink.AudioModeName(Aud()?.Mode ?? "phone"),
+                    Change = d =>
+                    {
+                        var a = Aud(); if (a == null) return;
+                        int i = (Array.IndexOf(HostLink.AudioModes, a.Mode) + d + HostLink.AudioModes.Length) % HostLink.AudioModes.Length;
+                        string m = HostLink.AudioModes[i], dev = a.Device;
+                        if (m == "pcdevice" && dev.Length == 0) { var other = a.Devices.FirstOrDefault(x => !x.def); dev = other.id ?? (a.Devices.Count > 0 ? a.Devices[0].id : ""); }
+                        if (m == "pcdevice" && dev.Length == 0) m = HostLink.AudioModes[(i + d + HostLink.AudioModes.Length) % HostLink.AudioModes.Length];
+                        _aud = HostLink.SetAudio(m, dev) ?? a; _audT = DateTime.Now;
+                    } },
+                new Opt { Label = T("PC 출력 장치"), Show = () => Aud()?.Mode == "pcdevice",
+                    Value = () => { var a = Aud(); return a == null ? "" : a.NameOf(a.Device); },
+                    Change = d =>
+                    {
+                        var a = Aud(); if (a == null || a.Devices.Count == 0) return;
+                        int i = Math.Max(0, a.Devices.FindIndex(x => x.id == a.Device));
+                        i = (i + d + a.Devices.Count) % a.Devices.Count;
+                        _aud = HostLink.SetAudio("pcdevice", a.Devices[i].id) ?? a; _audT = DateTime.Now;
+                    } },
                 new Opt { Label = T("원격이 연결되면 홈 열기"), Sub = T("Sunshine · Apollo(Artemis) · Parsec 연결 + 컨트롤러가 있으면"), Value = () => OnOff(Hub.AutoHome), Change = d => Hub.AutoHome = !Hub.AutoHome },
                 new Opt { Glyph = Style.IPlay, Label = "PlayNow Host", Sub = T("PlayNow 와 짝을 이루는 스트리밍 서버 · 부팅 때 서비스로"), Value = () => { var ph = Remote.HostInfo(); return ph.dir.Length == 0 ? T("설치 안 됨") : !ph.running ? T("설치됨 · 꺼짐") : ph.state == "streaming" ? T("스트리밍 중") : ph.state == "connected" ? T("기기 연결됨") : T("켜짐 · 연결 기다리는 중"); }, Run = () => { } },
             };

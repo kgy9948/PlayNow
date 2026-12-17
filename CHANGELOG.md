@@ -1,5 +1,9 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.2.0 (2026-12-17) — 스트리밍 소리 · Streaming sound
+- **스트리밍 소리**: 스트리밍할 때 소리가 나는 곳을 고름 — 폰에서만 · PC 기본 출력 장치 · PC 의 다른 출력 장치 · PC 와 폰 둘 다. 설정 창 › PlayNow Host, 홈 설정 › 원격. PlayNow for Android 와 같은 설정(Host 에 저장)이고, 스트리밍 중에 바꾸면 바로 적용됩니다. PlayNow Host 0.1.3 이상 필요.
+- Streaming sound: choose where the sound plays while streaming (phone only, PC default device, another PC device, or both), shared with PlayNow for Android and applied at once mid-stream. Needs PlayNow Host 0.1.3+.
+
 ## 1.1.1 (2026-12-17) — 끊김 없는 탭 전환 · Seamless tabs
 - 홈에서 LB · RB 로 탭을 바꿀 때 위 줄 · 배경은 그대로, 내용만 진행 방향에서 부드럽게 미끄러져 들어옴 (Windows 애니메이션 설정을 따름).
 - Home tabs switch with a short slide of the content only; header and background stay still.
