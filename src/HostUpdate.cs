@@ -53,6 +53,13 @@ namespace PlayNow
             return 0;
         }
 
+        public static void Download(string url, string path)
+        {
+            using (var resp = Req(url).GetResponse())
+            using (var src = resp.GetResponseStream())
+            using (var dst = File.Create(path)) src.CopyTo(dst);
+        }
+
         static HttpWebRequest Req(string url)
         {
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
@@ -65,7 +72,9 @@ namespace PlayNow
         /// <summary>가장 새 공식 릴리스 (없거나 못 읽으면 null)</summary>
         public static Release Latest(out string err)
         {
-            var r = LatestApi(out err);
+            var r = LatestSite();   // 사이트 releases.json (3시간 이내) → API → 릴리스의 manifest
+            if (r != null) { err = null; return r; }
+            r = LatestApi(out err);
             if (r != null) return r;
             // GitHub API 한도(주소마다 시간당 60번)를 넘으면: 릴리스에 든 playnow-host-latest.json
             try
@@ -82,6 +91,36 @@ namespace PlayNow
             }
             catch (Exception ex) { err += "; " + ex.Message; }
             return null;
+        }
+
+        /// <summary>kgy9948.github.io/releases.json 의 가장 새 Host 릴리스 + 그 릴리스의 playnow-host-latest.json (해시). GitHub API 를 쓰지 않음</summary>
+        static Release LatestSite()
+        {
+            try
+            {
+                string body;
+                using (var resp = Req("https://kgy9948.github.io/releases.json").GetResponse())
+                using (var rd = new StreamReader(resp.GetResponseStream(), Encoding.UTF8)) body = rd.ReadToEnd();
+                var g = Regex.Match(body, "\"generated\"\\s*:\\s*(\\d+)");
+                long age = DateTimeOffset.UtcNow.ToUnixTimeSeconds() - (g.Success ? long.Parse(g.Groups[1].Value) : 0);
+                if (!g.Success || age < 0 || age > 3 * 3600) return null;
+                int at = body.IndexOf("\"PlayNowHost\"");
+                if (at < 0) return null;
+                // 그 저장소 목록 안에서 가장 새 zip 이 든 릴리스의 manifest 주소
+                var zips = Regex.Matches(body.Substring(at), "https://github\\.com/kgy9948/PlayNowHost/releases/download/(v[^/\"]+)/PlayNowHost-(\\d+\\.\\d+\\.\\d+)(?:-preview)?-win64\\.zip");
+                string tag = null, ver = null;
+                foreach (Match z in zips) if (ver == null || Cmp(z.Groups[2].Value, ver) > 0) { ver = z.Groups[2].Value; tag = z.Groups[1].Value; }
+                if (tag == null) return null;
+                string m;
+                using (var resp = Req("https://github.com/kgy9948/PlayNowHost/releases/download/" + tag + "/playnow-host-latest.json").GetResponse())
+                using (var rd = new StreamReader(resp.GetResponseStream(), Encoding.UTF8)) m = rd.ReadToEnd();
+                string n = Str(m, "name"), u = Str(m, "url"), d = Str(m, "sha256");
+                var nm = Regex.Match(n, @"^PlayNowHost-(\d+\.\d+\.\d+)(-preview)?-win64\.zip$");
+                var sm = Regex.Match(m, "\"size\"\\s*:\\s*(\\d+)");
+                if (!nm.Success || !sm.Success || d.Length != 64 || !u.StartsWith("https://github.com/kgy9948/PlayNowHost/releases/download/" + tag + "/") || !u.EndsWith("/" + n)) return null;
+                return new Release { Version = nm.Groups[1].Value, Url = u, Name = n, Sha = d.ToLowerInvariant(), Size = long.Parse(sm.Groups[1].Value) };
+            }
+            catch { return null; }
         }
 
         static Release LatestApi(out string err)

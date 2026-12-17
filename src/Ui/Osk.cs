@@ -141,15 +141,74 @@ namespace PlayNow
         {
             Internal = sink != null;
             _sink = sink ?? new SendSink(); _han = new Hangul(_sink);
-            var scr = PadForm.Scr;
-            Restyle(scr.Height);
-            int w = (int)Math.Min(scr.Width - St.P(40), St.P(1480)), h = St.I(470);
-            Bounds = new Rectangle(scr.X + (scr.Width - w) / 2, scr.Bottom - h - St.I(28), w, h);
-            Region?.Dispose();
-            using (var p = Style.Round(new RectangleF(0, 0, w, h), St.P(22))) Region = new Region(p);
-            Layout2();
+            Place();
             if (!Visible) Show();
             Invalidate();
+        }
+
+        // ── 모양: 투명도 · 위치 · 크기 · 너비 · 높이 (설정 › 키보드, 또는 키보드에서 RS · 위쪽 막대 끌기) ──
+        public static int OpacityPct { get => Clamp((int)Kit.GetNum("osk.opacity", 100), 30, 100); set => Kit.Set("osk.opacity", Clamp(value, 30, 100)); }
+        public static int SizePct { get => Clamp((int)Kit.GetNum("osk.size", 100), 60, 150); set => Kit.Set("osk.size", Clamp(value, 60, 150)); }
+        public static int WidthPct { get => Clamp((int)Kit.GetNum("osk.width", 100), 40, 100); set => Kit.Set("osk.width", Clamp(value, 40, 100)); }
+        public static int HeightPct { get => Clamp((int)Kit.GetNum("osk.height", 100), 60, 160); set => Kit.Set("osk.height", Clamp(value, 60, 160)); }
+        public static readonly string[] Positions = { "bottom", "center", "top", "custom" };
+        public static string Position { get { var v = Kit.Get("osk.pos", "bottom"); return Array.IndexOf(Positions, v) >= 0 ? v : "bottom"; } set => Kit.Set("osk.pos", value); }
+        public static string PositionName(string p) => p == "center" ? I18n.T("가운데") : p == "top" ? I18n.T("위") : p == "custom" ? I18n.T("직접 옮긴 자리") : I18n.T("아래");
+        static int Clamp(int v, int a, int b) => Math.Max(a, Math.Min(b, v));
+
+        /// <summary>설정대로 크기 · 자리 · 투명도를 맞춤 (설정이 바뀌면 바로 다시 부름)</summary>
+        public void Place()
+        {
+            var scr = PadForm.Scr;
+            Restyle(scr.Height * SizePct / 100f);
+            int w = (int)Math.Min(scr.Width - St.P(20), Math.Min(scr.Width - St.P(40), St.P(1480)) * WidthPct / 100f);
+            int h = (int)Math.Min(scr.Height - St.P(20), St.I(470) * HeightPct / 100f);
+            int x = scr.X + (scr.Width - w) / 2, y;
+            switch (Position)
+            {
+                case "top": y = scr.Y + St.I(28); break;
+                case "center": y = scr.Y + (scr.Height - h) / 2; break;
+                case "custom":
+                    x = scr.X + (int)((int)Kit.GetNum("osk.x", 50) / 100f * (scr.Width - w));
+                    y = scr.Y + (int)((int)Kit.GetNum("osk.y", 100) / 100f * (scr.Height - h));
+                    break;
+                default: y = scr.Bottom - h - St.I(28); break;
+            }
+            x = Clamp(x, scr.X, scr.Right - w); y = Clamp(y, scr.Y, scr.Bottom - h);
+            Bounds = new Rectangle(x, y, w, h);
+            Region?.Dispose();
+            using (var p = Style.Round(new RectangleF(0, 0, w, h), St.P(22))) Region = new Region(p);
+            Opacity = OpacityPct / 100.0;
+            Layout2();
+            Invalidate();
+        }
+
+        // 위쪽 막대를 끌어 옮기기 → "직접 옮긴 자리"
+        Point? _drag; Point _dragOrigin;
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            if (e.Button == MouseButtons.Left && e.Y < _hintH) { _drag = Cursor.Position; _dragOrigin = Location; }
+        }
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+            if (_drag == null) return;
+            var c = Cursor.Position;
+            Location = new Point(_dragOrigin.X + c.X - _drag.Value.X, _dragOrigin.Y + c.Y - _drag.Value.Y);
+        }
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            base.OnMouseUp(e);
+            if (_drag == null) return;
+            bool moved = Math.Abs(Cursor.Position.X - _drag.Value.X) + Math.Abs(Cursor.Position.Y - _drag.Value.Y) > 6;
+            _drag = null;
+            if (!moved) return;
+            var scr = PadForm.Scr;
+            Kit.Set("osk.x", Clamp((int)Math.Round(100f * (Left - scr.X) / Math.Max(1, scr.Width - Width)), 0, 100));
+            Kit.Set("osk.y", Clamp((int)Math.Round(100f * (Top - scr.Y) / Math.Max(1, scr.Height - Height)), 0, 100));
+            Position = "custom";
+            Place();
         }
         public void CloseKb() { _han.Commit(); Hide(); Closed?.Invoke(); }
 
@@ -255,6 +314,7 @@ namespace PlayNow
                 case Pad.LT: Do("sym"); break;
                 case Pad.RT: Do("enter"); break;
                 case Pad.LS: Do("lang"); break;
+                case Pad.RS: if (!repeat) { int i = Array.IndexOf(Positions, Position); Position = Positions[(i + 1) % 3]; Place(); Toast(I18n.T("키보드 위치") + ": " + PositionName(Position)); } break;
                 case Pad.Back: case Pad.Start: Do("close"); break;
             }
         }

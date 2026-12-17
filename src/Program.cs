@@ -31,6 +31,8 @@ namespace PlayNow
             if (args.Length >= 2 && args[0] == "--register-sunshine") { var err = Remote.Register(args[1], true); if (err != null) Kit.Log("Sunshine 등록 실패: " + err); return err == null ? 0 : 1; }
             if (args.Length >= 3 && args[0] == "--tune") return Tune.Elevated(args[1], args[2]);
             if (args.Length >= 1 && args[0] == "--update-host") return HostUpdate.RunElevated(args.Contains("--force"));
+            if (args.Length >= 1 && args[0] == "--install-host") return HostSetup.RunElevated(args.Length >= 2 ? args[1] : null);
+            if (args.Length >= 1 && args[0] == "--uninstall-host") return HostSetup.UninstallElevated();
             // 실행 방식 (서비스 · 잠금 화면)
             if (args.Length >= 1 && args[0] == "--service") { System.ServiceProcess.ServiceBase.Run(new Boot.Svc()); return 0; }
             if (args.Length >= 1 && args[0] == "--lockwatch") return Boot.LockWatch();

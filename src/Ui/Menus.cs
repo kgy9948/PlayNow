@@ -199,6 +199,114 @@ namespace PlayNow
         }
 
         // ── 글 입력 (화상 키보드로) ──
+        // ── 가이드 버튼 충돌: 끌 수 있으면 "비활성화 할까요?" → 끄기, 못 끄면 직접 끄는 방법 ──
+        public static void GuideCheck(PadForm host, bool firstRun, Action then = null)
+        {
+            var list = GuideConflicts.Detect();
+            if (list.Count == 0)
+            {
+                if (!firstRun) host.Toast(T("가이드 버튼을 가로채는 프로그램이 없습니다"));
+                then?.Invoke();
+                return;
+            }
+            var s = new Sheet(T("가이드 버튼 충돌"), T("아래 프로그램이 가이드 버튼이나 패드 단축키를 먼저 가져가서 PlayNow 메뉴가 안 열리거나 두 번 열릴 수 있습니다.")) { W = 1000 };
+            foreach (var c in list)
+            {
+                var cc = c;
+                if (cc.Fix != null)
+                    s.Add(cc.Name + " · " + T("비활성화 할까요?"), () => Confirm(host, I18n.F("{0}: 비활성화 할까요?", cc.Name),
+                        cc.What + (cc.FixNote != null ? "\n\n" + cc.FixNote : ""), T("비활성화"), () =>
+                        {
+                            host.Toast(T("바꾸는 중…"));
+                            System.Threading.Tasks.Task.Run(cc.Fix).ContinueWith(t => host.BeginInvoke(new Action(() =>
+                            {
+                                if (t.Result == null) host.Toast(I18n.F("{0}: 껐습니다", cc.Name));
+                                else Confirm(host, I18n.F("{0}: 끄지 못했습니다", cc.Name), t.Result + "\n\n" + cc.How, T("확인"), null, false);
+                            })));
+                        }, false), Style.ICheck, cc.What);
+                else
+                    s.Add(cc.Name + " · " + T("직접 꺼 주세요"), () => Confirm(host, cc.Name, cc.What + "\n\n" + cc.How, T("확인"), null, false), Style.IInfo, cc.What);
+            }
+            s.Add(firstRun ? T("나중에 (설정 › 컨트롤러에서 다시 검사)") : T("닫기"), then, Style.IClose);
+            host.PushLayer(s);
+        }
+
+        /// <summary>처음 켰을 때 한 번: 기기 권한 안내 → 가이드 버튼 충돌 검사</summary>
+        public static void FirstRun(PadForm host)
+        {
+            if (Kit.GetBool("setup.v2", false)) return;
+            Kit.Set("setup.v2", true);
+            var s = new Sheet(T("PlayNow 처음 설정"), T("폰으로 스트리밍할 기기는 처음에 '보기만' 권한으로 짝지어집니다. 입력 · 클립보드 · 파일 · 실행 권한은 설정 › 원격 › 기기 권한에서 기기마다 바꿀 수 있고, '새 기기에 모든 권한'을 켜면 새로 짝지은 기기가 바로 PC 를 완전히 제어합니다 (켜기 전에 경고와 확인 문구 입력)."))
+                { W = 1000 };
+            s.Add(T("기기 권한 열기"), () => DevicePerms(host), Style.ISettings);
+            s.Add(T("새 기기에 모든 권한 켜기…"), () => ToggleNewFull(host), Style.ICheck);
+            s.Keep(new Opt { Glyph = Style.IMouse, Label = T("데스크톱 마우스 모드"), Sub = T("게임이 앞에 없으면 스틱 = 마우스, A = 클릭 (기본 끔)"), Value = () => OnOff(Mapper.DesktopOn), Change = d => Mapper.DesktopOn = !Mapper.DesktopOn, Run = () => Mapper.DesktopOn = !Mapper.DesktopOn });
+            s.Keep(new Opt { Glyph = Style.IGame, Label = T("게임 프로필 키 맵핑"), Sub = T("패드를 지원하지 않는 게임용 (기본 끔)"), Value = () => OnOff(Mapper.GamesOn), Change = d => Mapper.GamesOn = !Mapper.GamesOn, Run = () => Mapper.GamesOn = !Mapper.GamesOn });
+            s.Add(T("다음: 가이드 버튼 충돌 검사"), () => GuideCheck(host, true), Style.IRight);
+            host.PushLayer(s);
+        }
+
+        // ── 기기 권한 ──
+        static HostLink.ClientState _cl; static DateTime _clT = DateTime.MinValue;
+        static HostLink.ClientState Clients(bool fresh = false)
+        {
+            if (fresh || (DateTime.Now - _clT).TotalSeconds > 4) { _cl = HostLink.Clients(); _clT = DateTime.Now; }
+            return _cl;
+        }
+        static string PermSummary(uint p, uint all) =>
+            (p & all) == all ? T("모든 권한") : (p & 0x1F1F00) == 0 ? T("보기만") : I18n.F("{0}개 허용", HostLink.PermBits.Count(b => (p & b.bit) != 0));
+
+        public static void DevicePerms(PadForm host)
+        {
+            var st = Clients(true);
+            if (st == null) { host.Toast(T("PlayNow Host 0.1.5 이상이 켜져 있어야 합니다")); return; }
+            var s = new Sheet(T("기기 권한"), T("짝지은 기기를 골라 권한을 바꿉니다. 바꾸면 연결 중인 기기에도 바로 적용됩니다.")) { W = 940 };
+            if (st.Clients.Count == 0) s.Add(T("짝지은 기기가 없습니다"), null, Style.IInfo);
+            foreach (var c in st.Clients) { var cc = c; s.Sub(cc.Name, () => DevicePerm(host, cc.Uuid), Style.IRemote, PermSummary(cc.Perm, st.All)); }
+            s.Keep(new Opt { Label = T("새 기기에 모든 권한"), Value = () => OnOff(Clients()?.NewFull == true), Change = d => ToggleNewFull(host) });
+            host.PushLayer(s);
+        }
+
+        static void DevicePerm(PadForm host, string uuid)
+        {
+            HostLink.Client Me() => Clients()?.Clients.FirstOrDefault(x => x.Uuid == uuid);
+            var c = Me();
+            if (c == null) return;
+            var s = new Sheet(c.Name, T("켜고 끌 권한을 고르세요 (좌우 · A)")) { W = 900 };
+            void Set(uint p) { var r = HostLink.SetPerm(uuid, p); if (r == null) host.Toast(T("바꾸지 못했습니다")); else { _cl = r; _clT = DateTime.Now; } }
+            s.Keep(new Opt { Glyph = Style.ICheck, Label = T("모든 권한 주기"), Run = () => Set(Clients()?.All ?? 0x071F1F00) });
+            s.Keep(new Opt { Glyph = Style.IRefresh, Label = T("보기만 (기본)"), Run = () => Set(HostLink.PermDefault) });
+            foreach (var b in HostLink.PermBits)
+            {
+                var bb = b;
+                s.Keep(new Opt { Label = T(bb.ko), Value = () => OnOff(((Me()?.Perm ?? 0) & bb.bit) != 0),
+                    Change = d => { var m = Me(); if (m != null) Set(m.Perm ^ bb.bit); },
+                    Run = () => { var m = Me(); if (m != null) Set(m.Perm ^ bb.bit); } });
+            }
+            s.Add(T("짝 끊기 (이 기기 삭제)"), () => Confirm(host, T("이 기기와 짝을 끊을까요?"), T("다시 쓰려면 PIN 으로 다시 연결해야 합니다."), T("짝 끊기"),
+                () => { var r = HostLink.Unpair(uuid); if (r != null) { _cl = r; _clT = DateTime.Now; host.Toast(T("짝을 끊었습니다")); } }), Style.IClose, null, true);
+            host.PushLayer(s);
+        }
+
+        /// <summary>켜기: 경고 → 확인 문구를 직접 입력해야 켜짐. 끄기: 바로</summary>
+        public static void ToggleNewFull(PadForm host)
+        {
+            var st = Clients(true);
+            if (st == null) { host.Toast(T("PlayNow Host 0.1.5 이상이 켜져 있어야 합니다")); return; }
+            if (st.NewFull) { _cl = HostLink.SetNewFull(false) ?? st; _clT = DateTime.Now; host.Toast(T("새 기기는 '보기만' 권한으로 시작합니다")); return; }
+            string phrase = T("모든 권한에 동의합니다");
+            Confirm(host, T("새 기기에 모든 권한을 줄까요?"),
+                T("앞으로 PIN 으로 짝지은 기기는 이 PC 를 완전히 제어합니다: 키보드 · 마우스 · 컨트롤러 입력, 클립보드 읽기 · 쓰기, 파일 올리기 · 받기, PC 명령 실행, 앱 실행 · 끝내기. PIN 을 아는 사람이 짝지으면 이 PC 를 마음대로 쓸 수 있습니다. 믿을 수 있는 내 기기만 짝지으세요.")
+                + "\n\n" + I18n.F("켜려면 다음 문구를 그대로 입력하세요: {0}", phrase),
+                T("확인 문구 입력"), () => Prompt(host, T("확인 문구"), phrase, "", t =>
+                {
+                    if ((t ?? "").Trim() != phrase) { host.Toast(T("문구가 맞지 않아 켜지 않았습니다")); return; }
+                    var r = HostLink.SetNewFull(true);
+                    if (r == null) host.Toast(T("바꾸지 못했습니다"));
+                    else { _cl = r; _clT = DateTime.Now; host.Toast(T("새 기기에 모든 권한: 켬")); }
+                }));
+        }
+
         public static void Prompt(PadForm host, string title, string hint, string init, Action<string> done)
         {
             host.PushLayer(new PromptLayer(title, hint, init, done));
@@ -246,6 +354,22 @@ namespace PlayNow
             new Category { Name = T("화면"), Glyph = Style.IDisplay, Build = h => new List<Opt>
             {
                 new Opt { Glyph = Style.IDisplay, Label = T("해상도"), Value = () => Display.Current.ToString(), Run = () => Resolution(h) },
+                new Opt { Label = T("주사율"), Sub = T("지금 해상도에서 고를 수 있는 화면 주사율 (프레임)"), Show = () => Display.Rates().Count > 1,
+                    Value = () => Display.Current.Hz + " Hz",
+                    Change = d => { var rs = Display.Rates(); var c = Display.Current; int i = rs.IndexOf(c.Hz); i = Math.Max(0, Math.Min(rs.Count - 1, (i < 0 ? 0 : i) - d)); if (rs[i] == c.Hz) return;
+                        var err = Display.Set(new Display.Mode { W = c.W, H = c.H, Hz = rs[i] }); if (err != null) h.Toast(err); } },
+                new Opt { Glyph = Style.IDisplay, Label = T("화면 배율"), Sub = T("Windows 배율 · 바로 적용 · PlayNow 화면도 같이 커지고 작아짐"), Show = () => Display.Scale() != null,
+                    Value = () => { var sc = Display.Scale(); return sc == null ? "" : sc.Value.cur + "%" + (sc.Value.cur == sc.Value.rec ? "  " + T("(권장)") : ""); },
+                    Change = d => { var sc = Display.Scale(); if (sc == null) return; var st = sc.Value.steps; int i = Math.Max(0, Math.Min(st.Count - 1, st.IndexOf(sc.Value.cur) + d)); if (st[i] == sc.Value.cur) return;
+                        var err = Display.SetScale(st[i]); if (err != null) h.Toast(err); else h.BeginInvoke(new Action(() => { System.Threading.Thread.Sleep(300); Ui.Restyle(); })); } },
+                new Opt { Label = T("PlayNow 화면 크기"), Sub = T("자동 = Windows 배율을 따라감"),
+                    Value = () => { int p = (int)Kit.GetNum("ui.scale", 0); return p == 0 ? I18n.F("자동 ({0}%)", (int)Math.Round(Display.UiScale() * 100)) : p + "%"; },
+                    Change = d => { int[] ch = { 0, 70, 80, 90, 100, 110, 125, 150, 175, 200 }; int i = Array.IndexOf(ch, (int)Kit.GetNum("ui.scale", 0)); i = Math.Max(0, Math.Min(ch.Length - 1, (i < 0 ? 0 : i) + d));
+                        if (ch[i] == 0) Kit.Set("ui.scale", (string)null); else Kit.Set("ui.scale", ch[i]); Ui.Restyle(); } },
+                new Opt { Glyph = Style.IMouse, Label = T("홈에서 마우스 커서 숨기기"), Sub = T("움직이면 잠깐 보였다가 3초 뒤 다시 숨김"), Value = () => OnOff(HomeForm.HideCursor), Change = d => { HomeForm.HideCursor = !HomeForm.HideCursor; } },
+                new Opt { Glyph = Style.IDisplay, Label = T("창 모드"), Sub = T("전체 화면 · 보더리스 · 창 포커스 · 일반 창"),
+                    Value = () => WinMode.Name(WinMode.Mode) + "  ·  " + WinMode.Desc(WinMode.Mode),
+                    Change = d => { int i = Array.IndexOf(WinMode.Modes, WinMode.Mode); WinMode.Mode = WinMode.Modes[(i + d + WinMode.Modes.Length) % WinMode.Modes.Length]; if (Ui.HomeVisible) Ui.Home.Refit(true); } },
                 new Opt { Glyph = Style.IRefresh, Label = T("원래 해상도로"), Sub = T("Windows 설정에 저장된 해상도"), Show = () => Display.Changed, Run = () => { Display.Restore(); Ui.Restyle(); } },
                 new Opt { Label = T("원격이 끝나면 해상도 원래대로"), Value = () => OnOff(Display.RestoreAfterRemote), Change = d => Display.RestoreAfterRemote = !Display.RestoreAfterRemote },
                 BrightOpt(),
@@ -256,6 +380,7 @@ namespace PlayNow
                 new Opt { Glyph = Style.IGame, Label = T("연결된 컨트롤러"), Value = () => Hub.Pads == 0 ? T("없음") : I18n.F("{0}개 · 배터리 {1}", Hub.Pads, BatteryText(Hub.Battery)) },
                 new Opt { Glyph = Style.IMouse, Label = T("키 맵핑"), Sub = T("데스크톱 마우스 모드 · 게임별 키보드 · 마우스"), Run = () => Profiles(h) },
                 new Opt { Label = T("데스크톱 마우스 모드"), Sub = T("게임이 앞에 없으면 스틱 = 마우스, A = 클릭"), Value = () => OnOff(Mapper.DesktopOn), Change = d => Mapper.DesktopOn = !Mapper.DesktopOn },
+                new Opt { Glyph = Style.IInfo, Label = T("가이드 버튼 충돌 검사"), Sub = T("Steam · Xbox Game Bar 등 가이드 버튼 · 단축키를 가로채는 프로그램"), Run = () => GuideCheck(h, false) },
                 new Opt { Label = T("게임 프로필 키 맵핑"), Value = () => OnOff(Mapper.GamesOn), Change = d => Mapper.GamesOn = !Mapper.GamesOn },
                 new Opt { Label = T("마우스 빠르기"), Level = () => (int)((Mapper.Speed - 200) / 38), Value = () => ((int)Mapper.Speed).ToString(), Change = d => Mapper.Speed = Math.Max(200, Math.Min(4000, Mapper.Speed + d * 100)) },
                 new Opt { Label = T("스크롤 빠르기"), Level = () => (int)(Mapper.ScrollSpeed * 2.5), Value = () => ((int)Mapper.ScrollSpeed).ToString(), Change = d => Mapper.ScrollSpeed = Math.Max(2, Math.Min(40, Mapper.ScrollSpeed + d)) },
@@ -267,10 +392,49 @@ namespace PlayNow
                 new Opt { Label = T("가이드 꾹 (0.8초)"), Value = () => T("홈"), Run = () => { } },
                 new Opt { Label = "Back + Y", Value = () => T("화상 키보드"), Run = () => { } },
             }},
+            new Category { Name = T("게임 목록"), Glyph = Style.ILibrary, Build = h => new[] { Opt.H(T("목록에 보일 스토어")) }.Concat(Stores.All.Select(st => new Opt
+            {
+                Label = st.name, Value = () => OnOff(Stores.On(st.id)), Change = d => { Stores.Set(st.id, !Stores.On(st.id)); Library.All(true); },
+            })).ToList() },
             new Category { Name = T("키보드"), Glyph = Style.IKeyboard, Build = h => new List<Opt>
             {
                 new Opt { Glyph = Style.ILang, Label = T("처음 언어"), Value = () => Kit.Get("osk.lang", I18n.En ? "en" : "ko") == "ko" ? "한국어" : "English", Change = d => Kit.Set("osk.lang", Kit.Get("osk.lang", I18n.En ? "en" : "ko") == "ko" ? "en" : "ko") },
+                new Opt { Label = T("투명도"), Level = () => (OskForm.OpacityPct - 30) * 10 / 70, Value = () => OskForm.OpacityPct + "%", Change = d => { OskForm.OpacityPct += d * 5; Ui.RefitKeyboard(); } },
+                new Opt { Label = T("위치"), Sub = T("키보드에서 RS · 위쪽 막대를 끌어도 옮겨짐"), Value = () => OskForm.PositionName(OskForm.Position), Change = d => { int i = Array.IndexOf(OskForm.Positions, OskForm.Position); OskForm.Position = OskForm.Positions[(i + d + 4) % 4]; Ui.RefitKeyboard(); } },
+                new Opt { Label = T("크기"), Sub = T("글자 · 키 전체 크기"), Level = () => (OskForm.SizePct - 60) * 10 / 90, Value = () => OskForm.SizePct + "%", Change = d => { OskForm.SizePct += d * 5; Ui.RefitKeyboard(); } },
+                new Opt { Label = T("너비"), Level = () => (OskForm.WidthPct - 40) * 10 / 60, Value = () => OskForm.WidthPct + "%", Change = d => { OskForm.WidthPct += d * 5; Ui.RefitKeyboard(); } },
+                new Opt { Label = T("높이"), Level = () => (OskForm.HeightPct - 60) * 10 / 100, Value = () => OskForm.HeightPct + "%", Change = d => { OskForm.HeightPct += d * 5; Ui.RefitKeyboard(); } },
+                new Opt { Glyph = Style.IRefresh, Label = T("키보드 모양 처음대로"), Run = () => { foreach (var k in new[] { "osk.opacity", "osk.size", "osk.width", "osk.height", "osk.pos", "osk.x", "osk.y" }) Kit.Set(k, (string)null); Ui.RefitKeyboard(); h.Toast(T("처음대로 돌렸습니다")); } },
                 new Opt { Glyph = Style.IKeyboard, Label = T("화상 키보드 써 보기"), Run = () => Prompt(h, T("화상 키보드 써 보기"), T("A 입력 · B 지우기 · X 띄어쓰기 · Y 대문자 · LS 한/영 · RT 확인"), "", t => h.Toast(t)) },
+            }},
+            new Category { Name = T("Windows"), Glyph = Style.ISettings, Build = h => new List<Opt>
+            {
+                Opt.H(T("전원")),
+                new Opt { Glyph = Style.IPower, Label = T("전원 관리 옵션"), Value = WinSettings.PlanName, Change = d => WinSettings.NextPlan(d) },
+                new Opt { Label = T("화면 끄기"), Sub = T("지금 전원 (전원 연결 · 배터리) 기준"), Value = () => WinSettings.MinText(WinSettings.ScreenOff()), Change = d => WinSettings.ScreenOff(d) },
+                new Opt { Label = T("절전 모드"), Value = () => WinSettings.MinText(WinSettings.Sleep()), Change = d => WinSettings.Sleep(d) },
+                new Opt { Label = T("전원 · 배터리 설정"), Value = () => "›", Run = () => WinSettings.Open("powersleep") },
+                Opt.H(T("디스플레이")),
+                BrightOpt(),
+                new Opt { Label = T("HDR 켜기 · 끄기"), Sub = T("Win + Alt + B · HDR 모니터에서"), Run = WinSettings.ToggleHdr },
+                new Opt { Label = T("야간 모드"), Value = () => "›", Run = () => WinSettings.Open("nightlight") },
+                new Opt { Label = T("그래픽 · 디스플레이 설정"), Value = () => "›", Run = () => WinSettings.Open("display") },
+                Opt.H(T("소리")),
+                VolumeOpt(), MuteOpt(),
+                new Opt { Glyph = Style.IVolume, Label = T("출력 · 입력 장치"), Value = () => "›", Run = () => WinSettings.Open("sound") },
+                Opt.H(T("네트워크")),
+                new Opt { Glyph = Style.IGlobe, Label = T("연결"), Value = WinSettings.NetworkText, Run = () => WinSettings.Open("network-status") },
+                new Opt { Label = "Wi-Fi", Value = () => "›", Run = () => WinSettings.Open("network-wifi") },
+                new Opt { Label = T("블루투스 · 장치"), Value = () => "›", Run = () => WinSettings.Open("bluetooth") },
+                Opt.H(T("시스템")),
+                new Opt { Label = T("어두운 모드"), Value = () => OnOff(WinSettings.DarkMode), Change = d => WinSettings.DarkMode = !WinSettings.DarkMode },
+                new Opt { Label = T("투명 효과"), Value = () => OnOff(WinSettings.Transparency), Change = d => WinSettings.Transparency = !WinSettings.Transparency },
+                new Opt { Label = T("게임 모드"), Value = () => OnOff(WinSettings.GameMode), Change = d => WinSettings.GameMode = !WinSettings.GameMode },
+                new Opt { Label = T("알림 배너"), Sub = T("끄면 게임 중에 알림이 뜨지 않습니다"), Value = () => OnOff(WinSettings.Notifications), Change = d => WinSettings.Notifications = !WinSettings.Notifications },
+                new Opt { Glyph = Style.IUpdate, Label = T("Windows 업데이트"), Value = () => "›", Run = () => WinSettings.Open("windowsupdate") },
+                new Opt { Label = T("저장 공간"), Value = () => "›", Run = () => WinSettings.Open("storagesense") },
+                new Opt { Label = T("앱"), Value = () => "›", Run = () => WinSettings.Open("appsfeatures") },
+                new Opt { Glyph = Style.IInfo, Label = T("PC 정보"), Value = () => Environment.MachineName, Run = () => WinSettings.Open("about") },
             }},
             new Category { Name = T("원격"), Glyph = Style.IRemote, Build = h => RemoteOpts(h) },
             new Category { Name = T("성능 · 호환"), Glyph = Style.IStar, Build = h => TuneOpts(h) },
@@ -280,6 +444,8 @@ namespace PlayNow
                 new Opt { Label = T("다크 · 라이트"), Sub = T("크로스 · 메트로 · 하이브리드 · 컴팩트에도 적용"), Value = () => ThemeName(Kit.Get("theme", "auto")), Change = d => { var ch = new[] { "auto", "light", "dark" }; int i = Array.IndexOf(ch, Kit.Get("theme", "auto")); Kit.Set("theme", ch[(i + d + 3) % 3]); Kit.ApplyTheme(); Ui.Restyle(); } },
                 new Opt { Label = T("부팅 애니메이션"), Sub = T("홈을 처음 열 때 테마별 애니메이션"), Value = () => OnOff(Style.BootAnim), Change = d => Style.BootAnim = !Style.BootAnim },
                 new Opt { Label = T("부팅 애니메이션 미리 보기"), Run = () => BootIntro.Play(true) },
+                new Opt { Label = T("화면 프레임"), Sub = T("자동 = 모니터 주사율(60 · 120 · 144Hz)에 맞춤. 노트북 배터리를 아끼려면 30 · 60"), Value = () => Pacer.Cap == 0 ? T("자동") + (Pacer.Fps > 0 ? " (" + Pacer.Fps + " fps)" : "") : Pacer.Cap + " fps", Change = d => { var ch = new[] { 0, 30, 60, 90, 120 }; int i = Math.Max(0, Array.IndexOf(ch, Pacer.Cap)); Pacer.Cap = ch[(i + d + ch.Length) % ch.Length]; } },
+                new Opt { Label = T("애니메이션 줄이기"), Sub = T("화면 전환 · 스크롤 · 패널이 움직이지 않고 바로 바뀜"), Value = () => OnOff(Pacer.Reduce), Change = d => Pacer.Reduce = !Pacer.Reduce },
                 new Opt { Label = T("효과음"), Sub = T("메뉴 이동 · 선택 · 실행 · 부팅 (테마마다 다른 소리)"), Value = () => OnOff(Sfx.On), Change = d => Sfx.On = !Sfx.On },
                 new Opt { Label = T("효과음 크기"), Level = () => Sfx.Volume, Value = () => Sfx.Volume + "%", Change = d => { Sfx.Volume = Math.Max(10, Math.Min(100, Sfx.Volume + d * 10)); Sfx.Play("select"); } },
                 new Opt { Glyph = Style.ILang, Label = T("언어 · Language"), Value = () => LangName(Kit.Get("lang", "auto")), Change = d => { var ch = new[] { "auto", "ko", "en" }; int i = Array.IndexOf(ch, Kit.Get("lang", "auto")); Kit.Set("lang", ch[(i + d + 3) % 3]); I18n.Init(Kit.Get("lang", "auto")); Ui.Restyle(); } },
@@ -369,6 +535,10 @@ namespace PlayNow
             {
                 new Opt { Glyph = Style.IRemote, Label = T("지금"), Value = () => Hub.RemoteNow.Active ? I18n.F("{0} 연결됨", Hub.RemoteNow.Host) : T("원격 연결 없음"), Run = () => { } },
                 new Opt { Glyph = Style.IKeyboard, Label = T("기기 연결 (PIN)"), Sub = T("PlayNow for Android 에 보이는 4자리 숫자"), Show = () => Remote.HostInfo().dir.Length > 0, Run = HostLink.AskPin },
+                new Opt { Glyph = Style.ISettings, Label = T("기기 권한"), Sub = T("짝지은 기기마다 입력 · 클립보드 · 파일 · 실행 권한 (웹 관리 화면 대신)"), Show = () => Remote.HostInfo().running, Run = () => DevicePerms(h) },
+                new Opt { Label = T("새 기기에 모든 권한"), Sub = T("새로 짝지은 기기가 PC 를 바로 완전히 제어 · 켜기 전에 확인"), Show = () => Remote.HostInfo().running,
+                    Value = () => { var c = Clients(); return c == null ? T("Host 0.1.5 이상 필요") : OnOff(c.NewFull); },
+                    Change = d => ToggleNewFull(h) },
                 new Opt { Label = T("PlayNow Host 다시 시작"), Show = () => Remote.HostInfo().dir.Length > 0, Run = HostLink.Restart },
                 new Opt { Label = T("스트리밍 소리"), Sub = T("스트리밍할 때 소리가 나는 곳 · 스트리밍 중에도 바로 바뀜"), Show = () => Aud() != null,
                     Value = () => HostLink.AudioModeName(Aud()?.Mode ?? "phone"),

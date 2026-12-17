@@ -22,8 +22,9 @@ namespace PlayNow
         public static List<(string name, string dir)> SunshineHosts()
         {
             var list = new List<(string, string)>();
+            var pn = HostSetup.Find(); if (pn.Length > 0) list.Add(("PlayNow Host", pn));
             foreach (var root in new[] { Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86) }.Where(x => x.Length > 0).Distinct())
-                foreach (var name in new[] { "PlayNow Host", "Sunshine", "Apollo", "Vibepollo", "Vibeshine" })
+                foreach (var name in new[] { "Sunshine", "Apollo", "Vibepollo", "Vibeshine" })
                 {
                     var d = Path.Combine(root, name);
                     if (File.Exists(Path.Combine(d, "sunshine.exe")) || File.Exists(Path.Combine(d, "playnowhost.exe")) || Directory.Exists(Path.Combine(d, "config"))) list.Add((name, d));
@@ -63,8 +64,8 @@ namespace PlayNow
         /// <summary>PlayNow Host: (설치 폴더 · 실행 중 · 상태). 설치 안 됐으면 폴더가 ""</summary>
         public static (string dir, bool running, string state) HostInfo()
         {
-            var h = SunshineHosts().FirstOrDefault(x => x.name == "PlayNow Host");
-            if (h.dir == null) return ("", false, "");
+            var h = (name: "PlayNow Host", dir: HostSetup.Find());
+            if (h.dir.Length == 0) return ("", false, "");
             bool run = Running("playnowhost"); string state = "";
             try
             {
@@ -80,7 +81,7 @@ namespace PlayNow
             var r = new Info();
             // PlayNow Host: config\playnow-status.json 의 state (connected · streaming)
             if (Running("playnowhost"))
-                foreach (var h in SunshineHosts().Where(x => x.name == "PlayNow Host"))
+                foreach (var h in new[] { (name: "PlayNow Host", dir: HostSetup.Find()) }.Where(x => x.dir.Length > 0))
                 {
                     var st = Path.Combine(h.dir, "config", "playnow-status.json");
                     if (!File.Exists(st)) continue;

@@ -41,6 +41,7 @@ namespace PlayNow
             _slide = 1;
             if (!Visible) Show();
             SystemCtl.Front(Handle); Activate();
+            Hub.Push(this);   // 패드 입력은 항상 이 사이드 메뉴로 (홈이 뒤에 있어도)
             if (Hub.RumbleOn && !Compat.On) XInput.Rumble(0, 60, 14000);
         }
 
@@ -109,7 +110,7 @@ namespace PlayNow
         protected override bool AnimTick()
         {
             bool a = false;
-            if (_slide > 0.001f) { _slide *= 0.55f; a = true; } else _slide = 0;
+            if (_slide > 0.001f) { _slide *= Pacer.Decay(0.42f); a = true; } else _slide = 0;
             if (_list.Animating) { _list.Tick(); a = true; }
             return a;
         }

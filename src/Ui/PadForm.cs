@@ -64,7 +64,7 @@ namespace PlayNow
         }
 
         public bool Animating => Math.Abs(_scroll - _scrollTo) > 0.5f;
-        public void Tick() { _scroll += (_scrollTo - _scroll) * 0.3f; if (!Animating) _scroll = _scrollTo; }
+        public void Tick() { _scroll += (_scrollTo - _scroll) * Pacer.Ease(0.45f); if (!Animating) _scroll = _scrollTo; }
 
         /// <summary>마우스 클릭: 그 줄을 고르고 실행</summary>
         public bool Click(Style st, RectangleF area, Point p)
@@ -223,10 +223,10 @@ namespace PlayNow
     {
         /// <summary>그릴 화면 (사이트용 화면 찍기에서는 1920×1080 고정)</summary>
         public static Rectangle? ShotScreen;
-        public static Rectangle Scr => ShotScreen ?? Screen.PrimaryScreen.Bounds;
+        public static Rectangle Scr => ShotScreen ?? WinMode.Monitor();
         public Style St;
         readonly List<Layer> _layers = new List<Layer>();
-        readonly Timer _tick = new Timer { Interval = 16 };
+        readonly Action _frame;
         string _toast; DateTime _toastUntil;
         protected bool Captures = true;
 
@@ -236,8 +236,10 @@ namespace PlayNow
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
             Text = "PlayNow";
             try { Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
-            _tick.Tick += (s, e) => { if (!Visible) return; bool anim = AnimTick(); foreach (var l in _layers.ToList()) { if (l.Animating) { l.Tick(); anim = true; } } if (anim || _toast != null) Invalidate(); if (_toast != null && DateTime.Now > _toastUntil) _toast = null; };
-            _tick.Start();
+            // 화면 주사율에 맞춘 프레임 (Pacer): 움직이는 게 있을 때만 다시 그림
+            _frame = () => { if (!Visible || IsDisposed) return; bool anim = AnimTick(); foreach (var l in _layers.ToList()) { if (l.Animating) { l.Tick(); anim = true; } } if (anim || _toast != null) { Invalidate(); Update(); Pacer.Count(); } if (_toast != null && DateTime.Now > _toastUntil) _toast = null; };
+            Pacer.Frame += _frame;
+            HandleDestroyed += (s, e) => { if (RecreatingHandle) return; Pacer.Frame -= _frame; };
             St = new Style(1);
             BackColor = St.Bg1;   // 아직 안 그린 곳도 흰색이 아니라 배경색
         }
@@ -259,7 +261,7 @@ namespace PlayNow
         }
 
         /// <summary>화면 크기가 정해지면 모양을 다시 만든다</summary>
-        protected void Restyle(float h) { St = new Style(h / 1080f); }
+        protected void Restyle(float h) { St = new Style(h / 1080f * (ShotScreen == null ? Display.UiScale() : 1f)); }
 
         public void PushLayer(Layer l) { l.Host = this; _layers.Add(l); Invalidate(); }
         public void PopLayer(Layer l) { if (_layers.Remove(l)) l.OnClosed(); Invalidate(); }
@@ -332,6 +334,6 @@ namespace PlayNow
             Invalidate();
         }
 
-        protected override void Dispose(bool disposing) { if (disposing) _tick.Dispose(); base.Dispose(disposing); }
+        protected override void Dispose(bool disposing) { if (disposing) Pacer.Frame -= _frame; base.Dispose(disposing); }
     }
 }

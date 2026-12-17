@@ -184,5 +184,30 @@ namespace PlayNow
 
         /// <summary>Host 의 자세한 설정 (인코더 · 화면 · 오디오 · 네트워크) — 웹 화면</summary>
         public static void OpenSettings() => Kit.Open("https://localhost:" + WebPort() + "/");
+
+        // ── 기기 권한 (Host 0.1.5+): 웹 대신 PlayNow 에서 ──
+        public class Client { public string Uuid, Name; public uint Perm; }
+        public class ClientState { public List<Client> Clients = new List<Client>(); public bool NewFull; public uint All = 0x071F1F00; }
+        public static readonly (uint bit, string ko)[] PermBits =
+        {
+            (0x100, "컨트롤러"), (0x200, "터치"), (0x400, "펜"), (0x800, "마우스"), (0x1000, "키보드"),
+            (0x10000, "클립보드 보내기 (폰 → PC)"), (0x20000, "클립보드 받기 (PC → 폰)"), (0x40000, "파일 올리기"), (0x80000, "파일 받기"), (0x100000, "PC 명령 실행"),
+            (0x1000000, "앱 목록 보기"), (0x2000000, "화면 보기"), (0x4000000, "앱 실행 · 끝내기"),
+        };
+        public const uint PermDefault = 0x1000000 | 0x2000000;
+
+        static ClientState ParseClients(string json)
+        {
+            var o = MiniJson.Parse(json);
+            var st = new ClientState { NewFull = MiniJson.Get(o, "new_device_full") is bool b && b, All = (uint)MiniJson.Num(o, 0x071F1F00, "all") };
+            foreach (var c in MiniJson.Arr(MiniJson.Get(o, "clients")) ?? new List<object>())
+                st.Clients.Add(new Client { Uuid = MiniJson.Str(c, "uuid") ?? "", Name = MiniJson.Str(c, "name") ?? "?", Perm = (uint)MiniJson.Num(c, 0, "perm") });
+            return st;
+        }
+        /// <summary>짝지은 기기와 권한. Host 가 꺼져 있거나 오래된 버전이면 null</summary>
+        public static ClientState Clients() { try { return ParseClients(Api("/api/playnow/clients", null)); } catch { return null; } }
+        public static ClientState SetPerm(string uuid, uint perm) { try { return ParseClients(Api("/api/playnow/clients", "{\"uuid\":\"" + uuid + "\",\"perm\":" + perm + "}")); } catch { return null; } }
+        public static ClientState SetNewFull(bool on) { try { return ParseClients(Api("/api/playnow/clients", "{\"new_device_full\":" + (on ? "true" : "false") + "}")); } catch { return null; } }
+        public static ClientState Unpair(string uuid) { try { return ParseClients(Api("/api/playnow/clients", "{\"unpair\":\"" + uuid + "\"}")); } catch { return null; } }
     }
 }

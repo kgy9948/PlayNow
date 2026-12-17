@@ -112,5 +112,89 @@ namespace PlayNow
                 hz = double.TryParse(at[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double f) ? (int)Math.Round(f) : 0;
             return true;
         }
+
+        /// <summary>지금 해상도에서 고를 수 있는 주사율 (큰 것부터)</summary>
+        public static List<int> Rates()
+        {
+            var c = Current;
+            return Modes().Where(m => m.W == c.W && m.H == c.H).Select(m => m.Hz).Distinct().OrderByDescending(x => x).ToList();
+        }
+
+        // ── 화면 배율 (Windows 배율 · 바로 적용, 로그아웃 필요 없음) ──
+        public static readonly int[] DpiSteps = { 100, 125, 150, 175, 200, 225, 250, 300, 350, 400, 450, 500 };
+        [StructLayout(LayoutKind.Sequential)] struct LUID { public uint Low; public int High; }
+        [StructLayout(LayoutKind.Sequential)] struct HDR { public int type, size; public LUID adapter; public uint id; }
+        [StructLayout(LayoutKind.Sequential)] struct DPIGET { public HDR h; public int min, cur, max; }
+        [StructLayout(LayoutKind.Sequential)] struct DPISET { public HDR h; public int rel; }
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct SRCNAME { public HDR h; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string gdi; }
+        [StructLayout(LayoutKind.Sequential)] struct PSRC { public LUID adapter; public uint id, mode, flags; }
+        [StructLayout(LayoutKind.Sequential)] struct PTGT { public LUID adapter; public uint id, mode; public int tech, rot, scale; public uint rn, rd; public int scan, avail; public uint flags; }
+        [StructLayout(LayoutKind.Sequential)] struct PATH { public PSRC src; public PTGT tgt; public uint flags; }
+        [DllImport("user32.dll")] static extern int GetDisplayConfigBufferSizes(uint flags, out uint paths, out uint modes);
+        [DllImport("user32.dll")] static extern int QueryDisplayConfig(uint flags, ref uint np, [Out] PATH[] paths, ref uint nm, IntPtr modes, IntPtr topo);
+        [DllImport("user32.dll", EntryPoint = "DisplayConfigGetDeviceInfo")] static extern int GetInfo(ref DPIGET p);
+        [DllImport("user32.dll", EntryPoint = "DisplayConfigGetDeviceInfo")] static extern int GetInfo(ref SRCNAME p);
+        [DllImport("user32.dll", EntryPoint = "DisplayConfigSetDeviceInfo")] static extern int SetInfo(ref DPISET p);
+
+        static PSRC? PrimarySource()
+        {
+            if (GetDisplayConfigBufferSizes(2, out uint np, out uint nm) != 0) return null;
+            var paths = new PATH[np];
+            IntPtr modes = Marshal.AllocHGlobal((int)nm * 64);
+            try
+            {
+                if (QueryDisplayConfig(2, ref np, paths, ref nm, modes, IntPtr.Zero) != 0) return null;
+                for (int i = 0; i < np; i++)
+                {
+                    var n = new SRCNAME { h = new HDR { type = 1, size = Marshal.SizeOf<SRCNAME>(), adapter = paths[i].src.adapter, id = paths[i].src.id } };
+                    if (GetInfo(ref n) == 0 && string.Equals(n.gdi, Primary, StringComparison.OrdinalIgnoreCase)) return paths[i].src;
+                }
+                return np > 0 ? paths[0].src : (PSRC?)null;
+            }
+            finally { Marshal.FreeHGlobal(modes); }
+        }
+
+        /// <summary>(지금 배율 %, 권장 배율 %, 고를 수 있는 배율들). 못 읽으면 null</summary>
+        public static (int cur, int rec, List<int> steps)? Scale()
+        {
+            try
+            {
+                var s = PrimarySource(); if (s == null) return null;
+                var g = new DPIGET { h = new HDR { type = -3, size = Marshal.SizeOf<DPIGET>(), adapter = s.Value.adapter, id = s.Value.id } };
+                if (GetInfo(ref g) != 0) return null;
+                int rec = Math.Abs(g.min), cur = Math.Max(0, Math.Min(DpiSteps.Length - 1, rec + g.cur)), max = Math.Min(DpiSteps.Length - 1, rec + g.max);
+                return (DpiSteps[cur], DpiSteps[Math.Min(rec, DpiSteps.Length - 1)], DpiSteps.Take(max + 1).ToList());
+            }
+            catch { return null; }
+        }
+
+        /// <summary>배율 바꾸기 (%). 오류 문자열 또는 null</summary>
+        public static string SetScale(int pct)
+        {
+            try
+            {
+                var s = PrimarySource(); if (s == null) return I18n.T("화면 정보를 읽지 못했습니다");
+                var g = new DPIGET { h = new HDR { type = -3, size = Marshal.SizeOf<DPIGET>(), adapter = s.Value.adapter, id = s.Value.id } };
+                if (GetInfo(ref g) != 0) return I18n.T("화면 정보를 읽지 못했습니다");
+                int rec = Math.Abs(g.min), want = Array.IndexOf(DpiSteps, pct);
+                if (want < 0) return I18n.T("지원하지 않는 배율입니다");
+                var set = new DPISET { h = new HDR { type = -4, size = Marshal.SizeOf<DPISET>(), adapter = s.Value.adapter, id = s.Value.id }, rel = want - rec };
+                int r = SetInfo(ref set);
+                if (r != 0) return I18n.F("배율을 바꾸지 못했습니다 (코드 {0})", r);
+                Kit.Log("화면 배율 → " + pct + "%");
+                return null;
+            }
+            catch (Exception e) { return e.Message; }
+        }
+
+        /// <summary>PlayNow 화면 크기 배수: 설정 ui.scale (0 = Windows 배율 따라감 · 기본)</summary>
+        public static float UiScale()
+        {
+            int pct = (int)Kit.GetNum("ui.scale", 0);
+            if (pct > 0) return Math.Max(0.6f, Math.Min(2f, pct / 100f));
+            if ((DateTime.Now - _scaleAt).TotalSeconds > 2) { var sc = Scale(); _scale = sc == null ? 1f : sc.Value.cur / (float)sc.Value.rec; _scaleAt = DateTime.Now; }
+            return Math.Max(0.6f, Math.Min(2f, _scale));
+        }
+        static float _scale = 1f; static DateTime _scaleAt = DateTime.MinValue;
     }
 }

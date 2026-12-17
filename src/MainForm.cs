@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Windows.Forms;
 using NowKit;
@@ -145,6 +146,106 @@ namespace PlayNow
             }) { IsBackground = true }.Start();
         }
 
+        // ── PlayNow Host 관리: 설치 · 찾기 · 권한 · 삭제 ──
+        void InstallHost(bool again)
+        {
+            if (!Dialogs.Confirm(this, I18n.F("PlayNow Host 최신 버전을 받아 PlayNow 폴더 ({0}) 에 설치합니다. 압축 해제 · 서비스 · 방화벽 · 가상 패드 드라이버까지 자동이며, 관리자 권한을 한 번 묻습니다.", HostSetup.HomeDir) + (again ? "\n\n" + I18n.T("설정 · 앱 목록 · 짝지은 기기는 그대로 둡니다.") : ""), again ? "다시 설치" : "설치")) return;
+            HostSetup.Result("", "");
+            bool ok = false;
+            Dialogs.Progress(this, I18n.T("PlayNow Host 설치"), async (report, ct) =>
+            {
+                var t = System.Threading.Tasks.Task.Run(() => ok = Kit.RelaunchElevated("--install-host", true));
+                while (!t.IsCompleted)
+                {
+                    var r = HostSetup.LastResult();
+                    report(-1, r.state == "" ? I18n.T("관리자 확인 창을 확인하세요") : I18n.T(r.state == "downloading" ? "받는 중… " : "설치하는 중… ") + r.message);
+                    await System.Threading.Tasks.Task.Delay(400);
+                }
+            }, false);
+            var last = HostSetup.LastResult();
+            HostSetup.Refresh();
+            if (last.state == "done") Dialogs.Info(this, I18n.T("PlayNow Host 를 설치했습니다. 이제 기기를 연결 (PIN) 하세요."));
+            else Dialogs.Error(this, !ok && last.state == "" ? I18n.T("관리자 확인을 하지 않아 설치하지 않았습니다") : I18n.T("설치 실패: ") + last.message);
+            RefreshPage();
+        }
+
+        void ScanHost()
+        {
+            List<string> found = null;
+            Dialogs.Progress(this, I18n.T("PlayNow Host 찾는 중"), async (report, ct) => { report(-1, I18n.T("디스크를 살펴보는 중…")); found = await System.Threading.Tasks.Task.Run(() => HostSetup.Scan()); }, false);
+            if (found == null || found.Count == 0) { Dialogs.Info(this, I18n.T("playnowhost.exe 를 찾지 못했습니다. '직접 지정' 으로 폴더를 고르거나 '받아서 설치' 하세요.")); return; }
+            int i = found.Count == 1 ? (Dialogs.Confirm(this, I18n.F("여기서 찾았습니다:\n{0}\n\n이 Host 를 쓸까요?", found[0]), "쓰기") ? 0 : -1) : Dialogs.Pick(this, I18n.T("쓸 PlayNow Host 를 고르세요"), found);
+            if (i < 0) return;
+            HostSetup.SetManual(found[i]);
+            OfferMove(found[i]);
+            RefreshPage();
+        }
+
+        void PickHost()
+        {
+            using (var d = new OpenFileDialog { Title = I18n.T("playnowhost.exe 고르기"), Filter = "PlayNow Host|playnowhost.exe", CheckFileExists = true })
+            {
+                if (d.ShowDialog(this) != DialogResult.OK) return;
+                if (!HostSetup.SetManual(d.FileName)) { Dialogs.Error(this, I18n.T("PlayNow Host 가 아닙니다")); return; }
+                OfferMove(Path.GetDirectoryName(d.FileName));
+            }
+            RefreshPage();
+        }
+
+        // Host 는 PlayNow 와 같은 폴더에 있어야 함: 다른 곳이면 옮기기 (설정은 가져감)
+        void OfferMove(string dir)
+        {
+            if (HostSetup.InPlace(dir)) return;
+            if (Dialogs.Confirm(this, I18n.F("PlayNow Host 는 PlayNow 폴더 ({0}) 안에 있어야 업데이트 · 삭제 · 연결이 맞게 됩니다. 지금 옮길까요? (최신 버전으로 다시 설치하고 설정 · 짝지은 기기는 가져옵니다)", HostSetup.HomeDir), "옮기기", "나중에"))
+                InstallHost(true);
+        }
+
+        void RemoveHost()
+        {
+            if (!Dialogs.Confirm(this, I18n.T("PlayNow Host 와 그 데이터 (설정 · 앱 목록 · 짝지은 기기 · 로그) 를 모두 지웁니다. 기기는 다시 연결해야 합니다. 관리자 권한을 한 번 묻습니다."), "삭제", "취소", true)) return;
+            bool ok = Kit.RelaunchElevated("--uninstall-host", true);
+            HostSetup.Refresh();
+            Dialogs.Info(this, ok && HostSetup.Find(true).Length == 0 ? I18n.T("PlayNow Host 를 지웠습니다") : I18n.T("지우지 못했습니다"));
+            RefreshPage();
+        }
+
+        void DevicePerms()
+        {
+            var st = HostLink.Clients();
+            if (st == null) { Dialogs.Error(this, I18n.T("PlayNow Host 에 연결하지 못했습니다. Host 가 켜져 있는지 확인하세요.")); return; }
+            Dialogs.Custom(this, I18n.T("기기 권한"), I18n.T("기기마다 할 수 있는 일을 고릅니다. 바꾸면 바로 저장됩니다."), new[] { "닫기" }, box =>
+            {
+                var nf = new TCheck("새로 연결하는 기기에 모든 권한 주기") { Checked = st.NewFull };
+                nf.CheckedChanged += (s, e) =>
+                {
+                    if (nf.Checked && !st.NewFull)
+                    {
+                        var typed = Dialogs.Input(box, I18n.F("⚠ 새로 연결하는 기기가 이 PC 의 모든 제어권 (키보드 · 마우스 · 클립보드 · 파일 · 명령 실행 · 앱 실행) 을 갖습니다. 아는 기기만 연결하세요.\n\n동의하면 '{0}' 를 그대로 입력하세요.", I18n.T("모든 권한에 동의합니다")));
+                        if (typed == null || typed.Trim() != I18n.T("모든 권한에 동의합니다")) { nf.Checked = false; return; }
+                    }
+                    var r = HostLink.SetNewFull(nf.Checked); if (r != null) st.NewFull = r.NewFull;
+                };
+                box.Body.Controls.Add(nf);
+                if (st.Clients.Count == 0) box.Body.Controls.Add(L.Text(I18n.T("짝지은 기기가 없습니다"), true));
+                foreach (var c in st.Clients)
+                {
+                    var card = new TCard(c.Name);
+                    foreach (var b in HostLink.PermBits)
+                    {
+                        var cb = new TCheck(b.ko) { Checked = (c.Perm & b.bit) != 0 };
+                        var bit = b.bit; var cl = c;
+                        cb.CheckedChanged += (s, e) => { cl.Perm = cb.Checked ? cl.Perm | bit : cl.Perm & ~bit; HostLink.SetPerm(cl.Uuid, cl.Perm); };
+                        card.Controls.Add(cb);
+                    }
+                    var un = new TButton("연결 해제", BtnKind.Danger, "");
+                    var cc = c;
+                    un.Click += (s, e) => { if (Dialogs.Confirm(box, I18n.F("{0} 의 연결을 지웁니다. 다시 쓰려면 PIN 으로 연결해야 합니다.", cc.Name), "해제", "취소", true)) { HostLink.Unpair(cc.Uuid); card.Visible = false; } };
+                    card.Controls.Add(un);
+                    box.Body.Controls.Add(card);
+                }
+            }, 620);
+        }
+
         protected override void OnLeavePage(string key) { _live.Stop(); _liveAction = null; base.OnLeavePage(key); }
 
         // ── 상태 ──
@@ -183,7 +284,16 @@ namespace PlayNow
         // ── 게임 ──
         void BuildGames(FlowLayoutPanel f)
         {
-            Header(f, "게임", "Steam · Epic 게임은 저절로 보입니다. 다른 게임 · 에뮬레이터 · 앱은 실행 파일을 추가하세요. 최근에 한 게임이 홈 앞쪽에 옵니다.");
+            Header(f, "게임", "켠 스토어의 게임은 저절로 보입니다 (기본은 Steam 만). 다른 게임 · 에뮬레이터 · 앱은 실행 파일을 추가하세요. 최근에 한 게임이 홈 앞쪽에 옵니다.");
+            var stc = new TCard("목록 설정 · 스토어", "게임 목록에 보일 스토어를 고릅니다.");
+            foreach (var st in Stores.All)
+            {
+                var id = st.id;
+                var cb = new TCheck(st.name) { Checked = _demo ? id == "steam" : Stores.On(id) };
+                cb.CheckedChanged += (s, e) => { if (_demo) return; Stores.Set(id, cb.Checked); Library.All(true); RefreshPage(); };
+                Full(stc, cb);
+            }
+            f.Controls.Add(stc);
             var games = _demo ? Library.DemoList().Take(8).ToList() : Library.Visible(true);
             var c = new TCard(I18n.F("목록 ({0})", games.Count));
             foreach (var g in games.Take(60))
@@ -191,7 +301,7 @@ namespace PlayNow
                 var gg = g;
                 var hide = new TButton(gg.Source == "manual" ? "지우기" : "숨기기", BtnKind.Normal, "");
                 hide.Click += (s, e) => { Library.Hide(gg); RefreshPage(); };
-                Row(c, gg.Source == "steam" ? "Steam" : gg.Source == "epic" ? "Epic" : I18n.T("직접 추가"), L.Row(L.Text(gg.Name), hide));
+                Row(c, Stores.Name(gg.Source), L.Row(L.Text(gg.Name), hide));
             }
             if (games.Count == 0) Full(c, L.Text(_demo ? "Steam · Celeste\nSteam · Hades\nEpic · Rocket League" : I18n.T("찾은 게임이 없습니다."), true));
             f.Controls.Add(c);
@@ -323,18 +433,46 @@ namespace PlayNow
             var hc = new TCard("PlayNow Host · PlayNow for Android", "PlayNow 짝꿍 스트리밍 (Apollo · Artemis 기반, 미리 보기). 부팅 때 서비스로 켜지고 연결을 PlayNow 에 바로 알립니다.");
             var ph = _demo ? ("", false, "") : Remote.HostInfo();
             string hs = _demo ? I18n.T("설치 안 됨") : ph.Item1.Length == 0 ? I18n.T("설치 안 됨") : !ph.Item2 ? I18n.T("설치됨 · 꺼짐") : ph.Item3 == "streaming" ? I18n.T("스트리밍 중") : ph.Item3 == "connected" ? I18n.T("기기 연결됨") : I18n.T("켜짐 · 연결 기다리는 중");
-            var getHost = new TButton(ph.Item1.Length == 0 ? "Host 받기" : "Host 폴더", ph.Item1.Length == 0 ? BtnKind.Primary : BtnKind.Normal, "");
-            getHost.Click += (s, e) => { if (_demo) return; Kit.Open(ph.Item1.Length == 0 ? "https://github.com/kgy9948/PlayNowHost/releases" : ph.Item1); };
+            var getHost = new TButton(ph.Item1.Length == 0 ? "받아서 설치" : "다시 설치", ph.Item1.Length == 0 ? BtnKind.Primary : BtnKind.Normal, "");
+            getHost.Click += (s, e) => { if (!_demo) InstallHost(ph.Item1.Length > 0); };
             Row(hc, "PlayNow Host", L.Row(L.Text(hs, ph.Item1.Length == 0), getHost));
+            // 감지 못 할 때: 새로 고침 · 스캔 · 직접 지정
+            var refB = new TButton("새로 고침", BtnKind.Normal, "");
+            refB.Click += (s, e) => { if (_demo) return; HostSetup.Refresh(); RefreshPage(); };
+            var scanB = new TButton("스캔", BtnKind.Normal, "");
+            scanB.Click += (s, e) => { if (!_demo) ScanHost(); };
+            var manB = new TButton("직접 지정", BtnKind.Normal, "");
+            manB.Click += (s, e) => { if (!_demo) PickHost(); };
+            var dirB = new TButton("폴더 열기", BtnKind.Normal, "");
+            dirB.Enabled = ph.Item1.Length > 0;
+            dirB.Click += (s, e) => { if (!_demo && ph.Item1.Length > 0) Kit.Open(ph.Item1); };
+            Row(hc, "찾기", L.Row(refB, scanB, manB, dirB));
+            if (ph.Item1.Length > 0)
+            {
+                bool home = HostSetup.InPlace(ph.Item1);
+                var where = L.Text(ph.Item1 + (home ? "" : "  · " + I18n.T("PlayNow 폴더 밖")), !home);
+                if (home) Row(hc, "위치", where);
+                else
+                {
+                    var mv = new TButton("PlayNow 폴더로 옮기기", BtnKind.Primary, "");
+                    mv.Click += (s, e) => { if (!_demo) InstallHost(true); };
+                    Row(hc, "위치", L.Row(where, mv));
+                }
+            }
             if (ph.Item1.Length > 0)
             {
                 var pinB = new TButton("기기 연결 (PIN)", BtnKind.Primary, "");
                 pinB.Click += (s, e) => { if (!_demo) HostLink.AskPin(); };
-                var setB = new TButton("스트리밍 설정", BtnKind.Normal, "");
-                setB.Click += (s, e) => { if (!_demo) HostLink.OpenSettings(); };
                 var rsB = new TButton("다시 시작", BtnKind.Normal, "");
                 rsB.Click += (s, e) => { if (!_demo) HostLink.Restart(); };
-                Row(hc, "연결 · 설정", L.Row(pinB, setB, rsB));
+                var permB = new TButton("기기 권한", BtnKind.Normal, "");
+                permB.Click += (s, e) => { if (!_demo) DevicePerms(); };
+                Row(hc, "연결 · 설정", L.Row(pinB, permB, rsB));
+                var webB = new TButton("웹에서 설정", BtnKind.Normal, "");
+                webB.Click += (s, e) => { if (!_demo) HostLink.OpenSettings(); };
+                var rmB = new TButton("Host 삭제", BtnKind.Danger, "");
+                rmB.Click += (s, e) => { if (!_demo) RemoveHost(); };
+                Row(hc, "관리", L.Row(webB, rmB));
                 var pinAuto = new TCheck("폰이 연결을 요청하면 PIN 입력 창을 바로 띄우기") { Checked = Kit.GetBool("host.pinprompt", true) };
                 pinAuto.CheckedChanged += (s, e) => Kit.Set("host.pinprompt", pinAuto.Checked);
                 Full(hc, pinAuto);

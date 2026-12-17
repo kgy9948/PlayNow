@@ -57,8 +57,8 @@ namespace PlayNow
         public static void SetStick(string profile, bool left, string role) => Kit.Set(Key(profile, left ? "stick.left" : "stick.right"), role);
         public static void ResetProfile(string profile) { foreach (var b in Buttons) Kit.Set(Key(profile, b.ToString()), null); Kit.Set(Key(profile, "stick.left"), null); Kit.Set(Key(profile, "stick.right"), null); }
 
-        public static bool DesktopOn { get => Kit.GetBool("desktop.mouse", true); set => Kit.Set("desktop.mouse", value); }
-        public static bool GamesOn { get => Kit.GetBool("games.mapping", true); set => Kit.Set("games.mapping", value); }
+        public static bool DesktopOn { get => Kit.GetBool("desktop.mouse", false); set => Kit.Set("desktop.mouse", value); }
+        public static bool GamesOn { get => Kit.GetBool("games.mapping", false); set => Kit.Set("games.mapping", value); }
         public static double Speed { get => Kit.GetNum("mouse.speed", 1400); set => Kit.Set("mouse.speed", value); }
         public static double Curve { get => Kit.GetNum("mouse.curve", 2.0); set => Kit.Set("mouse.curve", value); }
         public static double Deadzone { get => Kit.GetNum("deadzone", 0.15); set => Kit.Set("deadzone", value); }

@@ -194,7 +194,7 @@ namespace PlayNow
             float k = Math.Max(r.Width / img.Width, r.Height / img.Height);
             float w = img.Width * k, h = img.Height * k;
             var st = g.Save();
-            g.SetClip(r);
+            g.SetClip(r, System.Drawing.Drawing2D.CombineMode.Intersect);
             g.DrawImage(img, r.X + (r.Width - w) / 2, r.Y + (r.Height - h) / 2, w, h);
             g.Restore(st);
         }

@@ -64,8 +64,9 @@ namespace PlayNow
             if (Demo) return _cache = DemoList();
             if (!refresh && _cache != null && (DateTime.Now - _at).TotalMinutes < 2) return _cache;
             var list = new List<Game>();
-            try { list.AddRange(Steam()); } catch (Exception ex) { Kit.Log("Steam 목록 오류: " + ex.Message); }
-            try { list.AddRange(Epic()); } catch (Exception ex) { Kit.Log("Epic 목록 오류: " + ex.Message); }
+            foreach (var st in Stores.All)   // 켠 스토어만 (기본: Steam)
+                if (Stores.On(st.id))
+                    try { list.AddRange(Stores.Read(st.id)); } catch (Exception ex) { Kit.Log(st.name + " 목록 오류: " + ex.Message); }
             list.AddRange(Manual());
             var played = Played();
             foreach (var g in list) if (played.TryGetValue(g.Id, out var t) && t > g.Played) g.Played = t;
@@ -112,7 +113,9 @@ namespace PlayNow
             {
                 if (!g.IsApp) MarkPlayed(g);
                 if (g.Launch == "desktop") return null;   // 홈만 닫음
-                var psi = new System.Diagnostics.ProcessStartInfo(Environment.ExpandEnvironmentVariables(g.Launch)) { UseShellExecute = true };
+                var cmd = Environment.ExpandEnvironmentVariables(g.Launch); string args = "";
+                if (cmd.StartsWith("\"")) { int q = cmd.IndexOf('"', 1); if (q > 0) { args = cmd.Substring(q + 1).Trim(); cmd = cmd.Substring(1, q - 1); } }   // "exe" 인자
+                var psi = new System.Diagnostics.ProcessStartInfo(cmd, args) { UseShellExecute = true };
                 if (!string.IsNullOrEmpty(g.Folder) && Directory.Exists(g.Folder)) psi.WorkingDirectory = g.Folder;
                 System.Diagnostics.Process.Start(psi);
                 Kit.Log("실행: " + g.Name);

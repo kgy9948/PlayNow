@@ -1,5 +1,32 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.4.0 (2026-12-18) — Host 관리 · 스토어 · Windows 설정 · 창 모드 · Host management, stores, Windows settings, window modes
+- **PlayNow Host 관리**: 설정 창 › 원격에서 Host 받아서 설치 (압축 해제 · 서비스 · 방화벽 · 가상 패드 드라이버까지 자동, 관리자 확인 1번) · 다시 설치 · 삭제. Host 는 언제나 PlayNow 폴더 안 (Host 폴더). 감지가 안 되면 새로 고침 · 스캔 · 직접 지정, 다른 곳에 있으면 'PlayNow 폴더로 옮기기' (설정 · 짝지은 기기 유지). '웹에서 설정' 도 그대로.
+- **기기 권한**: 웹 대신 프로그램에서 기기마다 권한 (입력 · 클립보드 · 파일 · 명령 · 앱 실행) 을 켜고 끄고, 짝 끊기. '새로 연결하는 기기에 모든 권한' 은 경고 후 확인 문구를 입력해야 켜짐. 처음 설정에서도 안내.
+- **PlayNow 를 지우면 Host 도**: 제거할 때 (LauncherNow 에서 지워도) PlayNow Host 서비스 · 파일 · 데이터까지 지움.
+- **게임 목록 스토어**: Steam · Epic · GOG GALAXY · Ubisoft Connect · EA app · Battle.net · Xbox(PC) 게임. 스토어마다 켜기/끄기 (기본은 Steam 만), 설정 창 › 게임 · 홈 설정 › 게임 목록. Battle.net 게임은 Battle.net 으로 실행.
+- **Windows 설정** (홈 설정 › Windows, 게임패드로): 전원 관리 옵션 · 화면 끄기 · 절전 시간, 밝기 · HDR · 야간 모드, 소리 · 출력 장치, 네트워크 상태 · Wi-Fi · 블루투스, 어두운 모드 · 투명 효과 · 게임 모드 · 알림 배너, Windows 업데이트 · 저장 공간 · 앱 · PC 정보. 바로 못 바꾸는 것은 Windows 설정의 해당 화면을 엶.
+- **창 모드**: 보더리스 (기본, 작업 표시줄까지 덮음) · 전체 화면 · 창 포커스 · 일반 창. 해상도가 바뀌면 바로 다시 맞춤.
+- **마우스 커서 숨기기** (기본 켜짐): 홈에서는 커서를 숨기고, 마우스를 움직이면 잠깐 보임.
+- **화면**: 주사율 · 디스플레이 배율 바꾸기, PlayNow UI 크기 (자동 = 배율에 맞춤, 70–200%). 화면이 더 부드럽게 (프레임 맞춤 · 더 빠른 움직임).
+- **화상 키보드**: 투명도 · 위치 (아래 · 가운데 · 위 · 끌어서 직접) · 크기 · 너비 · 높이.
+- **가이드 버튼 충돌 검사**: 처음 설정 · 컨트롤러 설정에서 Steam (가이드 버튼으로 Steam 열기 · 가이드 버튼 단축키) · Xbox Game Bar 등을 찾아, 끌 수 있으면 확인 후 끄고 아니면 끄는 법 안내.
+- **키 맵핑은 기본 꺼짐**, 처음 설정에서 켤 수 있음. 홈에서 Start 를 누르면 사이드 메뉴로 포커스.
+- **효과음이 스트리밍 중 폰에서도 들리게**: 소리마다 지금의 기본 출력 장치로 재생.
+- 라이브러리를 내리면 게임 표지가 위 줄을 덮던 문제 수정.
+---
+- PlayNow Host management in Settings › Remote: download and install (unpack, service, firewall and virtual gamepad driver, one admin prompt), reinstall and remove. Host always lives in the PlayNow folder; refresh, scan or choose it when it isn't detected, and move an outside copy in (keeping settings and pairings). "Settings on the web" stays.
+- Per-device permissions in the app instead of the web page, plus unpairing. "Full permissions for new devices" needs a warning and a typed confirmation; the first-run setup explains it.
+- Uninstalling PlayNow (also from LauncherNow) removes PlayNow Host, its service and data.
+- Game list stores: Steam, Epic, GOG GALAXY, Ubisoft Connect, EA app, Battle.net and Xbox (PC), each on or off (Steam only by default).
+- Windows settings with a gamepad: power plan, screen-off and sleep times, brightness, HDR, night light, sound devices, network, Wi-Fi, Bluetooth, dark mode, transparency, Game Mode, notification banners, Windows Update, storage, apps and About; anything not set directly opens its Windows Settings page.
+- Window modes: borderless (default, covers the taskbar), full screen, focused window, normal window; refits at once when the resolution changes.
+- Hides the mouse cursor on the home (on by default; moving the mouse shows it briefly).
+- Refresh rate, display scale and PlayNow UI size (auto follows the scale); smoother motion.
+- On-screen keyboard opacity, position (bottom, center, top or dragged), size, width and height.
+- Guide-button conflict check (Steam guide-button settings, Xbox Game Bar and others) in first-run setup and controller settings.
+- Key mapping is off by default; Start on the home focuses the side menu; sound effects follow the current default output so they reach the phone while streaming; library covers no longer draw over the header.
+
 ## 1.3.0 (2026-12-17) — 실행 대상 · Host 업데이트 · 소리 복구 · Launch targets, Host update, sound restore
 - **원격 게임패드 수정**: 폰에 연결한 패드가 PC 에서 Xbox 패드로 잡혀 홈 · 게임에서 바로 동작 (PlayNow Host 0.1.4). PlayStation 으로 고른 패드(DualShock 4)도 PlayNow 홈에서 읽음.
 - **"앱이 없다" 오류 수정**: 해상도 맞추기 단계가 실패해도 실행이 막히지 않고, apps.json 의 모든 앱에 uuid 를 넣고 저장 전에 검사.

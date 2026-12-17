@@ -54,9 +54,62 @@ namespace PlayNow
                     h = GCHandle.Alloc(data, GCHandleType.Pinned);
                     _cache[key] = h; _old.Add(h);   // 소리가 나는 동안 메모리를 붙잡아 둠 (작음)
                 }
-                PlaySound(h.AddrOfPinnedObject(), IntPtr.Zero, SND_ASYNC | SND_MEMORY | SND_NODEFAULT);
+                var d = (byte[])h.Target;
+                System.Threading.ThreadPool.QueueUserWorkItem(_ => Out(d));
             }
             catch { }
+        }
+
+        // ── 재생: 소리마다 '지금의' 기본 출력 장치를 새로 엶 ──
+        // PlaySound 는 출력 장치를 한동안 열어 두어서, 스트리밍이 시작되며 Host 가 기본 출력을 가상 스피커로 바꿔도
+        // 예전 스피커로 계속 나갈 수 있음 → 폰에서 PlayNow 효과음이 안 들림. 소리마다 WAVE_MAPPER 를 새로 열고 닫음 (겹쳐서도 남).
+        [StructLayout(LayoutKind.Sequential)] struct WaveFormat { public short Tag, Channels; public int Rate, BytesPerSec; public short Align, Bits, Extra; }
+        [StructLayout(LayoutKind.Sequential)] struct WaveHdr { public IntPtr Data; public int Length, Recorded; public IntPtr User; public int Flags, Loops; public IntPtr Next, Reserved; }
+        [DllImport("winmm.dll")] static extern int waveOutOpen(out IntPtr h, int dev, ref WaveFormat f, IntPtr cb, IntPtr inst, int flags);
+        [DllImport("winmm.dll")] static extern int waveOutPrepareHeader(IntPtr h, IntPtr hdr, int size);
+        [DllImport("winmm.dll")] static extern int waveOutUnprepareHeader(IntPtr h, IntPtr hdr, int size);
+        [DllImport("winmm.dll")] static extern int waveOutWrite(IntPtr h, IntPtr hdr, int size);
+        [DllImport("winmm.dll")] static extern int waveOutReset(IntPtr h);
+        [DllImport("winmm.dll")] static extern int waveOutClose(IntPtr h);
+        const int WAVE_MAPPER = -1, WHDR_DONE = 1;
+
+        static void Out(byte[] wav)
+        {
+            IntPtr wo = IntPtr.Zero, hdr = IntPtr.Zero;
+            var pin = GCHandle.Alloc(wav, GCHandleType.Pinned);
+            try
+            {
+                // RIFF 의 fmt · data 찾기
+                int pos = 12, fmt = -1, data = -1, dataLen = 0;
+                while (pos + 8 <= wav.Length)
+                {
+                    int len = BitConverter.ToInt32(wav, pos + 4);
+                    string id = System.Text.Encoding.ASCII.GetString(wav, pos, 4);
+                    if (id == "fmt ") fmt = pos + 8;
+                    else if (id == "data") { data = pos + 8; dataLen = Math.Min(len, wav.Length - data); break; }
+                    pos += 8 + len + (len & 1);
+                }
+                if (fmt < 0 || data < 0) { PlaySound(pin.AddrOfPinnedObject(), IntPtr.Zero, SND_MEMORY | SND_NODEFAULT); return; }
+                var wf = new WaveFormat { Tag = BitConverter.ToInt16(wav, fmt), Channels = BitConverter.ToInt16(wav, fmt + 2), Rate = BitConverter.ToInt32(wav, fmt + 4), BytesPerSec = BitConverter.ToInt32(wav, fmt + 8), Align = BitConverter.ToInt16(wav, fmt + 12), Bits = BitConverter.ToInt16(wav, fmt + 14) };
+                if (waveOutOpen(out wo, WAVE_MAPPER, ref wf, IntPtr.Zero, IntPtr.Zero, 0) != 0) { wo = IntPtr.Zero; PlaySound(pin.AddrOfPinnedObject(), IntPtr.Zero, SND_MEMORY | SND_NODEFAULT); return; }
+                int size = Marshal.SizeOf(typeof(WaveHdr));
+                hdr = Marshal.AllocHGlobal(size);
+                Marshal.StructureToPtr(new WaveHdr { Data = pin.AddrOfPinnedObject() + data, Length = dataLen }, hdr, false);
+                waveOutPrepareHeader(wo, hdr, size);
+                waveOutWrite(wo, hdr, size);
+                int ms = wf.BytesPerSec > 0 ? dataLen * 1000 / wf.BytesPerSec : 1000;
+                var until = DateTime.Now.AddMilliseconds(ms + 400);
+                while (DateTime.Now < until && (((WaveHdr)Marshal.PtrToStructure(hdr, typeof(WaveHdr))).Flags & WHDR_DONE) == 0) System.Threading.Thread.Sleep(15);
+                waveOutReset(wo);
+                waveOutUnprepareHeader(wo, hdr, size);
+            }
+            catch { }
+            finally
+            {
+                if (wo != IntPtr.Zero) waveOutClose(wo);
+                if (hdr != IntPtr.Zero) Marshal.FreeHGlobal(hdr);
+                pin.Free();
+            }
         }
 
         /// <summary>WAV 를 읽어 크기(Volume)를 반영 (16비트 PCM, 데이터는 44바이트 뒤)</summary>

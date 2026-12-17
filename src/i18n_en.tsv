@@ -391,3 +391,203 @@ PlayNow 와 짝을 이루는 스트리밍 서버 · 부팅 때 서비스로	The 
 PlayNow 앱 등록됨	PlayNow app added
 PlayNow 앱 등록 안 됨	PlayNow app not added
 스트리밍 서버: {0} — {1}	Streaming server: {0} — {1}
+창 모드	Window mode
+전체 화면 · 보더리스 · 창 포커스 · 일반 창	Full screen · Borderless · Focused window · Normal window
+전체 화면	Full screen
+창 포커스	Focused window
+일반 창	Normal window
+보더리스	Borderless
+항상 맨 위 · 작업 표시줄까지 가림	Always on top · covers the taskbar
+작업 표시줄은 보이고 나머지 전체	Fills the screen except the taskbar
+크기 조절 가능한 보통 창	A normal, resizable window
+모니터 전체 · 작업 표시줄 바로 내림 (기본)	Whole monitor · taskbar drops at once (default)
+투명도	Opacity
+위치	Position
+키보드에서 RS · 위쪽 막대를 끌어도 옮겨짐	Also: RS on the keyboard, or drag its top bar
+크기	Size
+글자 · 키 전체 크기	Overall size of keys and text
+너비	Width
+높이	Height
+키보드 모양 처음대로	Reset keyboard look
+처음대로 돌렸습니다	Reset to defaults
+가운데	Middle
+위	Top
+아래	Bottom
+직접 옮긴 자리	Where you dragged it
+키보드 위치	Keyboard position
+홈에서 마우스 커서 숨기기	Hide the mouse pointer on the home
+움직이면 잠깐 보였다가 3초 뒤 다시 숨김	Shows when moved, hides again after 3 s
+기기 권한	Device permissions
+짝지은 기기마다 입력 · 클립보드 · 파일 · 실행 권한 (웹 관리 화면 대신)	Input, clipboard, file and launch rights per paired device (instead of the web UI)
+새 기기에 모든 권한	Full permissions for new devices
+새로 짝지은 기기가 PC 를 바로 완전히 제어 · 켜기 전에 확인	Newly paired devices get full control right away · asks first
+Host 0.1.5 이상 필요	Needs Host 0.1.5+
+모든 권한	All permissions
+보기만	View only
+{0}개 허용	{0} allowed
+PlayNow Host 0.1.5 이상이 켜져 있어야 합니다	PlayNow Host 0.1.5 or later must be running
+짝지은 기기를 골라 권한을 바꿉니다. 바꾸면 연결 중인 기기에도 바로 적용됩니다.	Pick a paired device to change its permissions. Changes apply at once, even while connected.
+짝지은 기기가 없습니다	No paired devices
+켜고 끌 권한을 고르세요 (좌우 · A)	Choose what to allow (Left/Right · A)
+바꾸지 못했습니다	Could not change it
+모든 권한 주기	Allow everything
+보기만 (기본)	View only (default)
+터치	Touch
+펜	Pen
+클립보드 보내기 (폰 → PC)	Send clipboard (phone → PC)
+클립보드 받기 (PC → 폰)	Read clipboard (PC → phone)
+파일 올리기	Upload files
+파일 받기	Download files
+PC 명령 실행	Run PC commands
+앱 목록 보기	List apps
+화면 보기	View the screen
+앱 실행 · 끝내기	Launch and quit apps
+짝 끊기 (이 기기 삭제)	Unpair (remove this device)
+이 기기와 짝을 끊을까요?	Unpair this device?
+다시 쓰려면 PIN 으로 다시 연결해야 합니다.	To use it again, pair it again with a PIN.
+짝 끊기	Unpair
+짝을 끊었습니다	Unpaired
+새 기기는 '보기만' 권한으로 시작합니다	New devices start with view-only rights
+모든 권한에 동의합니다	I agree to full permissions
+새 기기에 모든 권한을 줄까요?	Give new devices full permissions?
+앞으로 PIN 으로 짝지은 기기는 이 PC 를 완전히 제어합니다: 키보드 · 마우스 · 컨트롤러 입력, 클립보드 읽기 · 쓰기, 파일 올리기 · 받기, PC 명령 실행, 앱 실행 · 끝내기. PIN 을 아는 사람이 짝지으면 이 PC 를 마음대로 쓸 수 있습니다. 믿을 수 있는 내 기기만 짝지으세요.	From now on, devices paired with a PIN fully control this PC: keyboard, mouse and controller input, reading and writing the clipboard, uploading and downloading files, running PC commands, launching and quitting apps. Anyone who pairs with the PIN can use this PC freely. Pair only your own trusted devices.
+켜려면 다음 문구를 그대로 입력하세요: {0}	To turn it on, type exactly: {0}
+확인 문구 입력	Type the confirmation
+확인 문구	Confirmation phrase
+문구가 맞지 않아 켜지 않았습니다	The phrase did not match; left off
+새 기기에 모든 권한: 켬	Full permissions for new devices: on
+주사율	Refresh rate
+지금 해상도에서 고를 수 있는 화면 주사율 (프레임)	Refresh rates (frame rate) available at this resolution
+화면 배율	Display scale
+Windows 배율 · 바로 적용 · PlayNow 화면도 같이 커지고 작아짐	Windows scaling · applies at once · PlayNow's screens follow it
+(권장)	(recommended)
+PlayNow 화면 크기	PlayNow UI size
+자동 = Windows 배율을 따라감	Auto = follows Windows scaling
+자동 ({0}%)	Auto ({0}%)
+화면 정보를 읽지 못했습니다	Could not read the display
+지원하지 않는 배율입니다	That scale is not supported
+배율을 바꾸지 못했습니다 (코드 {0})	Could not change the scale (code {0})
+게임이 앞에 없으면 스틱 = 마우스, A = 클릭 (기본 끔)	With no game in front: stick = mouse, A = click (off by default)
+패드를 지원하지 않는 게임용 (기본 끔)	For games without gamepad support (off by default)
+가이드 버튼 충돌 검사	Guide button conflict check
+Steam · Xbox Game Bar 등 가이드 버튼 · 단축키를 가로채는 프로그램	Programs that grab the Guide button or pad shortcuts (Steam, Xbox Game Bar…)
+가이드 버튼을 가로채는 프로그램이 없습니다	Nothing is grabbing the Guide button
+가이드 버튼 충돌	Guide button conflicts
+아래 프로그램이 가이드 버튼이나 패드 단축키를 먼저 가져가서 PlayNow 메뉴가 안 열리거나 두 번 열릴 수 있습니다.	These programs take the Guide button or pad shortcuts first, so PlayNow's menu may not open, or open twice.
+비활성화 할까요?	Disable it?
+{0}: 비활성화 할까요?	{0}: disable it?
+비활성화	Disable
+{0}: 껐습니다	{0}: turned off
+{0}: 끄지 못했습니다	{0}: could not turn it off
+직접 꺼 주세요	Please turn it off yourself
+나중에 (설정 › 컨트롤러에서 다시 검사)	Later (check again in Settings › Controller)
+PlayNow 처음 설정	PlayNow first-time setup
+폰으로 스트리밍할 기기는 처음에 '보기만' 권한으로 짝지어집니다. 입력 · 클립보드 · 파일 · 실행 권한은 설정 › 원격 › 기기 권한에서 기기마다 바꿀 수 있고, '새 기기에 모든 권한'을 켜면 새로 짝지은 기기가 바로 PC 를 완전히 제어합니다 (켜기 전에 경고와 확인 문구 입력).	Devices you pair for streaming start with view-only rights. Change input, clipboard, file and launch rights per device in Settings › Remote › Device permissions. Turning on 'Full permissions for new devices' gives newly paired devices full control of this PC right away (with a warning and a typed confirmation first).
+기기 권한 열기	Open device permissions
+새 기기에 모든 권한 켜기…	Turn on full permissions for new devices…
+다음: 가이드 버튼 충돌 검사	Next: Guide button conflict check
+가이드 버튼으로 Steam 선택	Guide button focuses Steam
+컨트롤러 가이드 버튼 단축키	Controller Guide button chords
+Steam › 설정 › 컨트롤러 › 외부 게임패드 설정에서 '가이드 버튼으로 Steam 선택'과 '컨트롤러 가이드 버튼 단축키 활성화'를 끄세요.	In Steam › Settings › Controller › External gamepad settings, turn off 'Guide button focuses Steam' and 'Enable Guide button chord shortcuts'.
+Steam 이 켜져 있으면 잠깐 끈 뒤 바꾸고 다시 켭니다 (실행 중인 Steam 게임도 함께 꺼질 수 있습니다).	If Steam is running, it is closed briefly, changed and restarted (a running Steam game may close too).
+Steam 이 꺼지지 않았습니다. Steam 을 끈 뒤 다시 해 보세요.	Steam did not close. Quit Steam and try again.
+Xbox 버튼으로 Game Bar 열기	Xbox button opens Game Bar
+Windows 설정 › 게임 › Game Bar 에서 '컨트롤러의 이 단추로 Xbox Game Bar 열기'를 끄세요.	In Windows Settings › Gaming › Game Bar, turn off 'Open Xbox Game Bar using this button on a controller'.
+PS 버튼 · 터치패드 단축키	PS button and touchpad shortcuts
+DS4Windows › Settings 에서 'Use Xinput Ports' 와 PS 버튼 단축키(특수 동작)를 끄거나, PlayNow 를 쓸 때 DS4Windows 를 끄세요.	In DS4Windows › Settings turn off the PS button special actions, or quit DS4Windows while using PlayNow.
+가이드 버튼으로 Playnite 전체 화면 열기	Guide button opens Playnite fullscreen
+Playnite › 설정 › 입력에서 '가이드 버튼으로 Playnite 열기'를 끄세요.	In Playnite › Settings › Input, turn off opening Playnite with the Guide button.
+컨트롤러 단축키 · 가이드 버튼	Controller shortcuts and Guide button
+Armoury Crate › 설정에서 컨트롤러 단축키(가이드 버튼 동작)를 끄세요.	In Armoury Crate › Settings, turn off the controller (Guide button) shortcuts.
+ 목록 오류: 	 list error: 
+HDR 켜기 · 끄기	HDR on / off
+Host 삭제	Remove Host
+PC 정보	About this PC
+PlayNow Host 가 아닙니다	This isn't PlayNow Host
+PlayNow Host 는 PlayNow 폴더 ({0}) 안에 있어야 업데이트 · 삭제 · 연결이 맞게 됩니다. 지금 옮길까요? (최신 버전으로 다시 설치하고 설정 · 짝지은 기기는 가져옵니다)	PlayNow Host must live in the PlayNow folder ({0}) for updates, removal and connections to work. Move it now? (It reinstalls the latest version and keeps settings and paired devices.)
+PlayNow Host 를 설치했습니다. 이제 기기를 연결 (PIN) 하세요.	PlayNow Host is installed. Now connect a device (PIN).
+PlayNow Host 를 지웠습니다	PlayNow Host removed
+PlayNow Host 설치	Install PlayNow Host
+PlayNow Host 에 연결하지 못했습니다. Host 가 켜져 있는지 확인하세요.	Couldn't reach PlayNow Host. Check that it's running.
+PlayNow Host 와 그 데이터 (설정 · 앱 목록 · 짝지은 기기 · 로그) 를 모두 지웁니다. 기기는 다시 연결해야 합니다. 관리자 권한을 한 번 묻습니다.	Removes PlayNow Host and its data (settings, app list, paired devices, logs). Devices will need to pair again. Asks for admin rights once.
+PlayNow Host 찾는 중	Looking for PlayNow Host
+PlayNow Host 최신 버전을 받아 PlayNow 폴더 ({0}) 에 설치합니다. 압축 해제 · 서비스 · 방화벽 · 가상 패드 드라이버까지 자동이며, 관리자 권한을 한 번 묻습니다.	Downloads the latest PlayNow Host and installs it in the PlayNow folder ({0}). Unpacking, the service, firewall and virtual gamepad driver are all automatic; asks for admin rights once.
+PlayNow 폴더 밖	outside the PlayNow folder
+PlayNow 폴더로 옮기기	Move into the PlayNow folder
+Win + Alt + B · HDR 모니터에서	Win + Alt + B · on HDR displays
+Windows 업데이트	Windows Update
+Xbox 목록 오류: 	Xbox list error: 
+playnowhost.exe 고르기	Choose playnowhost.exe
+playnowhost.exe 를 찾지 못했습니다. '직접 지정' 으로 폴더를 고르거나 '받아서 설치' 하세요.	playnowhost.exe wasn't found. Pick its folder with 'Choose' or use 'Download and install'.
+{0} 의 연결을 지웁니다. 다시 쓰려면 PIN 으로 연결해야 합니다.	Removes {0}'s pairing. It will need a PIN to connect again.
+{0}분	{0} min
+{0}시간	{0} h
+⚠ 새로 연결하는 기기가 이 PC 의 모든 제어권 (키보드 · 마우스 · 클립보드 · 파일 · 명령 실행 · 앱 실행) 을 갖습니다. 아는 기기만 연결하세요.\n\n동의하면 '{0}' 를 그대로 입력하세요.	⚠ Newly paired devices get full control of this PC (keyboard, mouse, clipboard, files, commands, apps). Only pair devices you know.\n\nTo agree, type '{0}' exactly.
+게임 모드	Game Mode
+게임 목록	Game list
+게임 목록에 보일 스토어를 고릅니다.	Choose which stores appear in the game list.
+관리	Manage
+관리자 확인 창을 확인하세요	Check the admin prompt
+관리자 확인을 하지 않아 설치하지 않았습니다	Not installed: the admin prompt wasn't accepted
+그래픽 · 디스플레이 설정	Graphics and display settings
+기기마다 할 수 있는 일을 고릅니다. 바꾸면 바로 저장됩니다.	Choose what each device may do. Changes are saved right away.
+끄면 게임 중에 알림이 뜨지 않습니다	Turn off to keep notifications from popping up while you play
+나중에	Later
+네트워크	Network
+다시 설치	Reinstall
+닫기	Close
+디스크를 살펴보는 중…	Searching the disks…
+디스플레이	Display
+목록 설정 · 스토어	List settings · stores
+목록에 보일 스토어	Stores in the list
+받는 중… 	Downloading… 
+받아서 설치	Download and install
+블루투스 · 장치	Bluetooth and devices
+삭제	Remove
+새로 연결하는 기기에 모든 권한 주기	Give newly paired devices full permissions
+설정 · 앱 목록 · 짝지은 기기는 그대로 둡니다.	Settings, app list and paired devices are kept.
+설치 실패: 	Install failed: 
+설치	Install
+설치하는 중… 	Installing… 
+스캔	Scan
+시스템	System
+쓰기	Use
+쓸 PlayNow Host 를 고르세요	Choose the PlayNow Host to use
+안 함	Never
+알림 배너	Notification banners
+애니메이션 줄이기	Reduce animations
+앱	Apps
+야간 모드	Night light
+어두운 모드	Dark mode
+여기서 찾았습니다:\n{0}\n\n이 Host 를 쓸까요?	Found it here:\n{0}\n\nUse this Host?
+연결 · 설정	Connect · settings
+연결 없음	Not connected
+연결 해제	Unpair
+연결	Connection
+옮기기	Move
+웹에서 설정	Settings on the web
+유선	Wired
+자동 = 모니터 주사율(60 · 120 · 144Hz)에 맞춤. 노트북 배터리를 아끼려면 30 · 60	Auto = the monitor's refresh rate (60 · 120 · 144 Hz). To save laptop battery, use 30 · 60
+저장 공간	Storage
+전원 · 배터리 설정	Power and battery settings
+전원 관리 옵션	Power plan
+전체 화면 창	Full-screen window
+절전 모드	Sleep
+지금 전원 (전원 연결 · 배터리) 기준	For the current power source (plugged in or battery)
+지우지 못했습니다	Couldn't remove it
+직접 지정	Choose
+찾기	Find
+출력 · 입력 장치	Output and input devices
+취소	Cancel
+컨트롤러의 Xbox 버튼으로 Game Bar 열기	Open Game Bar with the controller's Xbox button
+켠 스토어의 게임은 저절로 보입니다 (기본은 Steam 만). 다른 게임 · 에뮬레이터 · 앱은 실행 파일을 추가하세요. 최근에 한 게임이 홈 앞쪽에 옵니다.	Games from the stores you turn on appear on their own (Steam only by default). Add other games, emulators and apps by their program file. Recently played games come first on the home.
+투명 효과	Transparency effects
+폴더 열기	Open folder
+해제	Unpair
+화면 끄기	Turn off the screen
+화면 배율 → 	Display scale → 
+화면 전환 · 스크롤 · 패널이 움직이지 않고 바로 바뀜	Screens, scrolling and panels change instantly without motion
+화면 프레임	Screen frame rate
+확인	OK
+Windows	Windows
+관리자	Admin

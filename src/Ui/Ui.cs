@@ -30,6 +30,7 @@ namespace PlayNow
             try { var h = Guide.Handle; } catch { }   // 가이드 창은 미리 만들어 둠: 누를 때 바로 뜨게
             HostUpdate.NewVersion += r => Notify(I18n.F("PlayNow Host {0} 이 나왔습니다 — 설정 창 › PlayNow Host 에서 업데이트", r.Version));
             HostUpdate.AutoCheck();
+            var pace = new Control(); var _h = pace.Handle; Pacer.Start(pace);   // 화면 주사율 프레임
             AudioOut.Watch();   // 스트림이 끝나면 PC 소리 출력 장치를 원래대로
             _tray.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) ShowHome(0); };
             var keep = new Timer { Interval = 20000 };
@@ -79,6 +80,7 @@ namespace PlayNow
             if (first) BootIntro.Play(false);
         }
         public static void HideHome() { if (_home != null && _home.Visible) _home.Hide(); }
+        public static void RefitKeyboard() { if (_osk != null && _osk.Visible) _osk.Place(); }
         public static void ShowGuide() { if (_osk != null && _osk.Visible) _osk.CloseKb(); Guide.Open(); }
         public static void ShowKeyboard()
         {

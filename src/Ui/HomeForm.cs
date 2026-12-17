@@ -15,7 +15,7 @@ namespace PlayNow
         static string T(string s) => I18n.T(s);
         int _tab;                                   // 0 홈 · 1 라이브러리 · 2 설정
         int _shownTab, _tabDir = 1; DateTime _tabT0 = DateTime.MinValue;
-        float TabAnim() => Math.Min(1f, (float)(DateTime.Now - _tabT0).TotalMilliseconds / 220f);
+        float TabAnim() => Pacer.Reduce ? 1f : Math.Min(1f, (float)(DateTime.Now - _tabT0).TotalMilliseconds / 220f);
         int _row, _col0, _col1, _libIdx, _setPane, _catIdx;
         float _scroll0, _scroll0To, _scroll1, _scroll1To, _libScroll, _libScrollTo;
         List<Game> _games = new List<Game>(), _lib = new List<Game>();
@@ -42,14 +42,71 @@ namespace PlayNow
 
         public void Open(int tab = -1)
         {
-            var scr = PadForm.Scr;
-            Bounds = scr; Restyle(scr.Height);
+            var scr = PadForm.ShotScreen ?? WinMode.Apply(this);
+            Restyle(scr.Height); _fitFor = scr;
             if (tab >= 0) _tab = tab;
             Reload();
             if (!Visible) Show();
-            WindowState = FormWindowState.Normal; Bounds = scr;
+            if (PadForm.ShotScreen == null) WinMode.Apply(this); else Bounds = scr;
             SystemCtl.Front(Handle); Activate();
             Invalidate();
+            WatchSize();
+            HideCursorSoon(true);
+            if (!Kit.GetBool("setup.v2", false)) BeginInvoke(new Action(() => Menus.FirstRun(this)));
+        }
+
+        // ── 마우스 커서 가리기 (설정 › 화면, 기본 켬): 열리면 바로 숨기고, 마우스를 움직이면 보였다가 3초 뒤 다시 숨김 ──
+        public static bool HideCursor { get => Kit.GetBool("ui.hidecursor", true); set => Kit.Set("ui.hidecursor", value); }
+        static readonly Cursor Blank = MakeBlank();
+        static Cursor MakeBlank()
+        {
+            try { using (var b = new Bitmap(32, 32)) return new Cursor(b.GetHicon()); } catch { return Cursors.Default; }
+        }
+        Timer _cursorT; Point _lastMouse;
+        void HideCursorSoon(bool now)
+        {
+            if (!HideCursor) { if (Cursor == Blank) Cursor = Cursors.Default; return; }
+            if (_cursorT == null) { _cursorT = new Timer { Interval = 3000 }; _cursorT.Tick += (s, e) => { _cursorT.Stop(); if (HideCursor && Visible) Cursor = Blank; }; }
+            _cursorT.Stop();
+            if (now) Cursor = Blank; else _cursorT.Start();
+        }
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            base.OnMouseMove(e);
+            if (e.Location == _lastMouse) return;   // 창이 바뀌며 생기는 가짜 이동은 무시
+            _lastMouse = e.Location;
+            if (Cursor == Blank) Cursor = Cursors.Default;
+            HideCursorSoon(false);
+        }
+
+        // 스트리밍이 막 시작되면 호스트가 해상도를 바꾸는 중일 수 있음: 몇 초 동안 빠르게 다시 맞춤
+        Rectangle _fitFor; Timer _watch; DateTime _watchUntil;
+        void WatchSize()
+        {
+            _watchUntil = DateTime.Now.AddSeconds(6);
+            if (_watch == null) { _watch = new Timer { Interval = 60 }; _watch.Tick += (s, e) => { Refit(); if (DateTime.Now > _watchUntil) _watch.Stop(); }; }
+            _watch.Start();
+        }
+        public void Refit() => Refit(false);
+        public void Refit(bool force)
+        {
+            if (!Visible || PadForm.ShotScreen != null) return;
+            var mon = WinMode.Mode == "focus" || WinMode.Mode == "window" ? WinMode.Monitor(true) : WinMode.Monitor();
+            if (!force && mon == _fitFor && (WinMode.Mode == "window" || Bounds == mon)) return;
+            _fitFor = mon;
+            var r = WinMode.Apply(this);
+            Restyle(r.Height); Reload(); Invalidate();
+        }
+        protected override void WndProc(ref Message m)
+        {
+            base.WndProc(ref m);
+            if (m.Msg == 0x7E /* WM_DISPLAYCHANGE */ || (m.Msg == 0x1A /* WM_SETTINGCHANGE: 작업 영역 */ && (int)m.WParam == 0x2F))
+            { BeginInvoke(new Action(Refit)); WatchSize(); }
+        }
+        protected override void OnResizeEnd(EventArgs e)
+        {
+            base.OnResizeEnd(e);
+            if (WinMode.Mode == "window") { Restyle(ClientSize.Height); Reload(); Invalidate(); }
         }
 
         public void Reload(bool refresh = false)
@@ -125,12 +182,12 @@ namespace PlayNow
                 case Pad.X: if (!repeat && _libIdx > 0) GameMenu(_lib[_libIdx - 1]); break;
                 case Pad.Y:
                     if (repeat) return;
-                    var f = new[] { "all", "steam", "epic", "manual" }; _filter = f[(Array.IndexOf(f, _filter) + 1) % f.Length]; ApplyFilter(); _libIdx = 0;
+                    var f = new[] { "all" }.Concat(Stores.All.Select(x => x.id).Where(id => _games.Any(x => x.Source == id))).Concat(new[] { "manual" }).ToArray(); _filter = f[(Array.IndexOf(f, _filter) + 1) % f.Length]; ApplyFilter(); _libIdx = 0;
                     Toast(FilterName(_filter)); break;
                 case Pad.B: if (!repeat) _tab = 0; break;
             }
         }
-        static string FilterName(string f) => f == "steam" ? "Steam" : f == "epic" ? "Epic Games" : f == "manual" ? T("직접 추가") : T("모든 게임");
+        static string FilterName(string f) => f == "all" ? T("모든 게임") : Stores.Name(f);
 
         void PadSettings(Pad b, bool repeat)
         {
@@ -175,7 +232,7 @@ namespace PlayNow
 
         void GameMenu(Game g)
         {
-            var s = new Sheet(g.Name, g.Source == "steam" ? "Steam" : g.Source == "epic" ? "Epic Games" : g.Launch) { W = 900 };
+            var s = new Sheet(g.Name, g.Source == "manual" ? g.Launch : Stores.Name(g.Source)) { W = 900 };
             s.Add(T("실행"), () => Play(g), Style.IPlay);
             s.Sub(T("키 맵핑"), () =>
             {
@@ -197,7 +254,7 @@ namespace PlayNow
         protected override bool AnimTick()
         {
             bool a = false;
-            void L(ref float v, float to) { if (Math.Abs(v - to) > 0.5f) { v += (to - v) * 0.22f; a = true; } else v = to; }
+            void L(ref float v, float to) { if (Math.Abs(v - to) > 0.5f) { v += (to - v) * Pacer.Ease(0.38f); a = true; } else v = to; }
             L(ref _scroll0, _scroll0To); L(ref _scroll1, _scroll1To); L(ref _libScroll, _libScrollTo);
             if (_cats.Animating) { _cats.Tick(); a = true; }
             if (_opts.Animating) { _opts.Tick(); a = true; }
@@ -353,7 +410,7 @@ namespace PlayNow
             }
         }
 
-        static string SourceName(Game g) => g.Source == "steam" ? "Steam" : g.Source == "epic" ? "Epic Games" : g.Source == "manual" ? T("직접 추가") : "";
+        static string SourceName(Game g) => g.IsApp ? "" : Stores.Name(g.Source);
         string QuickSub(string id)
         {
             switch (id)
