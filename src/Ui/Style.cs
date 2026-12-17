@@ -191,6 +191,38 @@ namespace PlayNow
         /// <summary>그림을 칸에 꽉 채워 그림 (넘치는 쪽을 잘라냄)</summary>
         public static void Cover(Graphics g, Image img, RectangleF r)
         {
+            int cw = (int)Math.Round(r.Width), ch = (int)Math.Round(r.Height);
+            var el = g.Transform.Elements;
+            bool plain = Math.Abs(el[0] - 1) < 0.001f && Math.Abs(el[3] - 1) < 0.001f && el[1] == 0 && el[2] == 0;
+            if (cw <= 0 || ch <= 0) return;
+            if (!plain || cw * ch > 4_000_000) { CoverSlow(g, img, r); return; }
+            // 프레임마다 큰 그림을 고품질로 다시 줄이면 느림 (1080p 홈 한 장에 수십 ms) → 칸 크기로 한 번 줄여 두고 그대로 찍음
+            var d = _scaled.GetOrCreateValue(img);
+            long key = ((long)cw << 32) | (uint)ch;
+            Bitmap bmp;
+            lock (d)
+            {
+                if (!d.TryGetValue(key, out bmp))
+                {
+                    if (d.Count >= 4) { foreach (var b in d.Values) b.Dispose(); d.Clear(); }
+                    bmp = new Bitmap(cw, ch, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+                    using (var bg = Graphics.FromImage(bmp))
+                    {
+                        bg.InterpolationMode = InterpolationMode.HighQualityBicubic; bg.PixelOffsetMode = PixelOffsetMode.HighQuality; bg.CompositingQuality = CompositingQuality.HighQuality;
+                        CoverSlow(bg, img, new RectangleF(0, 0, cw, ch));
+                    }
+                    d[key] = bmp;
+                }
+            }
+            var st = g.Save();
+            g.InterpolationMode = InterpolationMode.NearestNeighbor; g.PixelOffsetMode = PixelOffsetMode.Half;
+            g.DrawImage(bmp, new Rectangle((int)Math.Round(r.X), (int)Math.Round(r.Y), cw, ch), 0, 0, cw, ch, GraphicsUnit.Pixel);
+            g.Restore(st);
+        }
+        static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Image, Dictionary<long, Bitmap>> _scaled = new System.Runtime.CompilerServices.ConditionalWeakTable<Image, Dictionary<long, Bitmap>>();
+
+        static void CoverSlow(Graphics g, Image img, RectangleF r)
+        {
             float k = Math.Max(r.Width / img.Width, r.Height / img.Height);
             float w = img.Width * k, h = img.Height * k;
             var st = g.Save();

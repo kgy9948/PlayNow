@@ -367,13 +367,17 @@ namespace PlayNow
                     Change = d => { int[] ch = { 0, 70, 80, 90, 100, 110, 125, 150, 175, 200 }; int i = Array.IndexOf(ch, (int)Kit.GetNum("ui.scale", 0)); i = Math.Max(0, Math.Min(ch.Length - 1, (i < 0 ? 0 : i) + d));
                         if (ch[i] == 0) Kit.Set("ui.scale", (string)null); else Kit.Set("ui.scale", ch[i]); Ui.Restyle(); } },
                 new Opt { Glyph = Style.IMouse, Label = T("홈에서 마우스 커서 숨기기"), Sub = T("움직이면 잠깐 보였다가 3초 뒤 다시 숨김"), Value = () => OnOff(HomeForm.HideCursor), Change = d => { HomeForm.HideCursor = !HomeForm.HideCursor; } },
-                new Opt { Glyph = Style.IDisplay, Label = T("창 모드"), Sub = T("전체 화면 · 보더리스 · 창 포커스 · 일반 창"),
-                    Value = () => WinMode.Name(WinMode.Mode) + "  ·  " + WinMode.Desc(WinMode.Mode),
-                    Change = d => { int i = Array.IndexOf(WinMode.Modes, WinMode.Mode); WinMode.Mode = WinMode.Modes[(i + d + WinMode.Modes.Length) % WinMode.Modes.Length]; if (Ui.HomeVisible) Ui.Home.Refit(true); } },
                 new Opt { Glyph = Style.IRefresh, Label = T("원래 해상도로"), Sub = T("Windows 설정에 저장된 해상도"), Show = () => Display.Changed, Run = () => { Display.Restore(); Ui.Restyle(); } },
                 new Opt { Label = T("원격이 끝나면 해상도 원래대로"), Value = () => OnOff(Display.RestoreAfterRemote), Change = d => Display.RestoreAfterRemote = !Display.RestoreAfterRemote },
                 BrightOpt(),
             }},
+            // 창 모드: 화면 설정에서 따로 — 모드마다 한 줄, 설명은 줄 아래에 다 보임
+            new Category { Name = T("창 모드"), Glyph = Style.IDisplay, Build = h => WinMode.Modes.Select(m => new Opt
+            {
+                Label = WinMode.Name(m), Sub = WinMode.Desc(m),
+                Value = () => WinMode.Mode == m ? T("✓ 사용 중") : "",
+                Run = () => { WinMode.Mode = m; if (Ui.HomeVisible) Ui.Home.Refit(true); h.Toast(I18n.F("창 모드: {0}", WinMode.Name(m))); },
+            }).ToList() },
             new Category { Name = T("소리"), Glyph = Style.IVolume, Build = h => new List<Opt> { VolumeOpt(), MuteOpt() } },
             new Category { Name = T("컨트롤러"), Glyph = Style.IGame, Build = h => new List<Opt>
             {
@@ -392,18 +396,22 @@ namespace PlayNow
                 new Opt { Label = T("가이드 꾹 (0.8초)"), Value = () => T("홈"), Run = () => { } },
                 new Opt { Label = "Back + Y", Value = () => T("화상 키보드"), Run = () => { } },
             }},
-            new Category { Name = T("게임 목록"), Glyph = Style.ILibrary, Build = h => new[] { Opt.H(T("목록에 보일 스토어")) }.Concat(Stores.All.Select(st => new Opt
+            new Category { Name = T("게임 목록"), Glyph = Style.ILibrary, Build = h => new[] {
+                new Opt { Glyph = Style.IGame, Label = T("게임이 끝나면"), Sub = T("기억하기 = 게임을 연 곳 (PlayNow 홈 · Steam) 으로"),
+                    Value = () => GameWatch.Name(GameWatch.Action),
+                    Change = d => { int i = Array.IndexOf(GameWatch.Actions, GameWatch.Action); GameWatch.Action = GameWatch.Actions[(i + d + GameWatch.Actions.Length) % GameWatch.Actions.Length]; } },
+                Opt.H(T("목록에 보일 스토어")) }.Concat(Stores.All.Select(st => new Opt
             {
                 Label = st.name, Value = () => OnOff(Stores.On(st.id)), Change = d => { Stores.Set(st.id, !Stores.On(st.id)); Library.All(true); },
             })).ToList() },
             new Category { Name = T("키보드"), Glyph = Style.IKeyboard, Build = h => new List<Opt>
             {
                 new Opt { Glyph = Style.ILang, Label = T("처음 언어"), Value = () => Kit.Get("osk.lang", I18n.En ? "en" : "ko") == "ko" ? "한국어" : "English", Change = d => Kit.Set("osk.lang", Kit.Get("osk.lang", I18n.En ? "en" : "ko") == "ko" ? "en" : "ko") },
-                new Opt { Label = T("투명도"), Level = () => (OskForm.OpacityPct - 30) * 10 / 70, Value = () => OskForm.OpacityPct + "%", Change = d => { OskForm.OpacityPct += d * 5; Ui.RefitKeyboard(); } },
+                new Opt { Label = T("투명도"), Level = () => (OskForm.OpacityPct - 30) * 100 / 70, Value = () => OskForm.OpacityPct + "%", Change = d => { OskForm.OpacityPct += d * 5; Ui.RefitKeyboard(); } },
                 new Opt { Label = T("위치"), Sub = T("키보드에서 RS · 위쪽 막대를 끌어도 옮겨짐"), Value = () => OskForm.PositionName(OskForm.Position), Change = d => { int i = Array.IndexOf(OskForm.Positions, OskForm.Position); OskForm.Position = OskForm.Positions[(i + d + 4) % 4]; Ui.RefitKeyboard(); } },
-                new Opt { Label = T("크기"), Sub = T("글자 · 키 전체 크기"), Level = () => (OskForm.SizePct - 60) * 10 / 90, Value = () => OskForm.SizePct + "%", Change = d => { OskForm.SizePct += d * 5; Ui.RefitKeyboard(); } },
-                new Opt { Label = T("너비"), Level = () => (OskForm.WidthPct - 40) * 10 / 60, Value = () => OskForm.WidthPct + "%", Change = d => { OskForm.WidthPct += d * 5; Ui.RefitKeyboard(); } },
-                new Opt { Label = T("높이"), Level = () => (OskForm.HeightPct - 60) * 10 / 100, Value = () => OskForm.HeightPct + "%", Change = d => { OskForm.HeightPct += d * 5; Ui.RefitKeyboard(); } },
+                new Opt { Label = T("크기"), Sub = T("글자 · 키 전체 크기"), Level = () => (OskForm.SizePct - 60) * 100 / 90, Value = () => OskForm.SizePct + "%", Change = d => { OskForm.SizePct += d * 5; Ui.RefitKeyboard(); } },
+                new Opt { Label = T("너비"), Level = () => (OskForm.WidthPct - 40) * 100 / 60, Value = () => OskForm.WidthPct + "%", Change = d => { OskForm.WidthPct += d * 5; Ui.RefitKeyboard(); } },
+                new Opt { Label = T("높이"), Level = () => (OskForm.HeightPct - 60) * 100 / 100, Value = () => OskForm.HeightPct + "%", Change = d => { OskForm.HeightPct += d * 5; Ui.RefitKeyboard(); } },
                 new Opt { Glyph = Style.IRefresh, Label = T("키보드 모양 처음대로"), Run = () => { foreach (var k in new[] { "osk.opacity", "osk.size", "osk.width", "osk.height", "osk.pos", "osk.x", "osk.y" }) Kit.Set(k, (string)null); Ui.RefitKeyboard(); h.Toast(T("처음대로 돌렸습니다")); } },
                 new Opt { Glyph = Style.IKeyboard, Label = T("화상 키보드 써 보기"), Run = () => Prompt(h, T("화상 키보드 써 보기"), T("A 입력 · B 지우기 · X 띄어쓰기 · Y 대문자 · LS 한/영 · RT 확인"), "", t => h.Toast(t)) },
             }},
@@ -483,6 +491,15 @@ namespace PlayNow
         {
             var l = new List<Opt>
             {
+                new Opt { Glyph = Style.IStar, Label = Extreme.On ? T("극한 성능 되돌리기") : T("극한 성능 프리셋"), Danger = !Extreme.On,
+                    Sub = Extreme.On ? T("극한 성능으로 바꾸기 전 설정으로") : T("지연 · 응답 · 화면 전환 최우선. 전기 · 발열 · 화질 · 안정성을 희생합니다"),
+                    Run = () =>
+                    {
+                        if (Extreme.On) Confirm(h, T("극한 성능을 되돌릴까요?"), T("바꾸기 전 설정으로 돌아갑니다. 관리자 확인 창이 한 번 뜨고, PlayNow Host 가 다시 시작됩니다."), T("되돌리기"),
+                            () => System.Threading.Tasks.Task.Run(() => { var e = Extreme.Undo(); Hub.Post(() => h.Toast(e ?? T("되돌렸습니다"))); }), false);
+                        else Confirm(h, T("⚠ 극한 성능 프리셋"), Extreme.Warning, T("위험을 알고 적용"),
+                            () => System.Threading.Tasks.Task.Run(() => { var e = Extreme.Apply(); Hub.Post(() => h.Toast(e ?? T("극한 성능을 적용했습니다"))); }), true);
+                    } },
                 new Opt { Glyph = Style.ICheck, Label = T("권장 최적화 한 번에 켜기"), Sub = T("전원 · 게임 녹화 · 게임 모드 · 네트워크 · 작업 우선순위. 일부는 관리자 확인 창이 뜹니다"),
                     Run = () => Confirm(h, T("권장 최적화를 켤까요?"), T("바꾸기 전 값을 저장해 두고, 끄면 되돌립니다."), T("켜기"), () =>
                     {

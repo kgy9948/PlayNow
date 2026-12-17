@@ -1,5 +1,20 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.5.0 (2026-12-18) — 부드러운 화면 · 게임 종료 후 동작 · 극한 성능 · Smooth screens, after-game action, extreme performance
+- **화면 전환이 훨씬 부드럽게**: 홈 한 프레임을 그리는 시간 1080p 기준 약 95 ms → 6 ms (표지 · 배경을 칸 크기로 미리 줄여 두고, 설정 값은 프레임마다 다시 읽지 않음). 144Hz 모니터에서도 설정한 프레임에 맞게.
+- **크로스 테마 물결 배경**이 버튼을 눌러야만 움직이던 문제 수정.
+- **게임이 끝나면**: 기억하기 (게임을 연 곳으로) · PlayNow 홈 · Steam 빅 픽처 · Xbox 모드 · 스트리밍 연결 끊기 · 아무것도 안 함. PlayNow 에서 연 게임과 Steam 게임을 감지. 설정 창 › 게임, 홈 설정 › 게임 목록. (연결 끊기는 PlayNow Host 0.1.6 이상)
+- **⚠ 극한 성능 프리셋** (성능 · 호환): 전원 · 화면 주사율 · Windows 최적화 전부 · PlayNow 화면 프레임 · PlayNow Host 인코더 초저지연을 한 번에. 경고 후 적용, 바꾸기 전 값으로 되돌리기. (Host 설정은 0.1.6 이상)
+- **창 모드**를 화면 설정에서 따로 분리: 모드마다 한 줄, 설명이 다 보임.
+- 화상 키보드 설정의 막대가 값과 맞지 않고 100% 가 잘려 보이던 문제 수정.
+---
+- Much smoother screens: one home frame at 1080p drops from about 95 ms to 6 ms (covers and backdrops pre-scaled, setting values not re-read every frame), so 144 Hz monitors get the frame rate you set.
+- The cross theme's wave background no longer moves only when a button is pressed.
+- When a game ends: remember (back where it was started), PlayNow home, Steam Big Picture, Xbox mode, end the streaming connection, or nothing. Detects games started from PlayNow and Steam games. (Ending the connection needs PlayNow Host 0.1.6+.)
+- ⚠ Extreme performance preset (Performance): power, refresh rate, every Windows optimisation, PlayNow frame rate and the PlayNow Host ultra-low-latency encoder in one go, with a warning and an undo. (Host settings need 0.1.6+.)
+- Window mode has its own page, one row per mode with its description.
+- On-screen keyboard sliders now match their values and "100%" is no longer cut off.
+
 ## 1.4.1 (2026-12-18) — Host 설치 · 삭제 수정 · Host install and removal fixes
 - `PlayNow.exe --install-host` 를 명령 줄에서 바로 실행해도 관리자 권한을 묻고 설치 (전에는 권한 없이 진행돼 서비스 · 방화벽이 빠진 채 '완료' 로 끝날 수 있었음). 서비스가 실제로 등록됐는지 확인.
 - Host 폴더를 찾지 못해도 남은 데이터 · 서비스 · 방화벽 규칙이 있으면 PlayNow 삭제 (LauncherNow 포함) · 'Host 삭제' 때 모두 지움.

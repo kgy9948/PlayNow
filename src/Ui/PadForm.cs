@@ -20,7 +20,21 @@ namespace PlayNow
         public bool Header, Danger;
         public object Tag;
         public static Opt H(string label) => new Opt { Label = label, Header = true };
-        public bool Visible => Show == null || Show();
+        public bool Visible => Show == null || Cached(ref _show, Show);
+
+        // 값 · 막대 · 보이기는 그리는 프레임마다 묻지 않고 잠깐 (0.4초) 기억 — 해상도 목록 · 밝기 · 레지스트리를
+        // 프레임마다 읽으면 설정 화면 한 프레임이 수십 ms. 무엇이든 바꾸면 (Gen) 바로 다시 읽음.
+        public static int Gen;
+        sealed class Memo<T> { public T V; public int Gen, At; }
+        Memo<bool> _show; Memo<string> _val; Memo<int> _lvl;
+        static T Cached<T>(ref Memo<T> m, Func<T> f)
+        {
+            int now = Environment.TickCount;
+            if (m == null || m.Gen != Gen || now - m.At > 400) m = new Memo<T> { V = f(), Gen = Gen, At = now };
+            return m.V;
+        }
+        public string ValueNow() => Value == null ? null : Cached(ref _val, Value);
+        public int LevelNow() => Cached(ref _lvl, Level);
         public bool Focusable => !Header && (Run != null || Change != null);
     }
 
@@ -53,11 +67,11 @@ namespace PlayNow
             {
                 case PlayNow.Pad.Up: { int i = v.FindLastIndex(Math.Max(0, Index - 1), Math.Max(0, Index), o => o.Focusable); if (i >= 0 && i < Index) { Index = i; OnMove?.Invoke(); return true; } return false; }
                 case PlayNow.Pad.Down: { int i = Index + 1 < v.Count ? v.FindIndex(Index + 1, o => o.Focusable) : -1; if (i >= 0) { Index = i; OnMove?.Invoke(); return true; } return false; }
-                case PlayNow.Pad.Left: if (v[Index].Change != null) { v[Index].Change(-1); return true; } return false;
-                case PlayNow.Pad.Right: if (v[Index].Change != null) { v[Index].Change(1); return true; } return false;
+                case PlayNow.Pad.Left: if (v[Index].Change != null) { v[Index].Change(-1); Opt.Gen++; return true; } return false;
+                case PlayNow.Pad.Right: if (v[Index].Change != null) { v[Index].Change(1); Opt.Gen++; return true; } return false;
                 case PlayNow.Pad.A:
-                    if (v[Index].Run != null) { v[Index].Run(); return true; }
-                    if (v[Index].Change != null) { v[Index].Change(1); return true; }
+                    if (v[Index].Run != null) { v[Index].Run(); Opt.Gen++; return true; }
+                    if (v[Index].Change != null) { v[Index].Change(1); Opt.Gen++; return true; }
                     return false;
             }
             return false;
@@ -78,6 +92,7 @@ namespace PlayNow
                     Index = i;
                     if (v[i].Change != null && v[i].Run == null) v[i].Change(p.X > area.X + area.Width * 0.75f ? 1 : p.X > area.X + area.Width * 0.5f ? -1 : 1);
                     else v[i].Run?.Invoke();
+                    Opt.Gen++;
                     return true;
                 }
                 y += h;
@@ -115,16 +130,19 @@ namespace PlayNow
                 if (sel) st.FocusRing(g, r, 12);
                 float x = r.X + st.P(22);
                 if (!string.IsNullOrEmpty(o.Glyph)) { st.Icon(g, o.Glyph, 30, o.Danger ? Color.FromArgb(0xE5, 0x4B, 0x4B) : sel ? st.Accent : st.Text, new RectangleF(x - st.P(4), r.Y, st.P(44), r.Height)); x += st.P(56); }
-                string val = o.Value?.Invoke();
+                string val = o.ValueNow();
                 float valW = 0;
                 if (o.Level != null)
                 {
-                    int lv = Math.Max(0, Math.Min(100, o.Level()));
-                    valW = st.P(260);
-                    var bar = new RectangleF(r.Right - st.P(24) - valW, r.Y + r.Height / 2 - st.P(5), valW - st.P(70), st.P(10));
+                    int lv = Math.Max(0, Math.Min(100, o.LevelNow()));
+                    string vt = val ?? lv.ToString();
+                    var vf = st.F(24, true);
+                    float tw = Math.Max(st.P(62), st.Measure(g, vt, vf) + st.P(6));   // "100%" 이 잘리지 않게
+                    valW = st.P(200) + tw;
+                    var bar = new RectangleF(r.Right - st.P(24) - valW, r.Y + r.Height / 2 - st.P(5), valW - tw - st.P(8), st.P(10));
                     st.Fill(g, bar, st.Line, 5);
                     if (lv > 0) st.Fill(g, new RectangleF(bar.X, bar.Y, bar.Width * lv / 100f, bar.Height), st.Accent, 5);
-                    st.Str(g, val ?? lv.ToString(), st.F(24, true), st.Text, new RectangleF(bar.Right + st.P(8), r.Y, st.P(62), r.Height), Style.Right);
+                    st.Str(g, vt, vf, st.Text, new RectangleF(bar.Right + st.P(8), r.Y, tw, r.Height), Style.Right);
                 }
                 else if (!string.IsNullOrEmpty(val))
                 {

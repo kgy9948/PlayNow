@@ -87,6 +87,57 @@ namespace PlayNow
             if (_watch == null) { _watch = new Timer { Interval = 60 }; _watch.Tick += (s, e) => { Refit(); if (DateTime.Now > _watchUntil) _watch.Stop(); }; }
             _watch.Start();
         }
+        /// <summary>개발용: 화면에 띄우지 않고 한 프레임 그리는 시간 (ms) — PlayNow.exe --bench-home [w h]</summary>
+        public static string Bench(int w, int h)
+        {
+            var f = new HomeForm();
+            f.ClientSize = new Size(w, h);
+            f.Restyle(h); f.Reload();
+            var sb = new System.Text.StringBuilder();
+            using (var bmp = new Bitmap(w, h, System.Drawing.Imaging.PixelFormat.Format32bppPArgb))
+            using (var g = Graphics.FromImage(bmp))
+            {
+                foreach (var tab in new[] { 1, 2 })
+                {
+                    f._tab = tab; f._shownTab = tab;
+                    var tt = new List<double>();
+                    for (int i = 0; i < 20; i++) { var sw = System.Diagnostics.Stopwatch.StartNew(); f.OnPaint(new PaintEventArgs(g, new Rectangle(0, 0, w, h))); tt.Add(sw.Elapsed.TotalMilliseconds); }
+                    tt = tt.Skip(3).OrderBy(x => x).ToList();
+                    sb.AppendLine("tab " + tab + $": median {tt[tt.Count / 2]:0.0} ms");
+                }
+                f._tab = 0; f._shownTab = 0;
+                foreach (var anim in new[] { false, true })
+                {
+                    var times = new List<double>();
+                    for (int i = 0; i < 40; i++)
+                    {
+                        if (anim) { f._tabT0 = DateTime.Now.AddMilliseconds(-100); f._shownTab = f._tab; }
+                        var sw = System.Diagnostics.Stopwatch.StartNew();
+                        f.OnPaint(new PaintEventArgs(g, new Rectangle(0, 0, w, h)));
+                        times.Add(sw.Elapsed.TotalMilliseconds);
+                    }
+                    times = times.Skip(5).OrderBy(x => x).ToList();
+                    sb.AppendLine((anim ? "tab-anim" : "still") + $": median {times[times.Count / 2]:0.0} ms, p90 {times[times.Count * 9 / 10]:0.0} ms, max {times.Last():0.0} ms");
+                }
+                var R = new Rectangle(0, 0, w, h);
+                Action<string, Action> part = (name, act) =>
+                {
+                    var t = new List<double>();
+                    for (int i = 0; i < 15; i++) { Style.HQ(g); var sw = System.Diagnostics.Stopwatch.StartNew(); act(); t.Add(sw.Elapsed.TotalMilliseconds); }
+                    t.Sort(); sb.AppendLine($"  {name}: {t[t.Count / 2]:0.0} ms");
+                };
+                part("gradient", () => f.BaseGradient(g, R));
+                part("waves", () => f.Waves(g, R, 0.3f));
+                var sel = f.Selected;
+                if ((sel?.Hero ?? sel?.Image) != null) part("backdrop", () => f.DrawBackdrop(g, sel, R));
+                part("top", () => f.DrawTop(g, R));
+                part("home", () => f.DrawHome(g, R));
+                part("hints", () => f.St.Hints(g, new RectangleF(100, h - 84, w - 200, 56), ("A", "x"), ("X", "y"), ("Y", "z"), ("LB RB", "t"), ("B", "c")));
+                sb.AppendLine("skin=" + f.St.Kind);
+            }
+            return sb.ToString();
+        }
+
         public void Refit() => Refit(false);
         public void Refit(bool force)
         {
@@ -227,6 +278,7 @@ namespace PlayNow
             var err = Library.Launch(g);
             if (err != null) { Toast(err); return; }
             Ui.HideHome();
+            GameWatch.Started(g);
             Ui.Notify(I18n.F("{0} 실행 중… 가이드 버튼(또는 Back + Start)으로 메뉴", g.Name));
         }
 
@@ -251,6 +303,7 @@ namespace PlayNow
             foreach (var h in _hits.ToList()) if (h.r.Contains(p)) { h.a(); return; }
         }
 
+        int _waveT;
         protected override bool AnimTick()
         {
             bool a = false;
@@ -259,6 +312,8 @@ namespace PlayNow
             if (_cats.Animating) { _cats.Tick(); a = true; }
             if (_opts.Animating) { _opts.Tick(); a = true; }
             if (TabAnim() < 1f) a = true;
+            // 크로스 테마의 물결은 시간에 따라 흐름: 버튼을 누를 때만이 아니라 계속 (30 fps 면 충분, CPU 아낌)
+            if (St.Kind == "cross" && !Pacer.Reduce && Environment.TickCount - _waveT >= 33) { _waveT = Environment.TickCount; a = true; }
             return a;
         }
 
@@ -267,10 +322,12 @@ namespace PlayNow
         {
             _hits.Clear();
             var R = ClientRectangle;
-            using (var b = new LinearGradientBrush(R, St.Bg1, St.Bg2, 90f)) g.FillRectangle(b, R);
-            if (St.Kind == "cross") Waves(g, R, 0.3f);
             var sel = Selected;
-            if ((sel?.Hero ?? sel?.Image) != null && _tab < 2) DrawBackdrop(g, sel, R);
+            bool backdrop = (sel?.Hero ?? sel?.Image) != null && _tab < 2;
+            if (!backdrop) BaseGradient(g, R);   // 배경 그림이 있으면 화면 전체를 덮으니 생략
+            if (St.Kind == "cross" && !backdrop) Waves(g, R, 0.3f);
+            if (backdrop) DrawBackdrop(g, sel, R);
+            if (St.Kind == "cross" && backdrop) Waves(g, R, 0.3f);
             DrawTop(g, R);
             // 탭 전환: 위 줄 · 배경은 그대로, 내용만 진행 방향에서 미끄러져 들어옴 (끊김 없이)
             if (_tab != _shownTab) { _tabDir = _tab > _shownTab ? 1 : -1; _tabT0 = DateTime.Now; _shownTab = _tab; }
@@ -302,6 +359,25 @@ namespace PlayNow
             }
         }
 
+        Bitmap _grad; string _gradKey;
+        /// <summary>배경 그러데이션도 한 장으로 만들어 두고 그대로 찍음 (프레임마다 ~4 ms → ~0.7 ms)</summary>
+        void BaseGradient(Graphics g, Rectangle R)
+        {
+            string key = R.Size + "|" + St.Bg1.ToArgb() + "|" + St.Bg2.ToArgb();
+            if (_gradKey != key)
+            {
+                _grad?.Dispose();
+                _grad = new Bitmap(Math.Max(1, R.Width), Math.Max(1, R.Height), System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+                using (var bg = Graphics.FromImage(_grad)) using (var b = new LinearGradientBrush(R, St.Bg1, St.Bg2, 90f)) bg.FillRectangle(b, R);
+                _gradKey = key;
+            }
+            var st = g.Save();
+            g.CompositingMode = CompositingMode.SourceCopy; g.InterpolationMode = InterpolationMode.NearestNeighbor; g.PixelOffsetMode = PixelOffsetMode.Half;
+            g.DrawImage(_grad, new Rectangle(0, 0, R.Width, R.Height), 0, 0, R.Width, R.Height, GraphicsUnit.Pixel);
+            g.Restore(st);
+        }
+
+        Bitmap _back; string _backKey;
         void DrawBackdrop(Graphics g, Game sel, Rectangle R)
         {
             if (!_blur.TryGetValue(sel.Id, out var bmp))
@@ -310,11 +386,24 @@ namespace PlayNow
                 using (var bg = Graphics.FromImage(bmp)) { bg.InterpolationMode = InterpolationMode.HighQualityBilinear; Style.Cover(bg, sel.Hero ?? sel.Image, new RectangleF(0, 0, 32, 18)); }
                 _blur[sel.Id] = bmp;
             }
+            // 늘린 흐린 그림 + 위 그러데이션을 화면 크기 한 장으로 만들어 두고 그대로 찍음 (프레임마다 늘리면 ~20 ms)
+            string key = sel.Id + "|" + R.Size + "|" + St.Bg1.ToArgb() + "|" + St.Dark;
+            if (_backKey != key)
+            {
+                _back?.Dispose();
+                _back = new Bitmap(R.Width, R.Height, System.Drawing.Imaging.PixelFormat.Format32bppPArgb);
+                using (var bg = Graphics.FromImage(_back))
+                {
+                    bg.InterpolationMode = InterpolationMode.HighQualityBilinear; bg.PixelOffsetMode = PixelOffsetMode.Half;
+                    bg.DrawImage(bmp, new Rectangle(-R.Width / 20, -R.Height / 20, R.Width * 11 / 10, R.Height * 11 / 10));
+                    using (var b = new LinearGradientBrush(R, Color.FromArgb(St.Dark ? 150 : 170, St.Bg1), Color.FromArgb(St.Dark ? 235 : 240, St.Bg1), 90f)) bg.FillRectangle(b, R);
+                }
+                _backKey = key;
+            }
             var st = g.Save();
-            g.InterpolationMode = InterpolationMode.HighQualityBilinear; g.PixelOffsetMode = PixelOffsetMode.Half;
-            g.DrawImage(bmp, new Rectangle(-R.Width / 20, -R.Height / 20, R.Width * 11 / 10, R.Height * 11 / 10));
+            g.CompositingMode = CompositingMode.SourceCopy; g.InterpolationMode = InterpolationMode.NearestNeighbor; g.PixelOffsetMode = PixelOffsetMode.Half;
+            g.DrawImage(_back, new Rectangle(0, 0, R.Width, R.Height), 0, 0, R.Width, R.Height, GraphicsUnit.Pixel);
             g.Restore(st);
-            using (var b = new LinearGradientBrush(R, Color.FromArgb(St.Dark ? 150 : 170, St.Bg1), Color.FromArgb(St.Dark ? 235 : 240, St.Bg1), 90f)) g.FillRectangle(b, R);
         }
 
         void DrawTop(Graphics g, Rectangle R)

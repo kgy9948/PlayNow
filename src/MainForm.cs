@@ -285,6 +285,11 @@ namespace PlayNow
         void BuildGames(FlowLayoutPanel f)
         {
             Header(f, "게임", "켠 스토어의 게임은 저절로 보입니다 (기본은 Steam 만). 다른 게임 · 에뮬레이터 · 앱은 실행 파일을 추가하세요. 최근에 한 게임이 홈 앞쪽에 옵니다.");
+            var endc = new TCard("게임이 끝나면", "PlayNow 홈 · Steam 빅 픽처 · Xbox 모드로 돌아가기, 스트리밍 연결 끊기, 아무것도 안 함. 기억하기 = 게임을 연 곳으로.");
+            var endPick = new TCombo(360, GameWatch.Actions.Select(a => (object)GameWatch.Name(a)).ToArray()) { SelectedIndex = Array.IndexOf(GameWatch.Actions, GameWatch.Action) };
+            endPick.SelectedIndexChanged += (s, e) => { if (!_demo) GameWatch.Action = GameWatch.Actions[Math.Max(0, endPick.SelectedIndex)]; };
+            Row(endc, "할 일", endPick);
+            f.Controls.Add(endc);
             var stc = new TCard("목록 설정 · 스토어", "게임 목록에 보일 스토어를 고릅니다.");
             foreach (var st in Stores.All)
             {
@@ -563,6 +568,22 @@ namespace PlayNow
         void BuildTune(FlowLayoutPanel f)
         {
             Header(f, "성능 · 호환", "원격 플레이가 끊기거나 늦을 때. 바꾸기 전 값을 저장해 두고, 끄면 그대로 되돌립니다. '관리자' 항목은 권한을 묻습니다.");
+            var xc = new TCard(Extreme.On ? "극한 성능 · 켜져 있음" : "⚠ 극한 성능 프리셋",
+                Extreme.On ? "되돌리면 바꾸기 전 설정으로 돌아갑니다." : "지연 · 응답 · 화면 전환을 최우선으로 PC · Windows · PlayNow Host 설정을 모두 최대로. 전기 · 발열 · 화질 · 안정성을 희생합니다.");
+            var xb = new TButton(Extreme.On ? "극한 성능 되돌리기" : "극한 성능 적용…", Extreme.On ? BtnKind.Normal : BtnKind.Danger, "");
+            xb.Click += async (s, e) =>
+            {
+                if (_demo) return;
+                bool on = Extreme.On;
+                if (on ? !Dialogs.Confirm(this, I18n.T("극한 성능으로 바꾸기 전 설정으로 돌아갈까요? 관리자 확인 창이 한 번 뜨고 PlayNow Host 가 다시 시작됩니다."), "되돌리기")
+                       : !Dialogs.Confirm(this, Extreme.Warning, "위험을 알고 적용", "취소", true, "⚠ 극한 성능 프리셋")) return;
+                xb.Enabled = false;
+                var err = await System.Threading.Tasks.Task.Run(() => on ? Extreme.Undo() : Extreme.Apply());
+                if (err != null) Dialogs.Error(this, err);
+                RefreshPage();
+            };
+            Full(xc, L.Row(xb));
+            f.Controls.Add(xc);
             var c = new TCard("원격 플레이 최적화");
             var all = new TButton("권장 항목 한 번에 켜기", BtnKind.Primary, "");
             all.Click += (s, e) =>

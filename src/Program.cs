@@ -30,7 +30,14 @@ namespace PlayNow
             if (args.Length >= 3 && args[0] == "--console-shot") return ConsoleShot(args);
             if (args.Length >= 2 && args[0] == "--register-sunshine") { var err = Remote.Register(args[1], true); if (err != null) Kit.Log("Sunshine 등록 실패: " + err); return err == null ? 0 : 1; }
             if (args.Length >= 3 && args[0] == "--tune") return Tune.Elevated(args[1], args[2]);
+            if (args.Length >= 2 && args[0] == "--tune-extreme") return Extreme.Elevated(args[1] == "on");
             if (args.Length >= 1 && args[0] == "--update-host") return HostUpdate.RunElevated(args.Contains("--force"));
+            if (args.Length >= 1 && args[0] == "--bench-home")
+            {
+                int bw = args.Length >= 3 ? int.Parse(args[1]) : 1920, bh = args.Length >= 3 ? int.Parse(args[2]) : 1080;
+                System.IO.File.WriteAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "playnow-bench.txt"), HomeForm.Bench(bw, bh));
+                return 0;
+            }
             if (args.Length >= 1 && args[0] == "--install-host") return HostSetup.RunElevated(args.Length >= 2 ? args[1] : null);
             if (args.Length >= 1 && args[0] == "--uninstall-host") return HostSetup.UninstallElevated();
             // 실행 방식 (서비스 · 잠금 화면)
@@ -57,7 +64,7 @@ namespace PlayNow
                     Hub.Post = a => { try { if (!r.IsDisposed) r.BeginInvoke(a); } catch { } };
                     Hub.Start(new SendInputSink());
                     new Thread(PipeLoop) { IsBackground = true, Name = "pipe" }.Start();
-                    r.BeginInvoke(new Action(() => { Ui.Init(); HostLink.StartWatch(); if (cmd != null && cmd != "show") Ui.Command(cmd); }));
+                    r.BeginInvoke(new Action(() => { Ui.Init(); HostLink.StartWatch(); GameWatch.StartSteamWatch(); if (cmd != null && cmd != "show") Ui.Command(cmd); }));
                     Kit.RebuildRequested += () => r.BeginInvoke(new Action(Ui.Restyle));
                 }
                 return new MainForm();
