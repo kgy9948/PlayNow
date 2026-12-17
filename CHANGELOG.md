@@ -1,5 +1,10 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.5.1 (2026-12-18) — 홈에서 B = 메뉴 · B on the home opens a menu
+- 홈 첫 화면에서 B 를 누르면 바로 닫히지 않고 메뉴: 계속 · 데스크톱으로 · 잠금 · 런처 닫기 · 다시 시작 · 잠자기 · 로그아웃 · PC 다시 시작 · 종료.
+---
+- B on the first home screen no longer closes it at once: a menu with Continue, To the desktop, Lock, close or restart the launcher, Sleep, Sign out, Restart and Shut down.
+
 ## 1.5.0 (2026-12-18) — 부드러운 화면 · 게임 종료 후 동작 · 극한 성능 · Smooth screens, after-game action, extreme performance
 - **화면 전환이 훨씬 부드럽게**: 홈 한 프레임을 그리는 시간 1080p 기준 약 95 ms → 6 ms (표지 · 배경을 칸 크기로 미리 줄여 두고, 설정 값은 프레임마다 다시 읽지 않음). 144Hz 모니터에서도 설정한 프레임에 맞게.
 - **크로스 테마 물결 배경**이 버튼을 눌러야만 움직이던 문제 수정.

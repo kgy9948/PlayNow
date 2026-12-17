@@ -19,10 +19,15 @@ namespace PlayNow
         }
 
         // ── 전원 ──
-        public static void Power(PadForm host)
+        /// <param name="fromHome">홈 첫 화면의 B: 맨 위에 '계속' · '데스크톱으로' (B 한 번에 홈이 바로 닫히지 않게)</param>
+        public static void Power(PadForm host, bool fromHome = false)
         {
             string warn = Hub.RemoteNow.Active ? T("원격 플레이 중입니다. 끄거나 잠자기하면 원격으로 다시 켤 수 없을 수 있습니다 (Wake-on-LAN 이 없으면).") : null;
-            host.PushLayer(new Sheet(T("전원"), warn)
+            var sheet = new Sheet(fromHome ? T("메뉴") : T("전원"), warn);
+            if (fromHome)
+                sheet.Add(T("계속"), null, Style.ICheck, T("이 화면에 그대로"))
+                     .Add(T("데스크톱으로"), Ui.HideHome, Style.IDisplay, T("홈을 숨김 · 가이드 버튼으로 다시 열기"));
+            host.PushLayer(sheet
                 .Add(T("잠금"), () => SystemCtl.Power("lock"), Style.ILock)
                 // 런처(전체 화면 홈) · 프로그램(트레이의 PlayNow): 모두 한 번 더 확인
                 .Add(T("런처만 닫기"), () => Confirm(host, T("런처만 닫을까요?"), T("PlayNow 는 계속 실행됩니다 (컨트롤러 · 가이드 버튼 · 트레이). 가이드 버튼이나 트레이로 다시 열 수 있습니다."), T("닫기"), Ui.CloseLauncher), Style.IClose, T("PlayNow 는 계속 실행"))

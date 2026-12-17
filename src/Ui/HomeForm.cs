@@ -215,7 +215,7 @@ namespace PlayNow
                 case Pad.A: if (repeat) return; if (_row == 0) { if (_col0 < Recent.Count) Play(Recent[_col0]); else _tab = 1; } else Quick(_quick[_col1].id); break;
                 case Pad.X: if (!repeat && _row == 0 && _col0 < Recent.Count) GameMenu(Recent[_col0]); break;
                 case Pad.Y: if (!repeat) { Reload(true); Toast(T("게임 목록을 새로 읽었습니다")); } break;
-                case Pad.B: if (!repeat) Ui.HideHome(); break;
+                case Pad.B: if (!repeat) Menus.Power(this, true); break;   // 바로 닫지 않고 메뉴
             }
         }
 
@@ -339,7 +339,7 @@ namespace PlayNow
             else DrawSettings(g, R);
             g.Restore(gs);
             var hr = new RectangleF(St.P(60), R.Height - St.P(84), R.Width - St.P(120), St.P(56));
-            if (_tab == 0) St.Hints(g, hr, ("A", T("선택")), ("X", T("게임 옵션")), ("Y", T("새로 고침")), ("LB RB", T("탭")), ("B", T("닫기")));
+            if (_tab == 0) St.Hints(g, hr, ("A", T("선택")), ("X", T("게임 옵션")), ("Y", T("새로 고침")), ("LB RB", T("탭")), ("B", T("메뉴")));
             else if (_tab == 1) St.Hints(g, hr, ("A", T("실행")), ("X", T("게임 옵션")), ("Y", FilterName(_filter)), ("B", T("홈")));
             else St.Hints(g, hr, ("A", T("선택")), ("◀▶", T("바꾸기")), ("B", T("뒤로")));
             St.Str(g, T("가이드 버튼 · Back + Start = 메뉴    Back + Y = 키보드"), St.F(21), St.Sub, new RectangleF(St.P(60), hr.Y, St.P(900), hr.Height));
