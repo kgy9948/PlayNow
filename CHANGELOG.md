@@ -1,5 +1,11 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.0.5 (2026-12-17) — 게임 표지 · Game art
+- Steam 언어별 표지(…_koreana.jpg 등)도 찾아 표지가 글자 칸으로 나오던 게임을 고침.
+- 홈의 넓은 첫 칸과 배경에 Steam 가로 그림(library_hero)을 씀. 표지가 없으면 가로 그림으로.
+- Finds Steam's per-language art (…_koreana.jpg etc.), so games that showed a letter tile now get their cover.
+- The wide first tile and the home backdrop use Steam's wide hero art; coverless games fall back to it.
+
 ## 1.0.4 (2026-12-17) — 실제 환경 점검 · Real-setup checks
 - `PlayNow status`: 찾은 스트리밍 서버(PlayNow Host 상태 · Sunshine/Apollo 의 PlayNow 앱 등록 여부)도 보여 줌.
 - 콘솔 설정 › 원격: PlayNow Host 는 처음부터 PlayNow 앱이 있으므로 '앱 등록' 항목에서 뺌.

@@ -32,6 +32,18 @@ namespace PlayNow
             }
         }
         public bool Portrait => _img != null && _img.Height > _img.Width * 1.2;
+        /// <summary>가로 큰 그림 (Steam library_hero). 넓은 칸 · 배경에 씀</summary>
+        public string HeroArt;
+        Image _hero; bool _heroTried;
+        public Image Hero
+        {
+            get
+            {
+                if (_heroTried) return _hero; _heroTried = true;
+                try { if (!string.IsNullOrEmpty(HeroArt) && File.Exists(HeroArt)) using (var s = new MemoryStream(File.ReadAllBytes(HeroArt))) _hero = new Bitmap(Image.FromStream(s)); } catch { }
+                return _hero;
+            }
+        }
     }
 
     public static class Library
@@ -150,7 +162,7 @@ namespace PlayNow
                     try { a = Acf(File.ReadAllText(f)); } catch { continue; }
                     if (!a.TryGetValue("appid", out var id) || !a.TryGetValue("name", out var name)) continue;
                     if (SteamTools.Contains(id) || Regex.IsMatch(name, "Redistributable|Proton|Steam Linux Runtime|Steamworks|SteamVR", RegexOptions.IgnoreCase)) continue;
-                    var g = new Game { Id = "steam:" + id, Name = name, Source = "steam", Launch = "steam://rungameid/" + id, Art = SteamArt(sp, id) };
+                    var g = new Game { Id = "steam:" + id, Name = name, Source = "steam", Launch = "steam://rungameid/" + id, Art = SteamArt(sp, id), HeroArt = SteamArt(sp, id, "library_hero.jpg") };
                     if (a.TryGetValue("installdir", out var dir)) g.Folder = Path.Combine(lib, "common", dir);
                     if (a.TryGetValue("LastPlayed", out var lp) && long.TryParse(lp, out var t) && t > 0) g.Played = DateTimeOffset.FromUnixTimeSeconds(t).LocalDateTime;
                     yield return g;
@@ -158,19 +170,25 @@ namespace PlayNow
         }
 
         /// <summary>Steam 이 받아 둔 표지 (세로 600×900 먼저, 없으면 가로 머리 그림)</summary>
-        static string SteamArt(string sp, string id)
+        static string SteamArt(string sp, string id, params string[] pats)
         {
             var cache = Path.Combine(sp, "appcache", "librarycache");
+            if (pats.Length == 0) pats = new[] { "library_600x900.jpg", "library_capsule.jpg", "header.jpg", "library_header.jpg" };
             try
             {
-                foreach (var pat in new[] { "library_600x900.jpg", "library_capsule.jpg", "header.jpg", "library_header.jpg" })
+                foreach (var pat in pats)
                 {
                     var flat = Path.Combine(cache, id + "_" + pat);
                     if (File.Exists(flat)) return flat;
                     var dir = Path.Combine(cache, id);
                     if (Directory.Exists(dir))
                     {
-                        var hit = Directory.GetFiles(dir, pat, SearchOption.AllDirectories).FirstOrDefault();
+                        // 언어별 그림도 (library_600x900_koreana.jpg 등). library_hero_blur 같은 다른 그림은 빼고
+                        string stem = Path.GetFileNameWithoutExtension(pat), ext = Path.GetExtension(pat);
+                        var hit = Directory.GetFiles(dir, stem + "*" + ext, SearchOption.AllDirectories)
+                            .Select(f => (f, rest: Path.GetFileNameWithoutExtension(f).Substring(stem.Length)))
+                            .Where(x => x.rest.Length == 0 || x.rest[0] == '_' && x.rest.IndexOf('_', 1) < 0)
+                            .OrderBy(x => x.rest.Length).Select(x => x.f).FirstOrDefault();
                         if (hit != null) return hit;
                     }
                 }

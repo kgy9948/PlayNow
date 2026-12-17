@@ -207,7 +207,7 @@ namespace PlayNow
             var R = ClientRectangle;
             using (var b = new LinearGradientBrush(R, St.Bg1, St.Bg2, 90f)) g.FillRectangle(b, R);
             var sel = Selected;
-            if (sel?.Image != null && _tab < 2) DrawBackdrop(g, sel, R);
+            if ((sel?.Hero ?? sel?.Image) != null && _tab < 2) DrawBackdrop(g, sel, R);
             DrawTop(g, R);
             if (_tab == 0) DrawHome(g, R);
             else if (_tab == 1) DrawLib(g, R);
@@ -224,7 +224,7 @@ namespace PlayNow
             if (!_blur.TryGetValue(sel.Id, out var bmp))
             {
                 bmp = new Bitmap(32, 18);
-                using (var bg = Graphics.FromImage(bmp)) { bg.InterpolationMode = InterpolationMode.HighQualityBilinear; Style.Cover(bg, sel.Image, new RectangleF(0, 0, 32, 18)); }
+                using (var bg = Graphics.FromImage(bmp)) { bg.InterpolationMode = InterpolationMode.HighQualityBilinear; Style.Cover(bg, sel.Hero ?? sel.Image, new RectangleF(0, 0, 32, 18)); }
                 _blur[sel.Id] = bmp;
             }
             var st = g.Save();
@@ -352,6 +352,7 @@ namespace PlayNow
             {
                 var stt = g.Save(); g.SetClip(p, CombineMode.Intersect);
                 var img = gm.Image;
+                if (gm.Hero != null && (r.Width > r.Height || img == null || img.Width < 200 && img.Height < 200)) img = gm.Hero;   // 넓은 칸 · 표지가 없을 때는 가로 그림
                 if (img != null && (img.Width >= 200 || !gm.IsApp && img.Height >= 200)) { Style.Cover(g, img, r); }
                 else
                 {
