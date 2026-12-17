@@ -60,6 +60,21 @@ namespace PlayNow
 
         static readonly Dictionary<string, (DateTime at, bool on)> _since = new Dictionary<string, (DateTime, bool)>();
 
+        /// <summary>PlayNow Host: (설치 폴더 · 실행 중 · 상태). 설치 안 됐으면 폴더가 ""</summary>
+        public static (string dir, bool running, string state) HostInfo()
+        {
+            var h = SunshineHosts().FirstOrDefault(x => x.name == "PlayNow Host");
+            if (h.dir == null) return ("", false, "");
+            bool run = Running("playnowhost"); string state = "";
+            try
+            {
+                var st = Path.Combine(h.dir, "config", "playnow-status.json");
+                if (run && File.Exists(st)) { var m = System.Text.RegularExpressions.Regex.Match(Tail(st, 8192), "\"state\"\\s*:\\s*\"(\\w+)\""); if (m.Success) state = m.Groups[1].Value; }
+            }
+            catch { }
+            return (h.dir, run, state);
+        }
+
         public static Info Detect()
         {
             var r = new Info();

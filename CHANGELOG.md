@@ -1,5 +1,11 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.0.2 (2026-12-17) — PlayNow Host 연동 · PlayNow Host integration
+- 원격 · 화면: PlayNow Host · PlayNow for Android 카드 — Host 설치 · 켜짐 · 기기 연결 · 스트리밍 상태와 받기 버튼. 콘솔 설정 › 원격에도 Host 상태.
+- 해상도 카드: '지금' 과 '바꿀 해상도' 를 나눠 글자가 줄바꿈되지 않게. 성능 · 호환 메뉴에 고유 아이콘.
+- Remote & display: a PlayNow Host · PlayNow for Android card with Host status (installed, on, device connected, streaming) and download buttons; Host status also in console Settings › Remote.
+- Resolution card: "Now" and "Change to" on separate rows so nothing wraps; Performance · Compat gets its own icon.
+
 ## 1.0.1 (2026-12-17) — 다듬기 · Polish
 - 잠금 화면: 패드 조작 안내(스틱 = 마우스 · A = 클릭 · Y = 화상 키보드)가 화면 아래에 잠깐 뜸. 가이드 버튼을 누르면 다시 보여 줌.
 - 영어 화면: 잘리던 버튼 안내(Game options 등) · 라이브러리 추가 칸 이름, 번역되지 않던 "2시간 전" · "12개" 고침.

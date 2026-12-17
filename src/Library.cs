@@ -39,7 +39,7 @@ namespace PlayNow
         static List<Game> _cache; static DateTime _at;
         /// <summary>사이트용 화면 찍기: 실제 라이브러리 대신 예시 게임</summary>
         public static bool Demo;
-        static List<Game> DemoList()
+        internal static List<Game> DemoList()
         {
             var names = new[] { ("Starfall Odyssey", "steam"), ("Neon Drift", "steam"), ("Pixel Kingdom", "epic"), ("Deep Sea Rescue", "steam"), ("Skyline Racer", "epic"),
                 ("Moonlit Garden", "steam"), ("Mecha Tactics", "steam"), ("Frost Harbor", "epic"), ("Lantern Quest", "steam"), ("RetroArch", "manual"), ("Dolphin", "manual"), ("Cloud Arena", "steam") };

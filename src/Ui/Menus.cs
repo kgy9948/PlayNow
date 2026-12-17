@@ -268,7 +268,7 @@ namespace PlayNow
                 new Opt { Glyph = Style.IKeyboard, Label = T("화상 키보드 써 보기"), Run = () => Prompt(h, T("화상 키보드 써 보기"), T("A 입력 · B 지우기 · X 띄어쓰기 · Y 대문자 · LS 한/영 · RT 확인"), "", t => h.Toast(t)) },
             }},
             new Category { Name = T("원격"), Glyph = Style.IRemote, Build = h => RemoteOpts(h) },
-            new Category { Name = T("성능 · 호환"), Glyph = Style.IDisplay, Build = h => TuneOpts(h) },
+            new Category { Name = T("성능 · 호환"), Glyph = Style.IStar, Build = h => TuneOpts(h) },
             new Category { Name = T("일반"), Glyph = Style.ISettings, Build = h => new List<Opt>
             {
                 new Opt { Glyph = Style.ITheme, Label = T("테마"), Value = () => ThemeName(Kit.Get("theme", "auto")), Change = d => { var ch = new[] { "auto", "light", "dark" }; int i = Array.IndexOf(ch, Kit.Get("theme", "auto")); Kit.Set("theme", ch[(i + d + 3) % 3]); Kit.ApplyTheme(); Ui.Restyle(); } },
@@ -347,6 +347,7 @@ namespace PlayNow
             {
                 new Opt { Glyph = Style.IRemote, Label = T("지금"), Value = () => Hub.RemoteNow.Active ? I18n.F("{0} 연결됨", Hub.RemoteNow.Host) : T("원격 연결 없음"), Run = () => { } },
                 new Opt { Label = T("원격이 연결되면 홈 열기"), Sub = T("Sunshine · Apollo(Artemis) · Parsec 연결 + 컨트롤러가 있으면"), Value = () => OnOff(Hub.AutoHome), Change = d => Hub.AutoHome = !Hub.AutoHome },
+                new Opt { Glyph = Style.IPlay, Label = "PlayNow Host", Sub = T("PlayNow 와 짝을 이루는 스트리밍 서버 · 부팅 때 서비스로"), Value = () => { var ph = Remote.HostInfo(); return ph.dir.Length == 0 ? T("설치 안 됨") : !ph.running ? T("설치됨 · 꺼짐") : ph.state == "streaming" ? T("스트리밍 중") : ph.state == "connected" ? T("기기 연결됨") : T("켜짐 · 연결 기다리는 중"); }, Run = () => { } },
             };
             var hosts = Remote.SunshineHosts();
             foreach (var hh in hosts)

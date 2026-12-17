@@ -86,7 +86,7 @@ namespace PlayNow
         void BuildGames(FlowLayoutPanel f)
         {
             Header(f, "게임", "Steam · Epic 게임은 저절로 보입니다. 다른 게임 · 에뮬레이터 · 앱은 실행 파일을 추가하세요. 최근에 한 게임이 홈 앞쪽에 옵니다.");
-            var games = _demo ? new List<Game>() : Library.Visible(true);
+            var games = _demo ? Library.DemoList().Take(8).ToList() : Library.Visible(true);
             var c = new TCard(I18n.F("목록 ({0})", games.Count));
             foreach (var g in games.Take(60))
             {
@@ -222,7 +222,18 @@ namespace PlayNow
             Full(c, awake);
             f.Controls.Add(c);
 
-            var hosts = _demo ? new List<(string name, string dir)> { ("Apollo", @"C:\Program Files\Apollo") } : Remote.SunshineHosts();
+            var hc = new TCard("PlayNow Host · PlayNow for Android", "PlayNow 짝꿍 스트리밍 (Apollo · Artemis 기반, 미리 보기). 부팅 때 서비스로 켜지고 연결을 PlayNow 에 바로 알립니다.");
+            var ph = _demo ? ("", false, "") : Remote.HostInfo();
+            string hs = _demo ? I18n.T("설치 안 됨") : ph.Item1.Length == 0 ? I18n.T("설치 안 됨") : !ph.Item2 ? I18n.T("설치됨 · 꺼짐") : ph.Item3 == "streaming" ? I18n.T("스트리밍 중") : ph.Item3 == "connected" ? I18n.T("기기 연결됨") : I18n.T("켜짐 · 연결 기다리는 중");
+            var getHost = new TButton(ph.Item1.Length == 0 ? "Host 받기" : "Host 폴더", ph.Item1.Length == 0 ? BtnKind.Primary : BtnKind.Normal, "");
+            getHost.Click += (s, e) => { if (_demo) return; Kit.Open(ph.Item1.Length == 0 ? "https://github.com/kgy9948/PlayNowHost/releases" : ph.Item1); };
+            Row(hc, "PlayNow Host", L.Row(L.Text(hs, ph.Item1.Length == 0), getHost));
+            var getApk = new TButton("Android 앱 받기", BtnKind.Normal, "");
+            getApk.Click += (s, e) => { if (!_demo) Kit.Open("https://github.com/kgy9948/PlayNowAndroid/releases"); };
+            Row(hc, "기기", L.Row(L.Text(I18n.T("PlayNow for Android — 홈 런처 · 스트리밍 · 듀얼 스크린"), true), getApk));
+            f.Controls.Add(hc);
+
+            var hosts = _demo ? new List<(string name, string dir)> { ("Apollo", @"C:\Program Files\Apollo") } : Remote.SunshineHosts().Where(x => x.name != "PlayNow Host").ToList();
             var sc = new TCard("Sunshine · Apollo 에 PlayNow 앱 등록", "Moonlight · Artemis 앱 목록에 'PlayNow' 가 생깁니다. 그것으로 연결하면 기기 화면에 맞게 해상도를 바꾸고 바로 콘솔 홈, 끊으면 해상도를 되돌립니다.");
             foreach (var h in hosts)
             {
@@ -246,7 +257,8 @@ namespace PlayNow
             var cb = new TCombo(360, modes.Select(m => (object)(m + (Display.DeviceHint(m.W, m.H) is string hnt && hnt.Length > 0 ? "  —  " + hnt : ""))).ToArray()) { SelectedIndex = Math.Max(0, modes.FindIndex(m => m.W == cur.W && m.H == cur.H)) };
             var apply = new TButton("바꾸기", BtnKind.Primary, ""); apply.Click += (s, e) => { if (_demo) return; var err = Display.Set(modes[Math.Max(0, cb.SelectedIndex)]); if (err != null) Dialogs.Error(this, err); RefreshPage(); };
             var restore = new TButton("원래대로", BtnKind.Normal, ""); restore.Click += (s, e) => { if (_demo) return; Display.Restore(); RefreshPage(); };
-            Row(dc, "지금 " + cur, L.Row(cb, apply, restore));
+            Row(dc, "지금", L.Text(cur.ToString()));
+            Row(dc, "바꿀 해상도", L.Row(cb, apply, restore));
             var ra = new TCheck("원격이 끝나면 해상도 원래대로") { Checked = Display.RestoreAfterRemote };
             ra.CheckedChanged += (s, e) => { if (!_demo) Display.RestoreAfterRemote = ra.Checked; };
             Full(dc, ra);
