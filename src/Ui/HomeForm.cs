@@ -307,7 +307,7 @@ namespace PlayNow
                 else DrawIconTile(g, r, Style.ILibrary, T("모든 게임"), f, (I18n.En ? _games.Count.ToString() : _games.Count + "개"));
             }
             g.Restore(st);
-            if (rec.Count == 0) St.Str(g, T("게임을 찾지 못했습니다. Steam · Epic 게임은 저절로 보이고, 다른 게임은 '라이브러리 › 열린 창에서 추가'로 넣습니다."), St.F(24), St.Sub, new RectangleF(left + wide + gap * 2 + tw, ty, R.Width - left * 2 - wide - tw - gap * 2, th), Style.Wrap);
+            if (rec.Count == 0) St.Str(g, T("게임을 찾지 못했습니다. Steam · Epic 게임은 저절로 보이고, 다른 게임은 '라이브러리 › 게임 추가'로 넣습니다."), St.F(24), St.Sub, new RectangleF(left + wide + gap * 2, ty, R.Width - left * 3 - wide - gap * 2, th), Style.Wrap);
 
             // 2줄: 빠른 메뉴
             float qy = St.P(770), qw = St.P(196), qh = St.P(150);

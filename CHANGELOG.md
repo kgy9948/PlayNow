@@ -1,5 +1,11 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.0.3 (2026-12-17) — 다듬기 · Polish
+- 홈: 게임이 없을 때 안내 문구 자리 · 문구('라이브러리 › 게임 추가') 고침.
+- 사이트 · 스크린샷: 원격 연결 표시(위쪽 막대)가 보이도록.
+- Home: fixed the position and wording ('Library › Add game') of the no-games message.
+- Site screenshots now show the remote-connection badge in the top bar.
+
 ## 1.0.2 (2026-12-17) — PlayNow Host 연동 · PlayNow Host integration
 - 원격 · 화면: PlayNow Host · PlayNow for Android 카드 — Host 설치 · 켜짐 · 기기 연결 · 스트리밍 상태와 받기 버튼. 콘솔 설정 › 원격에도 Host 상태.
 - 해상도 카드: '지금' 과 '바꿀 해상도' 를 나눠 글자가 줄바꿈되지 않게. 성능 · 호환 메뉴에 고유 아이콘.

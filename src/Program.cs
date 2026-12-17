@@ -231,7 +231,7 @@ namespace PlayNow
             Kit.Set("theme", theme); Kit.ApplyTheme();
             int W = 1920, H = 1080;
             PadForm.ShotScreen = new Rectangle(-W - 4000, 0, W, H);
-            Library.Demo = true; Hub.Pads = 1;   // 화면 밖에서 그림
+            Library.Demo = true; Hub.Pads = 1; Hub.RemoteNow = new Remote.Info { Active = true, Host = "Apollo" };   // 화면 밖에서 그림
             try
             {
                 var home = new HomeForm();
