@@ -118,6 +118,9 @@ namespace PlayNow
         /// <summary>관리자 권한 프로세스에서: 받기 → 확인 (크기 · sha256) → 압축 풀기 → &lt;PlayNow&gt;\Host 로 복사 → 서비스 · 방화벽 · 패드 드라이버 → 시작</summary>
         public static int RunElevated(string zipPath = null)
         {
+            // 명령 줄에서 바로 불렸으면 (설치 프로그램 · 스크립트) 한 번 올려서 다시 — 안 그러면 서비스 · 방화벽이 조용히 실패
+            if (!IsAdmin())
+                return Kit.RelaunchElevated("--install-host" + (string.IsNullOrEmpty(zipPath) ? "" : " " + Kit.Quote(zipPath)), true) && Run("sc.exe", "query " + Service, 10000) == 0 ? 0 : 1;
             var tmp = Path.Combine(Path.GetTempPath(), "PlayNowHost-setup");
             try
             {
@@ -167,6 +170,7 @@ namespace PlayNow
                 Result("installing", "service");
                 Run("cmd.exe", "/c " + Kit.Quote(Path.Combine(sc, "install-service.bat")), 60000);
                 Run("sc.exe", "start " + Service, 15000);
+                if (Run("sc.exe", "query " + Service, 10000) != 0) { Result("failed", "the PlayNow Host service could not be installed"); return 1; }
                 // 예전 자리의 Host 는 서비스가 새 곳을 가리키게 된 뒤 정리 (설정은 위에서 옮김)
                 if (Valid(old) && !InPlace(old)) { try { Directory.Delete(old, true); } catch { } }
                 Kit.Set("host.dir", (string)null); Refresh();
@@ -181,9 +185,9 @@ namespace PlayNow
         public static int UninstallElevated()
         {
             // PlayNow 제거 (설치 프로그램 · LauncherNow) 에서 관리자 권한 없이 불렸으면 한 번 올려서 다시
-            if (!new System.Security.Principal.WindowsPrincipal(System.Security.Principal.WindowsIdentity.GetCurrent()).IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator))
+            if (!IsAdmin())
             {
-                if (Find(true).Length == 0 && !Directory.Exists(HomeDir)) return 0;
+                if (Find(true).Length == 0 && !Directory.Exists(HomeDir) && !Leftovers()) return 0;
                 return Kit.RelaunchElevated("--uninstall-host", true) ? 0 : 1;
             }
             var dir = Find(true);
@@ -197,12 +201,23 @@ namespace PlayNow
                 if (File.Exists(Path.Combine(sc, "delete-firewall-rule.bat"))) Run("cmd.exe", "/c " + Kit.Quote(Path.Combine(sc, "delete-firewall-rule.bat")), 60000);
             }
             Run("sc.exe", "delete " + Service, 15000);
+            Run("netsh.exe", "advfirewall firewall delete rule name=\"PlayNow Host\"", 30000);   // also when the Host folder is gone
             Run("schtasks.exe", "/delete /tn PlayNowHostUpdate /f", 15000);
             Run("schtasks.exe", "/delete /tn PlayNowHostWatch /f", 15000);
             foreach (var d in new[] { dir, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "NAMU.LABS", "PlayNow Host") })
                 if (!string.IsNullOrEmpty(d) && Directory.Exists(d)) { try { Directory.Delete(d, true); } catch { } }
             Kit.Set("host.dir", (string)null); Refresh();
             return 0;
+        }
+
+        static bool IsAdmin() => new System.Security.Principal.WindowsPrincipal(System.Security.Principal.WindowsIdentity.GetCurrent()).IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
+
+        /// <summary>Host 폴더는 없어도 데이터 · 서비스 · 방화벽 규칙이 남았는지</summary>
+        static bool Leftovers()
+        {
+            if (Directory.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "NAMU.LABS", "PlayNow Host"))) return true;
+            if (Run("sc.exe", "query " + Service, 10000) == 0) return true;
+            return Run("netsh.exe", "advfirewall firewall show rule name=\"PlayNow Host\"", 15000) == 0;
         }
 
         static int Run(string exe, string args, int ms)

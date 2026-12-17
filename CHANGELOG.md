@@ -1,5 +1,12 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.4.1 (2026-12-18) — Host 설치 · 삭제 수정 · Host install and removal fixes
+- `PlayNow.exe --install-host` 를 명령 줄에서 바로 실행해도 관리자 권한을 묻고 설치 (전에는 권한 없이 진행돼 서비스 · 방화벽이 빠진 채 '완료' 로 끝날 수 있었음). 서비스가 실제로 등록됐는지 확인.
+- Host 폴더를 찾지 못해도 남은 데이터 · 서비스 · 방화벽 규칙이 있으면 PlayNow 삭제 (LauncherNow 포함) · 'Host 삭제' 때 모두 지움.
+---
+- `PlayNow.exe --install-host` run from the command line now asks for admin rights (before, it could finish as "done" without the service and firewall rules); the service is checked after install.
+- Removing PlayNow (also from LauncherNow) or "Remove Host" also clears leftover Host data, service and firewall rules when the Host folder itself is gone.
+
 ## 1.4.0 (2026-12-18) — Host 관리 · 스토어 · Windows 설정 · 창 모드 · Host management, stores, Windows settings, window modes
 - **PlayNow Host 관리**: 설정 창 › 원격에서 Host 받아서 설치 (압축 해제 · 서비스 · 방화벽 · 가상 패드 드라이버까지 자동, 관리자 확인 1번) · 다시 설치 · 삭제. Host 는 언제나 PlayNow 폴더 안 (Host 폴더). 감지가 안 되면 새로 고침 · 스캔 · 직접 지정, 다른 곳에 있으면 'PlayNow 폴더로 옮기기' (설정 · 짝지은 기기 유지). '웹에서 설정' 도 그대로.
 - **기기 권한**: 웹 대신 프로그램에서 기기마다 권한 (입력 · 클립보드 · 파일 · 명령 · 앱 실행) 을 켜고 끄고, 짝 끊기. '새로 연결하는 기기에 모든 권한' 은 경고 후 확인 문구를 입력해야 켜짐. 처음 설정에서도 안내.
