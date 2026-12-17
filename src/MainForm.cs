@@ -1,0 +1,340 @@
+// PC 설정 창 (마우스 · 키보드용): 상태 · 게임 · 키 맵핑 · 원격 · 화면 · 성능 · 설정
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+using NowKit;
+using NowKit.UI;
+
+namespace PlayNow
+{
+    public sealed class MainForm : KitForm
+    {
+        public static MainForm Current;
+        static bool _demo;
+        readonly Timer _live = new Timer { Interval = 250 };
+        Action _liveAction;
+        string _profile = Mapper.Desktop;
+
+        public MainForm() : base(1120, 780)
+        {
+            Current = this;
+            AddPage("home", "상태", "", BuildHome);
+            AddPage("games", "게임", "", BuildGames);
+            AddPage("mapping", "키 맵핑", "", BuildMapping);
+            AddPage("remote", "원격 · 화면", "", BuildRemote);
+            AddPage("tune", "성능 · 호환", "", BuildTune);
+            AddSettingsPage();
+            ExtraSettings = BuildExtraSettings;
+            _live.Tick += (s, e) => _liveAction?.Invoke();
+            FormClosed += (s, e) => { _live.Dispose(); if (Current == this) Current = null; };
+        }
+        public static void Demo() { _demo = true; }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            if (Program.StartHidden && !DevShot.On) { Program.StartHidden = false; BeginInvoke(new Action(Hide)); }
+        }
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            if (!Ui.Quitting && !Rebuilding && !DevShot.On && e.CloseReason == CloseReason.UserClosing)
+            {
+                e.Cancel = true; Hide();
+                if (!Kit.GetBool("tray.told", false)) { Kit.Set("tray.told", true); Ui.Notify(I18n.T("알림 영역에서 계속 동작합니다. 컨트롤러의 가이드 버튼(또는 Back + Start)으로 메뉴를 엽니다.")); }
+                return;
+            }
+            base.OnFormClosing(e);
+        }
+        protected override void OnLeavePage(string key) { _live.Stop(); _liveAction = null; base.OnLeavePage(key); }
+
+        // ── 상태 ──
+        void BuildHome(FlowLayoutPanel f)
+        {
+            Header(f, "콘솔처럼, 게임패드로 PC 를", "원격 플레이(Sunshine · Apollo · Parsec)나 TV 앞에서 패드 하나로 게임 · 메뉴 · 글자 입력 · 설정까지. 원격이 연결되고 패드가 있으면 콘솔 홈이 저절로 열립니다.");
+            var c = new TCard("지금");
+            var pads = L.Text(""); var remote = L.Text(""); var res = L.Text(""); var map = L.Text("", true);
+            Row(c, "컨트롤러", pads); Row(c, "원격 플레이", remote); Row(c, "해상도", res); Row(c, "키 맵핑", map);
+            f.Controls.Add(c);
+            void Tick()
+            {
+                if (pads.IsDisposed) return;
+                if (_demo) { pads.Text = I18n.T("1개 연결됨 · 배터리 보통"); remote.Text = I18n.F("{0} 연결됨", "Apollo · Artemis"); res.Text = "1920×1080 · 60Hz"; map.Text = I18n.T("데스크톱 프로필 (스틱 = 마우스)"); return; }
+                pads.Text = Hub.Pads == 0 ? I18n.T("연결된 컨트롤러가 없습니다") : I18n.F("{0}개 연결됨 · 배터리 {1}", Hub.Pads, Menus.BatteryText(Hub.Battery));
+                remote.Text = Hub.RemoteNow.Active ? I18n.F("{0} 연결됨", Hub.RemoteNow.Host) : I18n.T("원격 연결 없음");
+                res.Text = Display.Current + (Display.Changed ? "  ·  " + I18n.T("PlayNow 가 바꿈") : "");
+                var p = Hub.Map?.Profile;
+                map.Text = p == null ? I18n.T("쉼 (PlayNow 화면이 열려 있거나, 전체 화면 게임 · 꺼짐)") : p == Mapper.Desktop ? I18n.T("데스크톱 프로필 (스틱 = 마우스)") : I18n.F("게임 프로필: {0}", p);
+            }
+            _liveAction = Tick; _live.Start(); Tick();
+
+            var o = new TCard("열기", "패드: 가이드 버튼 짧게 = 가이드 메뉴 · 꾹 = 홈 · Back + Start = 가이드 메뉴 · Back + Y = 화상 키보드");
+            var home = new TButton("콘솔 홈 열기", BtnKind.Primary, ""); home.Click += (s, e) => { if (!_demo) Ui.ShowHome(0); };
+            var guide = new TButton("가이드 메뉴", BtnKind.Normal, ""); guide.Click += (s, e) => { if (!_demo) Ui.ShowGuide(); };
+            var kb = new TButton("화상 키보드", BtnKind.Normal, ""); kb.Click += (s, e) => { if (!_demo) Ui.ShowKeyboard(); };
+            Full(o, L.Row(home, guide, kb));
+            f.Controls.Add(o);
+            if (!_demo && System.Diagnostics.Process.GetProcessesByName("ControlNow").Length > 0)
+            {
+                var w = new TCard("ControlNow 가 켜져 있습니다", "둘 다 패드를 마우스로 바꾸면 커서가 두 배로 움직입니다. ControlNow 를 끄거나, 여기 '키 맵핑'에서 데스크톱 마우스 모드를 끄세요.");
+                f.Controls.Add(w);
+            }
+        }
+
+        // ── 게임 ──
+        void BuildGames(FlowLayoutPanel f)
+        {
+            Header(f, "게임", "Steam · Epic 게임은 저절로 보입니다. 다른 게임 · 에뮬레이터 · 앱은 실행 파일을 추가하세요. 최근에 한 게임이 홈 앞쪽에 옵니다.");
+            var games = _demo ? new List<Game>() : Library.Visible(true);
+            var c = new TCard(I18n.F("목록 ({0})", games.Count));
+            foreach (var g in games.Take(60))
+            {
+                var gg = g;
+                var hide = new TButton(gg.Source == "manual" ? "지우기" : "숨기기", BtnKind.Normal, "");
+                hide.Click += (s, e) => { Library.Hide(gg); RefreshPage(); };
+                Row(c, gg.Source == "steam" ? "Steam" : gg.Source == "epic" ? "Epic" : I18n.T("직접 추가"), L.Row(L.Text(gg.Name), hide));
+            }
+            if (games.Count == 0) Full(c, L.Text(_demo ? "Steam · Celeste\nSteam · Hades\nEpic · Rocket League" : I18n.T("찾은 게임이 없습니다."), true));
+            f.Controls.Add(c);
+            var a = new TCard("추가");
+            var add = new TButton("실행 파일 추가…", BtnKind.Primary, "");
+            add.Click += (s, e) =>
+            {
+                using (var d = new OpenFileDialog { Filter = I18n.T("프로그램") + " (*.exe;*.lnk;*.url)|*.exe;*.lnk;*.url", Title = I18n.T("게임 · 앱 고르기") })
+                {
+                    if (d.ShowDialog(this) != DialogResult.OK) return;
+                    var name = Dialogs.Input(this, I18n.T("홈에 보일 이름"), System.IO.Path.GetFileNameWithoutExtension(d.FileName));
+                    if (string.IsNullOrWhiteSpace(name)) return;
+                    Library.AddManual(name.Trim(), d.FileName); RefreshPage();
+                }
+            };
+            var unhide = new TButton("숨긴 게임 모두 보이기", BtnKind.Normal, ""); unhide.Click += (s, e) => { Kit.Set("games.hidden", null); Library.All(true); RefreshPage(); };
+            Full(a, L.Row(add, unhide));
+            f.Controls.Add(a);
+        }
+
+        // ── 키 맵핑 ──
+        void BuildMapping(FlowLayoutPanel f)
+        {
+            Header(f, "키 맵핑", "패드를 마우스 · 키보드로. '데스크톱'은 게임이 앞에 없을 때, 게임 프로필은 그 프로그램이 앞에 있을 때만 씁니다 (패드를 지원하지 않는 게임용).");
+            var top = new TCard(null);
+            var on = new TCheck("데스크톱 마우스 모드 (게임이 앞에 없으면 스틱 = 마우스 · A = 클릭)") { Checked = Mapper.DesktopOn };
+            on.CheckedChanged += (s, e) => { if (!_demo) Mapper.DesktopOn = on.Checked; };
+            var gon = new TCheck("게임 프로필 쓰기") { Checked = Mapper.GamesOn };
+            gon.CheckedChanged += (s, e) => { if (!_demo) Mapper.GamesOn = gon.Checked; };
+            Full(top, on); Full(top, gon);
+            var names = new List<string> { Mapper.Desktop }; names.AddRange(Mapper.Profiles);
+            if (!names.Contains(_profile)) _profile = Mapper.Desktop;
+            var pick = new TCombo(320, names.Select(n => (object)Menus.ProfileName(n)).ToArray()) { SelectedIndex = names.IndexOf(_profile) };
+            pick.SelectedIndexChanged += (s, e) => { _profile = names[Math.Max(0, pick.SelectedIndex)]; RefreshPage(); };
+            var add = new TButton("새 게임 프로필…", BtnKind.Normal, "");
+            add.Click += (s, e) =>
+            {
+                var exe = Dialogs.Input(this, I18n.T("게임 실행 파일 이름 (예: eldenring.exe). 게임을 켠 채 패드 가이드 › 이 게임 키 맵핑으로도 만들 수 있습니다."), "");
+                if (string.IsNullOrWhiteSpace(exe)) return;
+                Mapper.AddProfile(exe); _profile = Mapper.Norm(exe); RefreshPage();
+            };
+            var del = new TButton("이 프로필 지우기", BtnKind.Normal, ""); del.Visible = _profile != Mapper.Desktop;
+            del.Click += (s, e) => { if (Dialogs.Confirm(this, I18n.F("'{0}' 프로필을 지울까요?", _profile), "지우기", "취소", true)) { Mapper.RemoveProfile(_profile); _profile = Mapper.Desktop; RefreshPage(); } };
+            Row(top, "프로필", L.Row(pick, add, del));
+            f.Controls.Add(top);
+
+            string prof = _profile;
+            var roles = Mapper.StickRoles; object[] roleNames = { I18n.T("마우스"), I18n.T("스크롤"), I18n.T("방향키"), "WASD", I18n.T("없음") };
+            var c = new TCard(Menus.ProfileName(prof));
+            foreach (var left in new[] { true, false })
+            {
+                bool l = left;
+                var cb = new TCombo(200, roleNames) { SelectedIndex = Math.Max(0, Array.IndexOf(roles, Mapper.Stick(prof, l))) };
+                cb.SelectedIndexChanged += (s, e) => { if (!_demo) Mapper.SetStick(prof, l, roles[cb.SelectedIndex]); };
+                Row(c, l ? "왼쪽 스틱" : "오른쪽 스틱", cb);
+            }
+            var types = Actions.Types; var macros = Macros.All.Keys.ToList();
+            foreach (var p in Mapper.Buttons)
+            {
+                var pad = p;
+                Actions.Split(Mapper.Binding(prof, p), out var ty, out var val);
+                var type = new TCombo(190, types.Select(x => (object)I18n.T(x.label)).ToArray()) { SelectedIndex = Math.Max(0, Array.FindIndex(types, x => x.type == ty)) };
+                var holder = new FlowLayoutPanel { AutoSize = true, WrapContents = false, BackColor = Color.Transparent, Margin = Padding.Empty };
+                void Save(string a) { if (!_demo) Mapper.SetBinding(prof, pad, a); }
+                void BuildValue(string current)
+                {
+                    holder.Controls.Clear();
+                    var tt = types[Math.Max(0, type.SelectedIndex)];
+                    string[] opts = tt.values ?? (tt.type == "macro" ? macros.ToArray() : null);
+                    if (opts != null && opts.Length > 0)
+                    {
+                        var cb = new TCombo(260, opts.Select(o => (object)(tt.type == "macro" ? o : Actions.ValueLabel(tt.type, o))).ToArray()) { SelectedIndex = Math.Max(0, Array.IndexOf(opts, current)) };
+                        cb.SelectedIndexChanged += (s, e) => Save(tt.type + ":" + opts[Math.Max(0, cb.SelectedIndex)]);
+                        holder.Controls.Add(cb);
+                        if (current == null || Array.IndexOf(opts, current) < 0) Save(tt.type + ":" + opts[0]);
+                    }
+                    else if (tt.type != "none")
+                    {
+                        var box = new TInput(260) { Text = current ?? "" };
+                        box.Box.TextChanged += (s, e) => Save(tt.type + ":" + box.Text.Trim());
+                        holder.Controls.Add(box);
+                    }
+                    else if (current == null) Save("none");
+                    if (!string.IsNullOrEmpty(tt.hint)) holder.Controls.Add(L.Text(tt.hint, true, 340));
+                }
+                type.SelectedIndexChanged += (s, e) => BuildValue(null);
+                BuildValue(val);
+                Row(c, Menus.PadLabel(p), L.Row(type, holder));
+            }
+            var reset = new TButton("기본값으로", BtnKind.Normal, "");
+            reset.Click += (s, e) => { if (Dialogs.Confirm(this, I18n.T("이 프로필을 기본값으로 되돌릴까요?"), "되돌리기")) { if (!_demo) Mapper.ResetProfile(prof); RefreshPage(); } };
+            Full(c, L.Row(reset));
+            f.Controls.Add(c);
+
+            var m = new TCard("스틱 · 트리거 (모든 프로필)");
+            var sp = new TSlider(200, 4000, 320) { Value = (int)Mapper.Speed, Format = v => v.ToString() };
+            sp.ValueChanged += (s, e) => { if (!_demo) Mapper.Speed = sp.Value; };
+            Row(m, "마우스 빠르기 (px/초)", sp);
+            var cv = new TSlider(10, 40, 320) { Value = (int)Math.Round(Mapper.Curve * 10), Format = v => (v / 10.0).ToString("0.0") };
+            cv.ValueChanged += (s, e) => { if (!_demo) Mapper.Curve = cv.Value / 10.0; };
+            Row(m, "가속 곡선", cv);
+            var dz = new TSlider(5, 40, 320) { Value = (int)Math.Round(Mapper.Deadzone * 100) };
+            dz.ValueChanged += (s, e) => { if (!_demo) Mapper.Deadzone = dz.Value / 100.0; };
+            Row(m, "데드존", dz);
+            var ss = new TSlider(2, 40, 320) { Value = (int)Mapper.ScrollSpeed };
+            ss.ValueChanged += (s, e) => { if (!_demo) Mapper.ScrollSpeed = ss.Value; };
+            Row(m, "스크롤 빠르기 (칸/초)", ss);
+            var ta = new TSlider(10, 95, 320) { Value = (int)Math.Round(Mapper.TriggerAt * 100) };
+            ta.ValueChanged += (s, e) => { if (!_demo) Mapper.TriggerAt = ta.Value / 100.0; };
+            Row(m, "트리거 누름 깊이", ta);
+            f.Controls.Add(m);
+        }
+
+        // ── 원격 · 화면 ──
+        void BuildRemote(FlowLayoutPanel f)
+        {
+            Header(f, "원격 · 화면", "UMPC · 레트로이드 · AYN · 앤버닉 같은 기기에서 이 PC 를 원격으로 할 때. PC 에는 Sunshine 이나 Apollo, 기기에는 Moonlight 나 Artemis 를 씁니다 (Parsec 도 감지).");
+            var c = new TCard("원격 플레이");
+            var st = L.Text(_demo ? I18n.F("{0} 연결됨", "Apollo · Artemis") : Hub.RemoteNow.Active ? I18n.F("{0} 연결됨", Hub.RemoteNow.Host) : I18n.T("원격 연결 없음"));
+            Row(c, "지금", st);
+            var auto = new TCheck("원격이 연결되고 패드가 있으면 콘솔 홈 열기") { Checked = Hub.AutoHome };
+            auto.CheckedChanged += (s, e) => { if (!_demo) Hub.AutoHome = auto.Checked; };
+            Full(c, auto);
+            var awake = new TCheck("원격 중에는 PC · 화면이 잠들지 않게") { Checked = Ui.KeepAwakeOn };
+            awake.CheckedChanged += (s, e) => { if (!_demo) Ui.KeepAwakeOn = awake.Checked; };
+            Full(c, awake);
+            f.Controls.Add(c);
+
+            var hosts = _demo ? new List<(string name, string dir)> { ("Apollo", @"C:\Program Files\Apollo") } : Remote.SunshineHosts();
+            var sc = new TCard("Sunshine · Apollo 에 PlayNow 앱 등록", "Moonlight · Artemis 앱 목록에 'PlayNow' 가 생깁니다. 그것으로 연결하면 기기 화면에 맞게 해상도를 바꾸고 바로 콘솔 홈, 끊으면 해상도를 되돌립니다.");
+            foreach (var h in hosts)
+            {
+                var hh = h;
+                bool reg = !_demo && Remote.IsRegistered(hh.dir);
+                var b = new TButton(reg ? "다시 등록" : "등록", BtnKind.Primary, "");
+                b.Click += (s, e) =>
+                {
+                    if (_demo || !Dialogs.Confirm(this, I18n.T("관리자 권한을 묻습니다. 등록 뒤 서비스를 다시 시작하므로 지금 원격 연결이 잠깐 끊길 수 있습니다."), "등록")) return;
+                    bool ok = Kit.RelaunchElevated("--register-sunshine " + Kit.Quote(hh.dir), true);
+                    Dialogs.Info(this, ok && Remote.IsRegistered(hh.dir) ? I18n.T("등록했습니다") : I18n.T("등록하지 못했습니다"));
+                    RefreshPage();
+                };
+                Row(sc, hh.name, L.Row(L.Text(reg ? I18n.T("● 등록됨") : I18n.T("○ 등록 안 됨"), !reg), b));
+            }
+            if (hosts.Count == 0) Full(sc, L.Text(I18n.T("Sunshine · Apollo 를 찾지 못했습니다. 설치한 뒤 이 페이지를 다시 여세요."), true));
+            f.Controls.Add(sc);
+
+            var dc = new TCard("해상도", "원격 기기 화면과 같게 맞추면 글자가 선명하고 지연이 줄어듭니다.");
+            var cur = Display.Current; var modes = _demo ? new List<Display.Mode> { cur } : Display.Modes().GroupBy(m => (m.W, m.H)).Select(g => g.OrderBy(m => Math.Abs(m.Hz - cur.Hz)).First()).ToList();
+            var cb = new TCombo(360, modes.Select(m => (object)(m + (Display.DeviceHint(m.W, m.H) is string hnt && hnt.Length > 0 ? "  —  " + hnt : ""))).ToArray()) { SelectedIndex = Math.Max(0, modes.FindIndex(m => m.W == cur.W && m.H == cur.H)) };
+            var apply = new TButton("바꾸기", BtnKind.Primary, ""); apply.Click += (s, e) => { if (_demo) return; var err = Display.Set(modes[Math.Max(0, cb.SelectedIndex)]); if (err != null) Dialogs.Error(this, err); RefreshPage(); };
+            var restore = new TButton("원래대로", BtnKind.Normal, ""); restore.Click += (s, e) => { if (_demo) return; Display.Restore(); RefreshPage(); };
+            Row(dc, "지금 " + cur, L.Row(cb, apply, restore));
+            var ra = new TCheck("원격이 끝나면 해상도 원래대로") { Checked = Display.RestoreAfterRemote };
+            ra.CheckedChanged += (s, e) => { if (!_demo) Display.RestoreAfterRemote = ra.Checked; };
+            Full(dc, ra);
+            Full(dc, L.Text(I18n.T("명령줄: PlayNow res 1920x1080@60 · PlayNow res restore (Sunshine 의 준비 명령에 써도 됩니다)"), true, 900));
+            f.Controls.Add(dc);
+        }
+
+        // ── 성능 · 호환 ──
+        void BuildTune(FlowLayoutPanel f)
+        {
+            Header(f, "성능 · 호환", "원격 플레이가 끊기거나 늦을 때. 바꾸기 전 값을 저장해 두고, 끄면 그대로 되돌립니다. '관리자' 항목은 권한을 묻습니다.");
+            var c = new TCard("원격 플레이 최적화");
+            var all = new TButton("권장 항목 한 번에 켜기", BtnKind.Primary, "");
+            all.Click += (s, e) =>
+            {
+                if (_demo || !Dialogs.Confirm(this, I18n.T("최고 성능 전원 관리 · 게임 녹화 끄기 · 게임 모드 · 네트워크 우선 · 게임 작업 우선순위를 켤까요? 일부는 관리자 권한을 묻습니다."), "켜기")) return;
+                var errs = Tune.Recommended.Select(id => Tune.Set(id, true)).Where(x => x != null).ToList();
+                if (errs.Count > 0) Dialogs.Error(this, string.Join("\n", errs.Distinct()));
+                RefreshPage();
+            };
+            Full(c, L.Row(all));
+            foreach (var it in Tune.All())
+            {
+                var item = it;
+                bool on = !_demo && SafeOn(item);
+                var chk = new TCheck(I18n.T(item.Name) + (item.Admin ? "  · " + I18n.T("관리자") : "") + (item.Reboot ? "  · " + I18n.T("다시 시작 필요") : "")) { Checked = on };
+                chk.CheckedChanged += (s, e) =>
+                {
+                    if (_demo || chk.Checked == SafeOn(item)) return;
+                    var err = Tune.Set(item.Id, chk.Checked);
+                    if (err != null) Dialogs.Error(this, err);
+                    BeginInvoke(new Action(RefreshPage));
+                };
+                Full(c, L.Stack(chk, L.Text(I18n.T(item.Desc), true, 860)));
+            }
+            f.Controls.Add(c);
+
+            var cc = new TCard("게임 호환 모드");
+            Full(cc, L.Text(I18n.T("일부 게임은 원격 환경(해상도가 바뀜 · 겹친 창 · 알림)에서 오작동합니다. 켜면 PlayNow 가 게임에 끼어드는 것을 줄입니다: 연결할 때 해상도를 바꾸지 않고, 홈을 저절로 열지 않으며, 게임 중 알림 · 진동을 끕니다."), true, 860));
+            var cm = new TCheck("게임 호환 모드") { Checked = Compat.On };
+            cm.CheckedChanged += (s, e) =>
+            {
+                if (_demo || cm.Checked == Compat.On) return;
+                if (cm.Checked)
+                {
+                    // 경고 두 번
+                    bool ok = Dialogs.Confirm(this, I18n.T("경고 1/2 — 이 모드는 PlayNow 의 동작만 줄입니다. 게임 · 안티치트가 원격 플레이를 감지하지 못하게 숨기지는 않으며, 그런 우회는 계정 제재 · 이용 약관 위반이 될 수 있어 넣지 않았습니다."), "계속", "취소", true, I18n.T("게임 호환 모드"))
+                           && Dialogs.Confirm(this, I18n.T("경고 2/2 — 켜면 원격이 연결돼도 해상도가 바뀌지 않고 콘솔 홈이 저절로 열리지 않습니다. 게임 중 알림도 보이지 않습니다. 정말 켤까요?"), "켜기", "취소", true, I18n.T("게임 호환 모드"));
+                    if (!ok) { cm.Checked = false; return; }
+                }
+                Compat.On = cm.Checked;
+            };
+            Full(cc, cm);
+            f.Controls.Add(cc);
+        }
+        static bool SafeOn(Tune.Item i) { try { return i.IsOn(); } catch { return false; } }
+
+        // ── 설정 ──
+        void BuildExtraSettings(FlowLayoutPanel f)
+        {
+            var c = new TCard("PlayNow");
+            string mode = _demo ? "logon" : Boot.Mode;
+            var modes = new TCombo(380, Boot.Modes.Select(m => (object)Boot.ModeName(m)).ToArray()) { SelectedIndex = Array.IndexOf(Boot.Modes, mode) };
+            var mdesc = L.Text(Boot.ModeDesc(mode), true, 640);
+            modes.SelectedIndexChanged += (s, e) =>
+            {
+                var m = Boot.Modes[Math.Max(0, modes.SelectedIndex)];
+                mdesc.Text = Boot.ModeDesc(m);
+                if (_demo || m == Boot.Mode) return;
+                if ((m == "service" || m == "admin") && !Dialogs.Confirm(this, I18n.T("관리자 권한 확인 창이 뜹니다. 계속할까요?"), "계속")) { RefreshPage(); return; }
+                var err = Boot.SetMode(m);
+                if (err != null) Dialogs.Error(this, err);
+                RefreshPage();
+            };
+            Row(c, "Windows 가 켜지면", L.Stack(modes, mdesc));
+            if (!_demo && Boot.ServiceStale)
+            {
+                var upd = new TButton("서비스 업데이트", BtnKind.Primary, "");
+                upd.Click += (s, e) => { var err = Boot.SetMode("logon") ?? Boot.SetMode("service"); if (err != null) Dialogs.Error(this, err); RefreshPage(); };
+                Row(c, "서비스가 예전 버전입니다", upd);
+            }
+            var gb = new TCheck("가이드(Xbox) 버튼 쓰기 — Steam 이 가져가면 끄고 Back + Start 를 쓰세요") { Checked = Hub.GuideButton };
+            gb.CheckedChanged += (s, e) => { if (!_demo) Hub.GuideButton = gb.Checked; };
+            Full(c, gb);
+            var rum = new TCheck("가이드를 열 때 진동") { Checked = Hub.RumbleOn };
+            rum.CheckedChanged += (s, e) => { if (!_demo) Hub.RumbleOn = rum.Checked; };
+            Full(c, rum);
+            f.Controls.Add(c);
+        }
+    }
+}

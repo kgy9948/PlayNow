@@ -1,0 +1,264 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.IO;
+using System.IO.Pipes;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Windows.Forms;
+using NowKit;
+
+namespace PlayNow
+{
+    static class Program
+    {
+        public static bool StartHidden;
+        const string PipeName = "NAMU.LABS.PlayNow";
+
+        [STAThread]
+        static int Main(string[] args)
+        {
+            Kit.Meta = new AppMeta
+            {
+                Name = "PlayNow", Repo = "kgy9948/PlayNow", Brand = Style.Brand,
+                DescKo = "원격 플레이 · 휴대용 게임기를 위한 PC 콘솔 홈 — 게임패드 메뉴 · 화상 키보드 · 키 맵핑", DescEn = "A console home for remote play and handhelds — gamepad menus, on-screen keyboard and key mapping",
+                NeedsAdmin = false, ExtraThemes = false, Cli = true,
+            };
+            if (Updater.HandleApplyUpdate(args)) return 0;
+            if (args.Length >= 2 && args[0] == "--shot") { DevShot.Run(args, () => { MainForm.Demo(); return new MainForm(); }); return 0; }
+            if (args.Length >= 3 && args[0] == "--console-shot") return ConsoleShot(args);
+            if (args.Length >= 2 && args[0] == "--register-sunshine") { var err = Remote.Register(args[1], true); if (err != null) Kit.Log("Sunshine 등록 실패: " + err); return err == null ? 0 : 1; }
+            if (args.Length >= 3 && args[0] == "--tune") return Tune.Elevated(args[1], args[2]);
+            // 실행 방식 (서비스 · 잠금 화면)
+            if (args.Length >= 1 && args[0] == "--service") { System.ServiceProcess.ServiceBase.Run(new Boot.Svc()); return 0; }
+            if (args.Length >= 1 && args[0] == "--lockwatch") return Boot.LockWatch();
+            if (args.Length >= 1 && args[0] == "--lockui") return Boot.LockUi();
+            if (args.Length >= 2 && args[0] == "--startup") return Boot.Apply(args[1]) == null ? 0 : 1;
+            if (args.Length > 0 && !args[0].StartsWith("--") || args.Length > 0 && (args[0] == "--help" || args[0] == "-h")) return CliMain(args);
+
+            // 이미 켜져 있으면 그쪽에 넘기고 끝
+            string cmd = args.Contains("--home") ? "home" : args.Contains("--guide") ? "guide" : args.Contains("--keyboard") ? "keyboard" : args.Contains("--tray") ? null : "show";
+            if (SendToRunning(cmd ?? "")) return 0;
+            if (!Kit.SingleInstance()) return 0;
+
+            StartHidden = args.Contains("--tray") || args.Contains("--home") || args.Contains("--guide") || args.Contains("--keyboard");
+            Control root = null;
+            // 컨트롤은 RunGui 가 화면 설정을 마친 뒤에 만들어야 함 (첫 창을 만들 때 한 번)
+            Kit.RunGui(() =>
+            {
+                if (root == null)
+                {
+                    root = new Control(); root.CreateControl();
+                    var r = root;
+                    Hub.Post = a => { try { if (!r.IsDisposed) r.BeginInvoke(a); } catch { } };
+                    Hub.Start(new SendInputSink());
+                    new Thread(PipeLoop) { IsBackground = true, Name = "pipe" }.Start();
+                    r.BeginInvoke(new Action(() => { Ui.Init(); if (cmd != null && cmd != "show") Ui.Command(cmd); }));
+                    Kit.RebuildRequested += () => r.BeginInvoke(new Action(Ui.Restyle));
+                }
+                return new MainForm();
+            });
+            Hub.Stop();
+            return 0;
+        }
+
+        // ── 켜져 있는 PlayNow 에 명령 넘기기 ──
+        static bool SendToRunning(string cmd)
+        {
+            try
+            {
+                using (var c = new NamedPipeClientStream(".", PipeName, PipeDirection.Out))
+                {
+                    c.Connect(250);
+                    var b = Encoding.UTF8.GetBytes(cmd + "\n"); c.Write(b, 0, b.Length); c.Flush();
+                    return true;
+                }
+            }
+            catch { return false; }
+        }
+        static void PipeLoop()
+        {
+            while (true)
+            {
+                try
+                {
+                    using (var s = new NamedPipeServerStream(PipeName, PipeDirection.In, 1, PipeTransmissionMode.Byte, PipeOptions.None))
+                    {
+                        s.WaitForConnection();
+                        using (var r = new StreamReader(s, Encoding.UTF8))
+                        {
+                            var line = (r.ReadLine() ?? "").Trim();
+                            if (line.Length > 0) Hub.Command(line);
+                        }
+                    }
+                }
+                catch (Exception ex) { Kit.Log("파이프 오류: " + ex.Message); Thread.Sleep(1000); }
+            }
+        }
+
+        // ── 명령줄 ──
+        static int CliMain(string[] argv)
+        {
+            Cli.Begin();
+            var a = Cli.Parse(argv);
+            string cmd = a.Count > 0 ? a[0].ToLowerInvariant() : "help"; if (a.Count > 0) a.RemoveAt(0);
+            try
+            {
+                switch (cmd)
+                {
+                    case "res":
+                    {
+                        if (a.Count == 0) { Cli.Out(Display.Current.ToString()); foreach (var m in Display.Modes()) Cli.Out("  " + m + (Display.DeviceHint(m.W, m.H) is string h && h.Length > 0 ? "   " + h : "")); return 0; }
+                        if (a[0] == "restore") { if (Display.Changed) Display.Restore(); Cli.Out(Display.Current.ToString()); return 0; }
+                        if (Compat.On) { Cli.Out(I18n.T("게임 호환 모드라 해상도를 바꾸지 않습니다")); return 0; }
+                        if (!Display.Parse(a[0], out int w, out int hh, out int hz)) { Cli.Err("PlayNow res <W>x<H>[@Hz] | restore"); return 2; }
+                        var best = Display.Best(w, hh, hz);
+                        if (best == null) { Cli.Err(I18n.T("해상도 목록을 읽지 못했습니다")); return 1; }
+                        if (best.Value.Equals(Display.Current)) { Cli.Out(best.Value.ToString()); return 0; }
+                        var err = Display.Set(best.Value);
+                        if (err != null) { Cli.Err(err); return 1; }
+                        Cli.Out(best.Value.ToString()); return 0;
+                    }
+                    case "status":
+                    {
+                        int n = 0; for (int i = 0; i < 4; i++) if (XInput.Read(i).Connected) n++;
+                        var r = Remote.Detect();
+                        Cli.Out(I18n.F("컨트롤러: {0}개", n));
+                        Cli.Out(I18n.T("원격: ") + (r.Active ? r.Host : I18n.T("없음")));
+                        Cli.Out(I18n.T("해상도: ") + Display.Current + (Display.Changed ? " (PlayNow)" : ""));
+                        Cli.Out(I18n.T("게임 프로필: ") + (Mapper.Profiles.Count == 0 ? "-" : string.Join(", ", Mapper.Profiles)));
+                        Cli.Out(I18n.F("게임 {0}개", Library.Visible().Count));
+                        return 0;
+                    }
+                    case "games": foreach (var g in Library.Visible(true)) Cli.Out($"{g.Source,-7} {g.Name}"); return 0;
+                    case "hide": case "quit":
+                        if (!SendToRunning(cmd)) Cli.Out(I18n.T("PlayNow 가 켜져 있지 않습니다"));
+                        return 0;
+                    case "home": case "guide": case "keyboard":
+                        if (!SendToRunning(cmd)) { System.Diagnostics.Process.Start(Kit.ExePath, "--" + cmd); }
+                        return 0;
+                    case "selftest": return SelfTest();
+                    case "version": Cli.Out("PlayNow " + Kit.Version); return 0;
+                    case "help": case "-h": case "--help": case "/?": Help(); return 0;
+                    default: Cli.Err(I18n.F("알 수 없는 명령: {0}", cmd)); Help(); return 2;
+                }
+            }
+            catch (Exception ex) { Cli.Err(ex.GetBaseException().Message); return 1; }
+        }
+
+        static void Help()
+        {
+            Cli.Out("PlayNow " + Kit.Version + " — " + I18n.T("원격 플레이 · 휴대용 게임기를 위한 PC 콘솔 홈 — 게임패드 메뉴 · 화상 키보드 · 키 맵핑"));
+            Cli.Out("");
+            Cli.Out("  home | guide | keyboard        " + I18n.T("콘솔 홈 · 가이드 메뉴 · 화상 키보드 열기"));
+            Cli.Out("  hide | quit                    " + I18n.T("콘솔 화면 닫기 · PlayNow 끝내기"));
+            Cli.Out("  res [<W>x<H>[@Hz] | restore]   " + I18n.T("해상도 보기 · 바꾸기 · 원래대로 (Sunshine 준비 명령용)"));
+            Cli.Out("  status                         " + I18n.T("컨트롤러 · 원격 · 해상도 · 프로필"));
+            Cli.Out("  games                          " + I18n.T("찾은 게임 목록"));
+            Cli.Out("  selftest                       " + I18n.T("한글 조합 · 버튼 조합 · 키 맵핑 시험"));
+        }
+
+        /// <summary>패드 · 화면 없이 시험: 한글 조합 · 버튼 조합 · 키 맵핑 (설정을 바꾸지 않음)</summary>
+        static int SelfTest()
+        {
+            bool ok = true;
+            void Check(bool c, string what) { Cli.Out((c ? "PASS " : "FAIL ") + what); ok &= c; }
+            // 한글
+            string Han(string jamo, string after = null)
+            {
+                var b = new BufferSink(); var h = new Hangul(b);
+                foreach (var ch in jamo) { if (ch == '<') h.Back(); else if (ch == ' ') { h.Commit(); b.Type(" "); } else h.Input(ch); }
+                return b.Text.ToString();
+            }
+            Check(Han("ㅎㅏㄴㄱㅡㄹ") == "한글", "ㅎㅏㄴㄱㅡㄹ → 한글 (" + Han("ㅎㅏㄴㄱㅡㄹ") + ")");
+            Check(Han("ㄷㅏㄹㄱㅏ") == "달가", "닭 + ㅏ → 달가 (" + Han("ㄷㅏㄹㄱㅏ") + ")");
+            Check(Han("ㅇㅏㄴㄴㅕㅇ ㅎㅏㅅㅔㅇㅛ") == "안녕 하세요", "띄어쓰기 · 받침 넘김 (" + Han("ㅇㅏㄴㄴㅕㅇ ㅎㅏㅅㅔㅇㅛ") + ")");
+            Check(Han("ㄱㅗㅏ") == "과" && Han("ㅇㅡㅣㅅㅏ") == "의사", "겹모음 ㅘ · ㅢ");
+            Check(Han("ㅂㅏㄹㅂ<") == "발" && Han("ㄱㅏ<<") == "", "지우기는 낱자 단위 (" + Han("ㅂㅏㄹㅂ<") + ")");
+            Check(Han("ㅅㅏㄹㅁ") == "삶" && Han("ㄱㅏㅂㅅㅇㅣ") == "값이" && Han("ㄱㅏㅂㅅㅣ") == "갑시", "겹받침 · 겹받침 넘김 (" + Han("ㄱㅏㅂㅅㅣ") + ")");
+            Check(Han("ㅃㅏㅇ") == "빵" && Han("ㄲ") == "ㄲ", "된소리");
+            // 버튼 조합
+            var fired = new List<string>(); var toUi = new List<string>();
+            var gate = new Hub.Gate { Fire = c => fired.Add(c), TopTarget = () => null };
+            PadState P(Pad b = Pad.None, float lx = 0) => new PadState { Connected = true, Buttons = b, LX = lx };
+            void Run(Hub.Gate g, PadState s, double secs) { for (double t = 0; t < secs; t += 0.008) g.Step(s, 0.008); }
+            Run(gate, P(Pad.Guide), 0.2); Run(gate, P(), 0.05);
+            Check(fired.SequenceEqual(new[] { "guide" }), "가이드 짧게 = 가이드 메뉴");
+            fired.Clear(); Run(gate, P(Pad.Guide), 1.0); Run(gate, P(), 0.05);
+            Check(fired.SequenceEqual(new[] { "home" }), "가이드 꾹 = 홈 (한 번만)");
+            fired.Clear(); Run(gate, P(Pad.Back), 0.05); Run(gate, P(Pad.Back | Pad.Start), 0.7); Run(gate, P(), 0.05);
+            Check(fired.SequenceEqual(new[] { "guide" }), "Back + Start 0.5초 = 가이드 메뉴 (한 번만)");
+            fired.Clear(); Run(gate, P(Pad.Back), 0.05); Run(gate, P(Pad.Back | Pad.Y), 0.1); Run(gate, P(), 0.05);
+            Check(fired.SequenceEqual(new[] { "keyboard" }), "Back + Y = 화상 키보드");
+            // 화면으로 가는 입력 (반복)
+            var g2 = new Hub.Gate { Fire = c => fired.Add(c), ToUi = (p, rep) => toUi.Add(p + (rep ? "*" : "")) };
+            Run(g2, P(Pad.Down), 0.7); Run(g2, P(), 0.05); Run(g2, P(Pad.A), 0.5); Run(g2, P(), 0.05); Run(g2, P(lx: 0.9f), 0.1); Run(g2, P(), 0.05);
+            Check(toUi.Count(x => x == "Down") == 1 && toUi.Count(x => x == "Down*") >= 3, $"방향 꾹 = 반복 ({toUi.Count(x => x == "Down*")}번)");
+            Check(toUi.Count(x => x.StartsWith("A")) == 1, "A 는 반복하지 않음");
+            Check(toUi.Contains("Right"), "왼쪽 스틱 = 방향");
+            // 키 맵핑 (기본 데스크톱)
+            var sink = new RecordSink(); var m = new Mapper(sink);
+            if (Mapper.Binding(Mapper.Desktop, Pad.A) == "mouse:left" && Mapper.Stick(Mapper.Desktop, true) == "mouse")
+            {
+                m.Use(Mapper.Desktop);
+                void RunM(PadState s, double secs) { for (double t = 0; t < secs; t += 0.008) m.Process(s, 0.008); }
+                RunM(P(Pad.A), 0.1); RunM(P(), 0.05);
+                Check(sink.Log.Contains("mouse left down") && sink.Log.Contains("mouse left up"), "데스크톱: A = 왼쪽 클릭");
+                sink.Log.Clear(); RunM(P(lx: 1), 0.5);
+                int mx = sink.Log.Where(x => x.StartsWith("move ")).Sum(x => int.Parse(x.Substring(5).Split(',')[0]));
+                Check(mx > 300, $"데스크톱: 왼쪽 스틱 = 마우스 ({mx}px)");
+                sink.Log.Clear(); m.Use(null); RunM(P(Pad.A), 0.1); RunM(P(), 0.05);
+                Check(sink.Log.Count == 0, "쉼(프로필 없음): 아무것도 보내지 않음");
+            }
+            else Cli.Out("SKIP 데스크톱 기본 배치가 아니라 키 맵핑 시험 생략");
+            // 원격 로그
+            Check(Remote.LastIsConnect("a\nInfo: CLIENT CONNECTED\n", new[] { "CLIENT CONNECTED" }, new[] { "CLIENT DISCONNECTED" })
+                && !Remote.LastIsConnect("Info: CLIENT CONNECTED\nInfo: CLIENT DISCONNECTED\n", new[] { "CLIENT CONNECTED" }, new[] { "CLIENT DISCONNECTED" }), "Sunshine 로그: 마지막이 연결일 때만 원격");
+            Check(Display.Parse("1920x1080@60", out int w, out int h, out int hz) && w == 1920 && h == 1080 && hz == 60 && Display.Parse("1280×800", out _, out _, out _) && !Display.Parse("abc", out _, out _, out _), "해상도 글 해석");
+            Cli.Out(ok ? "ALL PASS" : "SOME FAILED");
+            return ok ? 0 : 1;
+        }
+
+        // ── (개발 · 사이트용) 콘솔 화면을 PNG 로: --console-shot <png> <home|library|settings|guide|keyboard> [light|dark] [ko|en] ──
+        static int ConsoleShot(string[] args)
+        {
+            DevShot.On = true;
+            Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
+            string view = args[2], theme = args.Length > 3 ? args[3] : "dark", lang = args.Length > 4 ? args[4] : "ko";
+            I18n.Init(lang);
+            string keep = Kit.Get("theme", "auto");
+            Kit.Set("theme", theme); Kit.ApplyTheme();
+            int W = 1920, H = 1080;
+            PadForm.ShotScreen = new Rectangle(-W - 4000, 0, W, H);
+            Library.Demo = true; Hub.Pads = 1;   // 화면 밖에서 그림
+            try
+            {
+                var home = new HomeForm();
+                home.Open(view == "library" ? 1 : view == "settings" ? 2 : 0);
+                PadForm top = null;
+                if (view == "guide") { var gf = new GuideForm(); gf.Open(); top = gf; }
+                else if (view == "keyboard") { var k = new OskForm(); k.Open(new BufferSink()); top = k; }
+                var end = DateTime.Now.AddMilliseconds(900);
+                while (DateTime.Now < end) { Application.DoEvents(); Thread.Sleep(15); }
+                using (var bmp = new Bitmap(W, H))
+                {
+                    home.DrawToBitmap(bmp, new Rectangle(0, 0, W, H));
+                    if (top != null)
+                    {
+                        using (var g = Graphics.FromImage(bmp))
+                        using (var dim = new SolidBrush(Color.FromArgb(70, 0, 0, 0))) g.FillRectangle(dim, 0, 0, W, H);
+                        using (var tb = new Bitmap(top.Width, top.Height))
+                        {
+                            top.DrawToBitmap(tb, new Rectangle(0, 0, top.Width, top.Height));
+                            using (var g = Graphics.FromImage(bmp)) g.DrawImage(tb, view == "guide" ? 0 : (W - top.Width) / 2, view == "guide" ? 0 : H - top.Height - 28);   // 창 위치는 Windows 가 옮길 수 있어 원래 자리에
+                        }
+                    }
+                    bmp.Save(args[1], System.Drawing.Imaging.ImageFormat.Png);
+                }
+            }
+            finally { Kit.Set("theme", keep); }
+            return 0;
+        }
+    }
+}

@@ -1,0 +1,368 @@
+# PlayNow 영어 표 (한국어 → English)
+없음	None
+마우스 버튼	Mouse button
+키 · 단축키	Key / shortcut
+글자 입력	Type text
+매크로	Macros
+매크로 이름	Macro name
+미디어 · 볼륨	Media & volume
+화면 밝기	Brightness
+프로그램 실행	Run program
+왼쪽 클릭	Left click
+오른쪽 클릭	Right click
+가운데 클릭	Middle click
+뒤로 (마우스 4)	Back (mouse 4)
+앞으로 (마우스 5)	Forward (mouse 5)
+재생 · 일시정지	Play / pause
+다음 곡	Next track
+이전 곡	Previous track
+볼륨 올리기	Volume up
+볼륨 내리기	Volume down
+음소거	Mute
+밝게	Brighter
+어둡게	Dimmer
+화상 키보드	On-screen keyboard
+작업 보기 (Win+Tab)	Task view (Win+Tab)
+바탕 화면 (Win+D)	Desktop (Win+D)
+창 전환 (Alt+Tab)	Switch window (Alt+Tab)
+PC 잠금	Lock PC
+모니터 끄기	Turn off monitor
+파일 탐색기	File Explorer
+Windows 설정	Windows Settings
+화면 캡처 (Win+Shift+S)	Screenshot (Win+Shift+S)
+컨트롤러 연결됨	Controller connected
+컨트롤러 연결 끊김	Controller disconnected
+상태	Status
+컨트롤러	Controller
+연결된 컨트롤러가 없습니다	No controller connected
+{0}개 연결됨 · 배터리 {1}	{0} connected · battery {1}
+열기	Open
+지우기	Delete
+마우스	Mouse
+스크롤	Scroll
+방향키	Arrow keys
+왼쪽 스틱	Left stick
+오른쪽 스틱	Right stick
+되돌리기	Reset
+가속 곡선	Curve
+데드존	Dead zone
+켜기	On
+Windows 에 로그인하면 알림 영역에서 시작	Start in the notification area when I sign in to Windows
+꺼짐	Off
+끝내기	Quit
+입력	Input
+종류:값	type:value
+예: enter · ctrl+c · alt+tab · win+d · f5 (꾹 누르면 반복)	e.g. enter · ctrl+c · alt+tab · win+d · f5 (repeats while held)
+누를 때 입력할 글자	Text to type on press
+실행할 파일 · 주소	File or address to open
+가이드 열기	Open guide
+홈 열기	Open home
+키 맵핑 켜기 · 끄기	Key mapping on / off
+밝기 조절 실패 (외장 모니터는 지원하지 않을 수 있음): 	Brightness failed (external monitors may not support it): 
+복사해서 붙여넣기	Copy and paste
+인사	Greeting
+매크로 없음: 	No such macro: 
+매크로 오류: 	Macro error: 
+AYN Odin 2 · Retroid Pocket 5 · 1080p 기기	AYN Odin 2 · Retroid Pocket 5 · 1080p devices
+Steam Deck · 16:10 기기	Steam Deck · 16:10 devices
+AYN Odin 2 Mini · 720p 기기	AYN Odin 2 Mini · 720p devices
+Anbernic RG35XX · RG405M · 4:3 기기	Anbernic RG35XX · RG405M · 4:3 devices
+해상도를 바꾸지 못했습니다 (코드 {0})	Could not change the resolution (code {0})
+해상도 → 	Resolution → 
+해상도 원래대로	Resolution restored
+원격 플레이 연결됨 · {0}	Remote play connected · {0}
+한영	Han/Eng
+한자	Hanja
+바탕 화면	Desktop
+웹 브라우저	Web browser
+Steam 빅 픽처	Steam Big Picture
+실행: 	Run: 
+게임	Games
+키 맵핑	Key mapping
+원격 · 화면	Remote · Display
+성능 · 호환	Performance · Compat
+알림 영역에서 계속 동작합니다. 컨트롤러의 가이드 버튼(또는 Back + Start)으로 메뉴를 엽니다.	PlayNow keeps running in the notification area. Press the controller's Guide button (or Back + Start) to open the menu.
+콘솔처럼, 게임패드로 PC 를	Your PC, like a console, with a gamepad
+원격 플레이(Sunshine · Apollo · Parsec)나 TV 앞에서 패드 하나로 게임 · 메뉴 · 글자 입력 · 설정까지. 원격이 연결되고 패드가 있으면 콘솔 홈이 저절로 열립니다.	Games, menus, typing and settings with just a gamepad, for remote play (Sunshine · Apollo · Parsec) or the TV. When a remote session connects with a gamepad, the console home opens by itself.
+원격 플레이	Remote play
+해상도	Resolution
+1개 연결됨 · 배터리 보통	1 connected · battery medium
+{0} 연결됨	{0} connected
+데스크톱 프로필 (스틱 = 마우스)	Desktop profile (stick = mouse)
+원격 연결 없음	No remote connection
+PlayNow 가 바꿈	changed by PlayNow
+쉼 (PlayNow 화면이 열려 있거나, 전체 화면 게임 · 꺼짐)	Idle (a PlayNow screen is open, a fullscreen game is in front, or mapping is off)
+게임 프로필: {0}	Game profile: {0}
+패드: 가이드 버튼 짧게 = 가이드 메뉴 · 꾹 = 홈 · Back + Start = 가이드 메뉴 · Back + Y = 화상 키보드	Gamepad: Guide tap = guide menu · hold = home · Back + Start = guide menu · Back + Y = on-screen keyboard
+콘솔 홈 열기	Open console home
+가이드 메뉴	Guide menu
+ControlNow 가 켜져 있습니다	ControlNow is running
+둘 다 패드를 마우스로 바꾸면 커서가 두 배로 움직입니다. ControlNow 를 끄거나, 여기 '키 맵핑'에서 데스크톱 마우스 모드를 끄세요.	If both turn the gamepad into a mouse, the cursor moves twice as fast. Quit ControlNow, or turn off desktop mouse mode in 'Key mapping' here.
+Steam · Epic 게임은 저절로 보입니다. 다른 게임 · 에뮬레이터 · 앱은 실행 파일을 추가하세요. 최근에 한 게임이 홈 앞쪽에 옵니다.	Steam and Epic games show up automatically. Add other games, emulators and apps by their program file. Recently played games come first on the home screen.
+목록 ({0})	List ({0})
+숨기기	Hide
+직접 추가	Added by you
+찾은 게임이 없습니다.	No games found.
+추가	Add
+실행 파일 추가…	Add program…
+프로그램	Programs
+게임 · 앱 고르기	Choose a game or app
+홈에 보일 이름	Name shown on the home screen
+숨긴 게임 모두 보이기	Show all hidden games
+패드를 마우스 · 키보드로. '데스크톱'은 게임이 앞에 없을 때, 게임 프로필은 그 프로그램이 앞에 있을 때만 씁니다 (패드를 지원하지 않는 게임용).	Turn the gamepad into a mouse and keyboard. 'Desktop' applies when no game is in front; a game profile applies only while that program is in front (for games without gamepad support).
+데스크톱 마우스 모드 (게임이 앞에 없으면 스틱 = 마우스 · A = 클릭)	Desktop mouse mode (with no game in front: stick = mouse · A = click)
+게임 프로필 쓰기	Use game profiles
+새 게임 프로필…	New game profile…
+게임 실행 파일 이름 (예: eldenring.exe). 게임을 켠 채 패드 가이드 › 이 게임 키 맵핑으로도 만들 수 있습니다.	Game program name (e.g. eldenring.exe). You can also create one while the game is running: Guide › Key mapping for this game.
+이 프로필 지우기	Delete this profile
+'{0}' 프로필을 지울까요?	Delete the '{0}' profile?
+프로필	Profile
+기본값으로	Reset to defaults
+이 프로필을 기본값으로 되돌릴까요?	Reset this profile to defaults?
+스틱 · 트리거 (모든 프로필)	Sticks · Triggers (all profiles)
+마우스 빠르기 (px/초)	Mouse speed (px/s)
+스크롤 빠르기 (칸/초)	Scroll speed (lines/s)
+트리거 누름 깊이	Trigger press depth
+UMPC · 레트로이드 · AYN · 앤버닉 같은 기기에서 이 PC 를 원격으로 할 때. PC 에는 Sunshine 이나 Apollo, 기기에는 Moonlight 나 Artemis 를 씁니다 (Parsec 도 감지).	For playing this PC remotely from a UMPC, Retroid, AYN or Anbernic device. Use Sunshine or Apollo on the PC and Moonlight or Artemis on the device (Parsec is detected too).
+원격이 연결되고 패드가 있으면 콘솔 홈 열기	Open the console home when a remote session connects with a gamepad
+원격 중에는 PC · 화면이 잠들지 않게	Keep the PC and screen awake during remote play
+Sunshine · Apollo 에 PlayNow 앱 등록	Add the PlayNow app to Sunshine · Apollo
+Moonlight · Artemis 앱 목록에 'PlayNow' 가 생깁니다. 그것으로 연결하면 기기 화면에 맞게 해상도를 바꾸고 바로 콘솔 홈, 끊으면 해상도를 되돌립니다.	'PlayNow' appears in the Moonlight · Artemis app list. Connecting with it matches the resolution to the device and opens the console home; disconnecting restores the resolution.
+다시 등록	Register again
+등록	Register
+관리자 권한을 묻습니다. 등록 뒤 서비스를 다시 시작하므로 지금 원격 연결이 잠깐 끊길 수 있습니다.	This asks for administrator rights. The service restarts afterwards, so a current remote connection may drop briefly.
+등록했습니다	Registered
+등록하지 못했습니다	Could not register
+● 등록됨	● Registered
+○ 등록 안 됨	○ Not registered
+Sunshine · Apollo 를 찾지 못했습니다. 설치한 뒤 이 페이지를 다시 여세요.	Sunshine or Apollo was not found. Install it, then open this page again.
+원격 기기 화면과 같게 맞추면 글자가 선명하고 지연이 줄어듭니다.	Matching the remote device's screen gives sharper text and lower latency.
+바꾸기	Change
+원래대로	Restore
+원격이 끝나면 해상도 원래대로	Restore the resolution when remote play ends
+명령줄: PlayNow res 1920x1080@60 · PlayNow res restore (Sunshine 의 준비 명령에 써도 됩니다)	Command line: PlayNow res 1920x1080@60 · PlayNow res restore (works as a Sunshine prep command)
+원격 플레이가 끊기거나 늦을 때. 바꾸기 전 값을 저장해 두고, 끄면 그대로 되돌립니다. '관리자' 항목은 권한을 묻습니다.	For stuttering or laggy remote play. The previous values are saved and restored when you turn an item off. 'Admin' items ask for permission.
+원격 플레이 최적화	Remote play tuning
+권장 항목 한 번에 켜기	Turn on recommended items
+최고 성능 전원 관리 · 게임 녹화 끄기 · 게임 모드 · 네트워크 우선 · 게임 작업 우선순위를 켤까요? 일부는 관리자 권한을 묻습니다.	Turn on the top performance power plan, game recording off, Game Mode, network priority and game task priority? Some ask for administrator rights.
+다시 시작 필요	restart needed
+게임 호환 모드	Game compatibility mode
+일부 게임은 원격 환경(해상도가 바뀜 · 겹친 창 · 알림)에서 오작동합니다. 켜면 PlayNow 가 게임에 끼어드는 것을 줄입니다: 연결할 때 해상도를 바꾸지 않고, 홈을 저절로 열지 않으며, 게임 중 알림 · 진동을 끕니다.	Some games misbehave in a remote setup (changed resolution, overlapping windows, notifications). When on, PlayNow stays out of the game's way: it doesn't change the resolution on connect, doesn't open the home by itself, and turns off notifications and rumble during games.
+경고 1/2 — 이 모드는 PlayNow 의 동작만 줄입니다. 게임 · 안티치트가 원격 플레이를 감지하지 못하게 숨기지는 않으며, 그런 우회는 계정 제재 · 이용 약관 위반이 될 수 있어 넣지 않았습니다.	Warning 1/2 — This mode only reduces what PlayNow does. It does not hide remote play from games or anti-cheat; that kind of bypass can lead to account bans and breaks terms of service, so it is not included.
+계속	Continue
+경고 2/2 — 켜면 원격이 연결돼도 해상도가 바뀌지 않고 콘솔 홈이 저절로 열리지 않습니다. 게임 중 알림도 보이지 않습니다. 정말 켤까요?	Warning 2/2 — When on, the resolution won't change and the console home won't open by itself when remote play connects. Notifications are hidden during games. Turn it on?
+가이드(Xbox) 버튼 쓰기 — Steam 이 가져가면 끄고 Back + Start 를 쓰세요	Use the Guide (Xbox) button — if Steam takes it, turn this off and use Back + Start
+가이드를 열 때 진동	Rumble when the guide opens
+원격 플레이 · 휴대용 게임기를 위한 PC 콘솔 홈 — 게임패드 메뉴 · 화상 키보드 · 키 맵핑	A PC console home for remote play and handhelds — gamepad menus, on-screen keyboard and key mapping
+게임 호환 모드라 해상도를 바꾸지 않습니다	Game compatibility mode is on, so the resolution is not changed
+해상도 목록을 읽지 못했습니다	Could not read the display modes
+컨트롤러: {0}개	Controllers: {0}
+원격: 	Remote: 
+해상도: 	Resolution: 
+게임 프로필: 	Game profiles: 
+게임 {0}개	{0} games
+알 수 없는 명령: {0}	Unknown command: {0}
+콘솔 홈 · 가이드 메뉴 · 화상 키보드 열기	Open the console home, guide menu or on-screen keyboard
+해상도 보기 · 바꾸기 · 원래대로 (Sunshine 준비 명령용)	Show, change or restore the resolution (for Sunshine prep commands)
+컨트롤러 · 원격 · 해상도 · 프로필	Controllers, remote, resolution, profiles
+찾은 게임 목록	List found games
+한글 조합 · 버튼 조합 · 키 맵핑 시험	Test Hangul input, button combos and key mapping
+시험 모드	Test mode
+최고 성능 전원 관리	Top performance power plan
+CPU 가 늘 빠르게 (얼티밋 성능 → 없으면 고성능). 끄면 원래 전원 관리 옵션으로	Keeps the CPU fast (Ultimate Performance, or High performance). Turning it off restores your previous power plan
+백그라운드 게임 녹화 끄기	Turn off background game recording
+Xbox Game Bar 의 녹화가 스트리밍 인코더와 GPU 를 나눠 쓰지 않게	Stops Xbox Game Bar recording from sharing the GPU and encoder with streaming
+Windows 게임 모드 켜기	Turn on Windows Game Mode
+게임 중 백그라운드 작업 · 업데이트를 줄임	Fewer background tasks and updates while gaming
+창 투명 효과 끄기	Turn off transparency effects
+화면 합성 부담을 줄여 프레임이 고르게	Less compositing work for steadier frames
+네트워크 · 멀티미디어 우선	Network · multimedia priority
+멀티미디어 재생 중 네트워크를 조절하지 않고, 게임 · 스트리밍에 CPU 를 먼저 (NetworkThrottlingIndex · SystemResponsiveness)	No network throttling during multimedia, CPU first for games and streaming (NetworkThrottlingIndex · SystemResponsiveness)
+게임 작업 우선순위 높이기	Raise game task priority
+Multimedia Class Scheduler 의 Games 작업을 GPU · CPU 높은 우선순위로	High GPU and CPU priority for the Multimedia Class Scheduler's Games task
+하드웨어 가속 GPU 예약	Hardware-accelerated GPU scheduling
+GPU 가 스스로 메모리 · 작업을 예약 (지연 감소). 다시 시작해야 적용 · 일부 오래된 GPU 는 지원 안 함	The GPU schedules its own memory and work (lower latency). Needs a restart · not supported by some older GPUs
+관리자 권한을 허용해야 바꿀 수 있습니다	Administrator rights are needed to change this
+홈	Home
+게임으로 돌아가기	Back to game
+Back + Y 로도 열고 닫습니다	Back + Y also opens and closes it
+이 게임 키 맵핑	Key mapping for this game
+데스크톱 마우스 모드	Desktop mouse mode
+켜짐	On
+열린 창	Open windows
+스크린샷	Screenshot
+사진 › 스크린샷 폴더에 저장	Saved to Pictures › Screenshots
+게임 닫기	Close game
+전원	Power
+'{0}' 을(를) 닫을까요?	Close '{0}'?
+저장하지 않은 진행이 사라질 수 있습니다.	Unsaved progress may be lost.
+게임이 닫히지 않았습니다. 가이드 › 열린 창에서 '강제로 끝내기'를 고르세요.	The game did not close. Choose 'Force quit' in Guide › Open windows.
+컨트롤러 없음	No controller
+컨트롤러 {0} · {1}	Controller {0} · {1}
+선택	Select
+소리	Sound
+원격	Remote
+게임 목록을 새로 읽었습니다	Game list refreshed
+모든 게임	All games
+데스크톱 — 스틱 = 마우스	Desktop — stick = mouse
+{0} 실행 중… 가이드 버튼(또는 Back + Start)으로 메뉴	Starting {0}… Guide button (or Back + Start) for the menu
+실행	Play
+실행 파일을 찾지 못했습니다. 게임을 켠 뒤 가이드 › 이 게임 키 맵핑에서 만드세요.	Program file not found. Start the game, then use Guide › Key mapping for this game.
+패드를 지원하지 않는 게임을 키보드 · 마우스로	Keyboard and mouse for games without gamepad support
+설치 폴더 열기	Open install folder
+목록에서 지우기	Remove from list
+홈에서 숨기기	Hide from home
+게임 옵션	Game options
+새로 고침	Refresh
+탭	Tabs
+뒤로	Back
+가이드 버튼 · Back + Start = 메뉴    Back + Y = 키보드	Guide button · Back + Start = menu    Back + Y = keyboard
+라이브러리	Library
+최근 플레이 {0}	Played {0}
+게임을 찾지 못했습니다. Steam · Epic 게임은 저절로 보이고, 다른 게임은 '라이브러리 › 열린 창에서 추가'로 넣습니다.	No games found. Steam and Epic games appear automatically; add others with 'Library › Add from open windows'.
+홈을 닫고 패드를 마우스처럼	Close home and use the gamepad as a mouse
+{0}개 열려 있음 · 전환 · 닫기	{0} open · switch · close
+바꿈	changed
+소리 장치 없음	No sound device
+볼륨 {0}	Volume {0}
+데스크톱 마우스	Desktop mouse
+게임 프로필 {0}개	{0} game profiles
+화면 · 소리 · 컨트롤러 · 키보드 · 원격 · 테마 · 언어	Display · sound · controller · keyboard · remote · theme · language
+잠금 · 잠자기 · 다시 시작 · 끄기	Lock · sleep · restart · shut down
+열린 창에서 추가	Add from open windows
+실행 중인 게임	Running game
+원격 플레이 중입니다. 끄거나 잠자기하면 원격으로 다시 켤 수 없을 수 있습니다 (Wake-on-LAN 이 없으면).	You're playing remotely. After shutting down or sleeping you may not be able to wake the PC remotely (without Wake-on-LAN).
+잠금	Lock
+잠자기	Sleep
+로그아웃	Sign out
+로그아웃할까요?	Sign out?
+저장하지 않은 작업이 사라질 수 있습니다.	Unsaved work may be lost.
+다시 시작	Restart
+다시 시작할까요?	Restart?
+끄기	Shut down
+PC 를 끌까요?	Shut down the PC?
+열린 창이 없습니다.	No open windows.
+A 로 고르면 전환 · 닫기 · 키 맵핑을 고릅니다.	Press A to switch, close or set key mapping.
+이 창으로 전환	Switch to this window
+키 맵핑 (이 프로그램)	Key mapping (this program)
+홈 게임 목록에 추가	Add to home games
+게임 목록에 추가했습니다	Added to games
+강제로 끝내기	Force quit
+강제로 끝낼까요?	Force quit?
+저장하지 않은 진행이 사라집니다.	Unsaved progress will be lost.
+끝냈습니다	Closed
+끝내지 못했습니다 (관리자 권한이 필요할 수 있음)	Could not close it (may need administrator rights)
+지금 {0}. 원격 기기 화면과 같게 맞추면 글자가 선명하고 지연이 줄어듭니다.	Now {0}. Matching the remote device's screen gives sharper text and lower latency.
+원래 해상도로 돌렸습니다	Resolution restored
+Windows 설정에 저장된 해상도	The resolution saved in Windows settings
+{0} 로 바꿨습니다	Changed to {0}
+볼륨	Volume
+밝기	Brightness
+데스크톱 (게임이 앞에 없을 때)	Desktop (no game in front)
+데스크톱 = 게임이 앞에 없을 때 패드로 마우스 · 키보드. 게임 프로필 = 그 프로그램이 앞에 있을 때만 (패드를 지원하지 않는 게임용).	Desktop = gamepad as mouse and keyboard when no game is in front. Game profile = only while that program is in front (for games without gamepad support).
+게임 프로필	Game profiles
+열린 창에서 새 프로필	New profile from open windows
+창을 고른 뒤 '키 맵핑'	Pick a window, then 'Key mapping'
+게임 목록에서 새 프로필	New profile from games
+게임 고르기	Choose a game
+실행 파일을 찾지 못했습니다. 게임을 켠 뒤 '열린 창'에서 만드세요.	Program file not found. Start the game, then create it from 'Open windows'.
+키 맵핑 · {0}	Key mapping · {0}
+이 프로그램이 앞에 있을 때만 동작합니다. 패드 입력은 게임에도 그대로 가므로, 게임이 패드를 지원하면 '없음'으로 두세요.	Works only while this program is in front. Gamepad input still reaches the game too, so leave buttons on 'None' if the game supports gamepads.
+프로필 지우기	Delete profile
+이 프로필을 지울까요?	Delete this profile?
+방향 ↑	D-pad ↑
+방향 ↓	D-pad ↓
+방향 ←	D-pad ←
+방향 →	D-pad →
+Back (보기)	Back (View)
+Start (메뉴)	Start (Menu)
+LS (왼쪽 스틱 누르기)	LS (left stick click)
+RS (오른쪽 스틱 누르기)	RS (right stick click)
+동작 고르기	Choose an action
+지금: {0}	Now: {0}
+키 직접 입력…	Type a key…
+예: f1 · ctrl+s · shift+tab · alt+enter	e.g. f1 · ctrl+s · shift+tab · alt+enter
+알 수 없는 키: {0}	Unknown key: {0}
+글자 입력…	Type text…
+원래 해상도로	Restore resolution
+연결된 컨트롤러	Connected controllers
+{0}개 · 배터리 {1}	{0} · battery {1}
+데스크톱 마우스 모드 · 게임별 키보드 · 마우스	Desktop mouse mode · per-game keyboard and mouse
+게임이 앞에 없으면 스틱 = 마우스, A = 클릭	With no game in front: stick = mouse, A = click
+게임 프로필 키 맵핑	Game profile key mapping
+마우스 빠르기	Mouse speed
+스크롤 빠르기	Scroll speed
+가이드(Xbox) 버튼 쓰기	Use the Guide (Xbox) button
+Steam 이 가이드 버튼을 가져가면 끄고 Back + Start 를 쓰세요	If Steam takes the Guide button, turn this off and use Back + Start
+진동	Rumble
+단축 조합	Shortcuts
+가이드 짧게 · Back + Start	Guide tap · Back + Start
+가이드 꾹 (0.8초)	Guide hold (0.8 s)
+키보드	Keyboard
+처음 언어	Starting language
+화상 키보드 써 보기	Try the on-screen keyboard
+A 입력 · B 지우기 · X 띄어쓰기 · Y 대문자 · LS 한/영 · RT 확인	A type · B delete · X space · Y shift · LS Korean/English · RT done
+일반	General
+언어 · Language	Language · 언어
+Windows 에 로그인하면 시작	Start when I sign in to Windows
+알림 영역에서 대기 · 원격이 연결되면 홈	Waits in the notification area · home on remote connect
+PC 설정 창 열기	Open the PC settings window
+게임 추가 · 키 맵핑을 마우스로	Add games and edit key mapping with a mouse
+PlayNow 끝내기	Quit PlayNow
+PlayNow 를 끝낼까요?	Quit PlayNow?
+홈 · 가이드 · 화상 키보드 · 키 맵핑이 모두 멈춥니다.	Home, guide, on-screen keyboard and key mapping all stop.
+만든 곳	Made by
+권장 최적화 한 번에 켜기	Turn on recommended tuning
+전원 · 게임 녹화 · 게임 모드 · 네트워크 · 작업 우선순위. 일부는 관리자 확인 창이 뜹니다	Power, game recording, Game Mode, network, task priority. Some show an administrator prompt
+권장 최적화를 켤까요?	Turn on recommended tuning?
+바꾸기 전 값을 저장해 두고, 끄면 되돌립니다.	Previous values are saved and restored when turned off.
+켰습니다	Turned on
+하나씩	One by one
+게임 호환	Game compatibility
+PlayNow 가 게임에 끼어드는 것을 줄임: 해상도 자동 변경 · 홈 자동 열기 · 게임 중 알림 · 진동 끔	PlayNow stays out of games: no automatic resolution change, no automatic home, no notifications or rumble during games
+경고 1/2	Warning 1/2
+이 모드는 PlayNow 의 동작만 줄입니다. 게임 · 안티치트가 원격 플레이를 감지하지 못하게 숨기지는 않으며, 그런 우회는 계정 제재 · 이용 약관 위반이 될 수 있어 넣지 않았습니다.	This mode only reduces what PlayNow does. It does not hide remote play from games or anti-cheat; that kind of bypass can lead to account bans and breaks terms of service, so it is not included.
+경고 2/2	Warning 2/2
+켜면 원격이 연결돼도 해상도가 바뀌지 않고 콘솔 홈이 저절로 열리지 않습니다. 게임 중 알림도 보이지 않습니다. 정말 켤까요?	When on, the resolution won't change and the console home won't open by itself when remote play connects. Notifications are hidden during games. Turn it on?
+원격이 연결되면 홈 열기	Open home on remote connect
+Sunshine · Apollo(Artemis) · Parsec 연결 + 컨트롤러가 있으면	When Sunshine · Apollo (Artemis) · Parsec connects with a controller
+{0} 에 PlayNow 앱 등록	Add the PlayNow app to {0}
+Moonlight · Artemis 앱 목록에 'PlayNow' — 기기 화면에 맞게 해상도를 바꾸고 바로 홈	'PlayNow' in the Moonlight · Artemis app list — matches the device resolution and opens home
+등록됨	Registered
+{0} 에 등록할까요?	Register with {0}?
+Sunshine · Apollo 가 없습니다	Sunshine · Apollo not found
+PC 에 Sunshine 또는 Apollo 를 설치하고, 기기에서 Moonlight · Artemis 로 연결하세요	Install Sunshine or Apollo on the PC and connect with Moonlight or Artemis on the device
+켜져 있음	On
+꺼져 있음	Off
+자동	Auto
+유선 · 모름	Wired / unknown
+비었음	empty
+낮음	low
+보통	medium
+가득	full
+띄어쓰기	Space
+기호	Symbols
+한/영	Kor/Eng
+PC 설정 창	PC settings window
+키 맵핑 켜짐	Key mapping on
+키 맵핑 꺼짐 — 패드는 게임 · 앱에 그대로	Key mapping off — the gamepad goes straight to games and apps
+PlayNow 가 켜져 있지 않습니다	PlayNow is not running
+콘솔 화면 닫기 · PlayNow 끝내기	Close the console screen · quit PlayNow
+서비스 (부팅부터 · 잠금 화면에서도)	Service (from boot · on the lock screen too)
+관리자 권한으로 자동 실행	Start as administrator
+로그인하면 자동 실행	Start when I sign in
+실행 안 함	Don't start
+Windows 가 켜지면 로그인 전부터. 잠금 화면 · UAC 확인 창에서도 패드로 마우스 · 화상 키보드(PIN 입력). 로그인하면 알림 영역에서도 시작. 관리자 권한 필요	From Windows startup, before sign-in. Gamepad mouse and on-screen keyboard (PIN entry) on the lock screen and UAC prompts too; also starts in the tray after sign-in. Needs administrator rights
+로그인하면 관리자 권한으로 (UAC 창 없이). 관리자 권한 창 · 게임도 패드로 조작. 관리자 권한 필요	At sign-in as administrator (no UAC prompt), so admin windows and games can be controlled too. Needs administrator rights
+로그인하면 알림 영역에서 시작. 원격이 연결되면 홈	Starts in the tray at sign-in; home opens on remote connect
+직접 실행할 때만	Only when you start it yourself
+바꾸지 못했습니다. 로그를 확인하세요	Could not change it. Check the log
+서비스를 등록하지 못했습니다	Could not register the service
+작업을 만들지 못했습니다	Could not create the task
+관리자 권한 확인 창이 뜹니다. 계속할까요?	An administrator prompt will appear. Continue?
+Windows 가 켜지면	When Windows starts
+서비스 업데이트	Update service
+서비스가 예전 버전입니다	The service is an older version
+실행 안 함 · 자동 실행 · 관리자 권한 · 서비스(잠금 화면에서도). 관리자 권한은 확인 창이 뜹니다	Don't start · at sign-in · as administrator · service (lock screen too). Administrator options show a prompt
+서비스 방식은 로그인 전 잠금 화면 · UAC 확인 창에서도 패드로 마우스와 화상 키보드(PIN 입력)를 씁니다.	Service mode gives you a gamepad mouse and on-screen keyboard (PIN entry) on the lock screen and UAC prompts, even before sign-in.
+바꾸는 중…	Changing…

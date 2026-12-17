@@ -1,0 +1,170 @@
+// 콘솔 화면(홈 · 가이드 · 키보드) 공용 모양: 색 · 글꼴 · 그리기. 1080p 기준 크기에 화면 높이 비율(S)을 곱한다
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Drawing.Text;
+using System.Linq;
+using NowKit;
+using NowKit.UI;
+
+namespace PlayNow
+{
+    public sealed class Style
+    {
+        public float S;
+        public bool Dark;
+        public Color Bg1, Bg2, Surface, Surface2, Line, Text, Sub, Accent, Accent2, OnAccent, Focus, Dim;
+        readonly Dictionary<string, Font> _fonts = new Dictionary<string, Font>();
+        public readonly string Family, IconFamily;
+
+        public static readonly Color Brand = Color.FromArgb(0xE8, 0x4A, 0x9A), Brand2 = Color.FromArgb(0x7B, 0x3D, 0xFF);
+
+        public Style(float s)
+        {
+            S = Math.Max(0.5f, s);
+            Dark = T.Cur?.Dark ?? true;
+            Accent = Dark ? Color.FromArgb(0xFF, 0x6A, 0xAE) : Color.FromArgb(0xC8, 0x2E, 0x7E); Accent2 = Brand2;
+            OnAccent = Color.White;
+            if (Dark)
+            {
+                Bg1 = Color.FromArgb(0x0D, 0x0F, 0x14); Bg2 = Color.FromArgb(0x17, 0x1B, 0x24);
+                Surface = Color.FromArgb(0x1D, 0x22, 0x2C); Surface2 = Color.FromArgb(0x27, 0x2D, 0x39);
+                Line = Color.FromArgb(0x33, 0x3A, 0x48); Text = Color.FromArgb(0xF3, 0xF5, 0xF9); Sub = Color.FromArgb(0x9C, 0xA5, 0xB4);
+                Focus = Color.White; Dim = Color.FromArgb(150, 0, 0, 0);
+            }
+            else
+            {
+                Bg1 = Color.FromArgb(0xF3, 0xF5, 0xF8); Bg2 = Color.FromArgb(0xE3, 0xE8, 0xEF);
+                Surface = Color.White; Surface2 = Color.FromArgb(0xEC, 0xEF, 0xF4);
+                Line = Color.FromArgb(0xD5, 0xDB, 0xE4); Text = Color.FromArgb(0x13, 0x16, 0x1C); Sub = Color.FromArgb(0x5A, 0x63, 0x72);
+                Focus = Color.FromArgb(0x13, 0x16, 0x1C); Dim = Color.FromArgb(110, 20, 24, 32);
+            }
+            var fams = new InstalledFontCollection().Families.Select(f => f.Name).ToList();
+            Family = I18n.En && fams.Contains("Segoe UI") ? "Segoe UI" : fams.Contains("Malgun Gothic") ? "Malgun Gothic" : "Segoe UI";
+            IconFamily = fams.Contains("Segoe Fluent Icons") ? "Segoe Fluent Icons" : "Segoe MDL2 Assets";
+        }
+
+        public float P(float v) => v * S;
+        public int I(float v) => (int)Math.Round(v * S);
+
+        /// <summary>글꼴 (1080p 기준 px)</summary>
+        public Font F(float px, bool bold = false) => Get(Family, px, bold ? FontStyle.Bold : FontStyle.Regular);
+        public Font Icon(float px) => Get(IconFamily, px, FontStyle.Regular);
+        Font Get(string fam, float px, FontStyle st)
+        {
+            string k = fam + px + st;
+            if (!_fonts.TryGetValue(k, out var f)) _fonts[k] = f = new Font(fam, Math.Max(6, px * S), st, GraphicsUnit.Pixel);
+            return f;
+        }
+
+        public static void HQ(Graphics g)
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+            g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+        }
+
+        public static GraphicsPath Round(RectangleF r, float rad)
+        {
+            var p = new GraphicsPath(); float d = Math.Min(rad * 2, Math.Min(r.Width, r.Height));
+            if (d <= 1) { p.AddRectangle(r); return p; }
+            p.AddArc(r.X, r.Y, d, d, 180, 90); p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+            p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90); p.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+            p.CloseFigure(); return p;
+        }
+        public void Fill(Graphics g, RectangleF r, Color c, float rad) { using (var p = Round(r, P(rad))) using (var b = new SolidBrush(c)) g.FillPath(b, p); }
+        public void Stroke(Graphics g, RectangleF r, Color c, float rad, float w) { using (var p = Round(r, P(rad))) using (var pen = new Pen(c, P(w))) g.DrawPath(pen, p); }
+
+        /// <summary>패드로 고른 칸 표시: 바깥 테두리 + 은은한 빛</summary>
+        public void FocusRing(Graphics g, RectangleF r, float rad)
+        {
+            var o = RectangleF.Inflate(r, P(5), P(5));
+            for (int i = 3; i >= 1; i--)
+            {
+                var gl = RectangleF.Inflate(o, P(i * 2.5f), P(i * 2.5f));
+                using (var p = Round(gl, P(rad + 5 + i * 2.5f))) using (var pen = new Pen(Color.FromArgb(Dark ? 26 : 18, Accent), P(3))) g.DrawPath(pen, p);
+            }
+            Stroke(g, o, Focus, rad + 5, 3.5f);
+        }
+
+        public static readonly StringFormat Left = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap };
+        public static readonly StringFormat Center = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap };
+        public static readonly StringFormat Right = new StringFormat { Alignment = StringAlignment.Far, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap };
+        public static readonly StringFormat Wrap = new StringFormat { Alignment = StringAlignment.Near, LineAlignment = StringAlignment.Near, Trimming = StringTrimming.EllipsisWord };
+
+        public void Str(Graphics g, string s, Font f, Color c, RectangleF r, StringFormat sf = null)
+        {
+            using (var b = new SolidBrush(c)) g.DrawString(s ?? "", f, b, r, sf ?? Left);
+        }
+        public float Measure(Graphics g, string s, Font f) => g.MeasureString(s ?? "", f, 4000, StringFormat.GenericTypographic).Width;
+
+        // ── 컨트롤러 버튼 표시 (안내 줄) ──
+        public static readonly Dictionary<string, Color> FaceColors = new Dictionary<string, Color>
+        {
+            ["A"] = Color.FromArgb(0x3F, 0xB9, 0x50), ["B"] = Color.FromArgb(0xE5, 0x4B, 0x4B), ["X"] = Color.FromArgb(0x3B, 0x82, 0xF6), ["Y"] = Color.FromArgb(0xEA, 0xB3, 0x08),
+        };
+        /// <summary>버튼 표시 하나를 그리고 그 폭을 돌려줌</summary>
+        public float Glyph(Graphics g, string b, float x, float cy, float size = 34)
+        {
+            float h = P(size);
+            var f = F(size * (b.Length > 1 ? 0.42f : 0.55f), true);
+            if (b.Length == 1)
+            {
+                var r = new RectangleF(x, cy - h / 2, h, h);
+                using (var br = new SolidBrush(FaceColors.TryGetValue(b, out var c) ? c : Surface2)) g.FillEllipse(br, r);
+                Str(g, b, f, Color.White, r, Center);
+                return h;
+            }
+            float w = Math.Max(h * 1.3f, Measure(g, b, f) + P(16));
+            var rr = new RectangleF(x, cy - h / 2, w, h);
+            Fill(g, rr, Surface2, size / 2.6f);
+            Stroke(g, rr, Line, size / 2.6f, 1.5f);
+            Str(g, b, f, Text, rr, Center);
+            return w;
+        }
+        /// <summary>안내 줄: (버튼, 설명) … 오른쪽 정렬</summary>
+        public void Hints(Graphics g, RectangleF area, params (string b, string text)[] items)
+        {
+            var f = F(24);
+            float x = area.Right, cy = area.Y + area.Height / 2;
+            foreach (var it in items.Reverse())
+            {
+                float tw = Measure(g, it.text, f) + P(8);
+                x -= tw; Str(g, it.text, f, Sub, new RectangleF(x, area.Y, tw + P(4), area.Height));
+                float gw = it.b.Length == 1 ? P(34) : Math.Max(P(34) * 1.3f, Measure(g, it.b, F(34 * 0.42f, true)) + P(16));
+                x -= gw + P(10); Glyph(g, it.b, x, cy);
+                x -= P(34);
+            }
+        }
+
+        public void Icon(Graphics g, string glyph, float px, Color c, RectangleF r) => Str(g, glyph, Icon(px), c, r, Center);
+
+        // Segoe MDL2 / Fluent 아이콘
+        public const string IHome = "", IKeyboard = "", ITask = "", IDisplay = "", IVolume = "", IMute = "", IGame = "",
+            ISettings = "", IPower = "", ILibrary = "", IFolder = "", IGlobe = "", IAdd = "", IClose = "",
+            IMouse = "", IBright = "", ILock = "", ISleep = "", IRestart = "", ISignOut = "", ICamera = "",
+            IInfo = "", IRemote = "", IBattery = "", ILang = "", ITheme = "", ICheck = "", IRight = "", ILeft = "",
+            IDesktop = "", IBack = "", IRefresh = "", IHide = "", IStar = "", IPlay = "", IWindow = "", IUpdate = "";
+
+        /// <summary>표지가 없는 게임 칸: 이름에서 색을 정해 이니셜</summary>
+        public static Color NameColor(string name)
+        {
+            int h = 0; foreach (char c in name ?? "") h = h * 31 + c;
+            var hues = new[] { 0xE84A9A, 0x2563EB, 0x16A34A, 0x9333EA, 0xDB2777, 0x0891B2, 0xCA8A04, 0x4F46E5 };
+            return Color.FromArgb(255, Color.FromArgb(hues[Math.Abs(h) % hues.Length]));
+        }
+
+        /// <summary>그림을 칸에 꽉 채워 그림 (넘치는 쪽을 잘라냄)</summary>
+        public static void Cover(Graphics g, Image img, RectangleF r)
+        {
+            float k = Math.Max(r.Width / img.Width, r.Height / img.Height);
+            float w = img.Width * k, h = img.Height * k;
+            var st = g.Save();
+            g.SetClip(r);
+            g.DrawImage(img, r.X + (r.Width - w) / 2, r.Y + (r.Height - h) / 2, w, h);
+            g.Restore(st);
+        }
+    }
+}

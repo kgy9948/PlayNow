@@ -1,0 +1,133 @@
+// 화면 관리: 홈 · 가이드 · 화상 키보드 · 알림 영역 · 명령 처리 (모두 UI 스레드)
+using System;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Windows.Forms;
+using Microsoft.Win32;
+using NowKit;
+
+namespace PlayNow
+{
+    public static class Ui
+    {
+        static HomeForm _home; static GuideForm _guide; static OskForm _osk;
+        static NotifyIcon _tray;
+        public static bool Quitting;
+
+        public static HomeForm Home => _home ?? (_home = new HomeForm());
+        public static GuideForm Guide => _guide ?? (_guide = new GuideForm());
+        public static OskForm Osk => _osk ?? (_osk = new OskForm());
+        public static bool HomeVisible => _home != null && _home.Visible;
+
+        public static void Init()
+        {
+            Hub.OnCommand = Command;
+            Hub.Notice += s => { if (!Compat.Quiet) Notify(s); };
+            _tray = new NotifyIcon { Text = "PlayNow", Visible = true };
+            try { _tray.Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { _tray.Icon = System.Drawing.SystemIcons.Application; }
+            BuildTray();
+            _tray.DoubleClick += (s, e) => ShowSettingsWindow();
+            _tray.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) ShowHome(0); };
+            var keep = new Timer { Interval = 20000 };
+            keep.Tick += (s, e) => KeepAwake();
+            keep.Start();
+        }
+
+        public static void BuildTray()
+        {
+            if (_tray == null) return;
+            var old = _tray.ContextMenuStrip;
+            var m = new ContextMenuStrip();
+            m.Items.Add(I18n.T("콘솔 홈 열기"), null, (s, e) => ShowHome(0));
+            m.Items.Add(I18n.T("가이드 메뉴"), null, (s, e) => ShowGuide());
+            m.Items.Add(I18n.T("화상 키보드"), null, (s, e) => ShowKeyboard());
+            m.Items.Add(new ToolStripSeparator());
+            m.Items.Add(I18n.T("PC 설정 창"), null, (s, e) => ShowSettingsWindow());
+            m.Items.Add(I18n.T("끝내기"), null, (s, e) => Quit());
+            _tray.ContextMenuStrip = m; old?.Dispose();
+        }
+
+        public static void Command(string c)
+        {
+            if (Quitting) return;
+            switch (c)
+            {
+                case "home": ShowHome(-1); break;
+                case "guide": if (_guide != null && _guide.Visible) _guide.HideGuide(true); else ShowGuide(); break;
+                case "keyboard": ShowKeyboard(); break;
+                case "mapping":
+                    bool on = !(Mapper.DesktopOn || Mapper.GamesOn);
+                    Mapper.DesktopOn = on; Mapper.GamesOn = on;
+                    Notify(on ? I18n.T("키 맵핑 켜짐") : I18n.T("키 맵핑 꺼짐 — 패드는 게임 · 앱에 그대로"));
+                    break;
+                case "hide": HideHome(); break;
+                case "show": ShowSettingsWindow(); break;
+                case "quit": Quit(); break;
+            }
+        }
+
+        public static void ShowHome(int tab)
+        {
+            if (_guide != null && _guide.Visible) _guide.HideGuide(false);
+            if (_osk != null && _osk.Visible && !_osk.Internal) _osk.CloseKb();
+            Home.Open(tab);
+        }
+        public static void HideHome() { if (_home != null && _home.Visible) _home.Hide(); }
+        public static void ShowGuide() { if (_osk != null && _osk.Visible) _osk.CloseKb(); Guide.Open(); }
+        public static void ShowKeyboard()
+        {
+            if (_osk != null && _osk.Visible) { _osk.CloseKb(); return; }
+            if (_guide != null && _guide.Visible) _guide.HideGuide(true);
+            Osk.Open();
+        }
+
+        /// <summary>해상도 · 테마 · 언어가 바뀌면 화면을 다시 맞춤</summary>
+        public static void Restyle()
+        {
+            Kit.ApplyTheme();
+            if (_home != null && _home.Visible) _home.Open(-1);
+            if (_guide != null && _guide.Visible) _guide.Open();
+            if (_osk != null && _osk.Visible && !_osk.Internal) _osk.Open();
+            BuildTray();
+            MainForm.Current?.RefreshPage();
+        }
+
+        public static void Notify(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return;
+            PadForm f = _home != null && _home.Visible ? (PadForm)_home : _guide != null && _guide.Visible ? _guide : null;
+            if (f != null) { f.Toast(s); return; }
+            try { _tray?.ShowBalloonTip(3000, "PlayNow", s, ToolTipIcon.None); } catch { }
+        }
+
+        public static void ShowSettingsWindow()
+        {
+            var f = MainForm.Current; if (f == null) return;
+            f.Show(); f.WindowState = FormWindowState.Normal; SystemCtl.Front(f.Handle); f.Activate();
+        }
+
+        public static void Quit()
+        {
+            Quitting = true;
+            if (_tray != null) _tray.Visible = false;
+            Hub.Stop();
+            foreach (Form f in Application.OpenForms.Cast<Form>().ToList()) { try { f.Close(); } catch { } }
+            Application.Exit();
+        }
+
+        // ── 원격 중에는 PC 가 잠들지 않게 ──
+        [DllImport("kernel32.dll")] static extern uint SetThreadExecutionState(uint f);
+        public static bool KeepAwakeOn { get => Kit.GetBool("remote.awake", true); set => Kit.Set("remote.awake", value); }
+        static bool _awake;
+        static void KeepAwake()
+        {
+            bool want = KeepAwakeOn && Hub.RemoteNow.Active;
+            if (want == _awake) { if (want) SetThreadExecutionState(0x80000000 | 0x1 | 0x2); return; }
+            _awake = want;
+            SetThreadExecutionState(want ? 0x80000000 | 0x1 | 0x2 : 0x80000000);   // ES_CONTINUOUS | SYSTEM | DISPLAY
+        }
+
+        // ── 로그인할 때 시작 (자세한 방식은 Boot) ──
+        public static bool AutoRun => Boot.RunKey || Boot.TaskExists;
+    }
+}

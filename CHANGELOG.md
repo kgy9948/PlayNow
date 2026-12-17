@@ -1,0 +1,20 @@
+# PlayNow 변경 기록 · Changelog
+
+## 1.0.0 (2026-12-17) — 첫 버전 · First release
+- 콘솔 홈: 최근 게임 · 바로 가기 · 라이브러리(Steam · Epic 자동, 직접 추가) · 설정을 게임패드로. LB/RB 탭, 큰 글씨, 다크/라이트(자동).
+- 가이드 메뉴(가이드 버튼 · Back + Start): 게임으로 돌아가기 · 화상 키보드 · 볼륨 · 밝기 · 해상도 · 이 게임 키 맵핑 · 열린 창 · 스크린샷 · 게임 닫기 · 전원.
+- 화상 키보드(Back + Y): 게임패드로 한글(두벌식 조합) · 영어 · 기호, 앞 창에 바로 입력.
+- 키 맵핑: 데스크톱 마우스 모드와 게임별 프로필(패드를 지원하지 않는 게임을 키보드 · 마우스로).
+- 원격 플레이: Sunshine · Apollo · Parsec 연결을 감지해 홈 열기, 기기 화면에 맞춘 해상도(Steam Deck · AYN · Retroid · Anbernic 프리셋)와 끝나면 되돌리기, Sunshine · Apollo 에 PlayNow 앱 등록.
+- 성능 · 호환: 되돌릴 수 있는 원격 플레이 최적화(전원 · 게임 녹화 · 게임 모드 · 네트워크 · 작업 우선순위 · GPU 예약), 게임 호환 모드(경고 두 번).
+- 실행 방식: 실행 안 함 · 로그인하면 자동 실행 · 관리자 권한으로 자동 실행 · 서비스(부팅부터 — 잠금 화면 · UAC 확인 창에서도 패드로 마우스 · 화상 키보드로 PIN 입력).
+- PC 설정 창 · 알림 영역 · CLI(`res` · `home` · `status`) · 한국어/English · 자동 업데이트.
+
+- Console home: recent games, shortcuts, a library (Steam and Epic found automatically, plus your own) and settings, all with a gamepad. LB/RB tabs, large text, dark/light (auto).
+- Guide menu (Guide button or Back + Start): back to game, on-screen keyboard, volume, brightness, resolution, per-game key mapping, open windows, screenshot, close game, power.
+- On-screen keyboard (Back + Y): Korean (2-set composition), English and symbols with a gamepad, typed straight into the front window.
+- Key mapping: desktop mouse mode and per-game profiles (keyboard and mouse for games without gamepad support).
+- Remote play: detects Sunshine, Apollo and Parsec sessions and opens the home, matches the resolution to the device (Steam Deck, AYN, Retroid, Anbernic presets) and restores it afterwards, and adds a PlayNow app to Sunshine or Apollo.
+- Performance and compatibility: reversible remote-play tuning (power, game recording, Game Mode, network, task priority, GPU scheduling) and a game compatibility mode (two warnings).
+- Startup modes: don't start, at sign-in, as administrator, or as a service (from boot — gamepad mouse and on-screen keyboard for the PIN on the lock screen and UAC prompts).
+- PC settings window, notification area, CLI (`res`, `home`, `status`), Korean/English, auto-update.
