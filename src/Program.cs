@@ -120,7 +120,7 @@ namespace PlayNow
                     case "res":
                     {
                         if (a.Count == 0) { Cli.Out(Display.Current.ToString()); foreach (var m in Display.Modes()) Cli.Out("  " + m + (Display.DeviceHint(m.W, m.H) is string h && h.Length > 0 ? "   " + h : "")); return 0; }
-                        if (a[0] == "restore") { if (Display.Changed) Display.Restore(); Cli.Out(Display.Current.ToString()); return 0; }
+                        if (a[0] == "restore") { Display.StreamMode = null; if (Display.Changed) Display.Restore(); Cli.Out(Display.Current.ToString()); return 0; }   // the game ended
                         if (Compat.On) { Cli.Out(I18n.T("게임 호환 모드라 해상도를 바꾸지 않습니다")); return 0; }
                         // "auto" (or unexpanded %SUNSHINE_CLIENT_*%): the stream's size from the variables the streaming server sets
                         bool fromHost = Environment.GetEnvironmentVariable("SUNSHINE_APP_NAME") != null || Environment.GetEnvironmentVariable("SUNSHINE_CLIENT_WIDTH") != null;
@@ -134,6 +134,7 @@ namespace PlayNow
                         }
                         var best = Display.Best(w, hh, hz);
                         if (best == null) { Cli.Err(I18n.T("해상도 목록을 읽지 못했습니다")); return fromHost ? 0 : 1; }
+                        if (fromHost) Display.StreamMode = best.Value.W + "x" + best.Value.H + "@" + best.Value.Hz;   // to set again on reconnect
                         if (best.Value.Equals(Display.Current)) { Cli.Out(best.Value.ToString()); return 0; }
                         var err = Display.Set(best.Value);
                         if (err != null) { Cli.Err(err); return fromHost ? 0 : 1; }

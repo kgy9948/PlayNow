@@ -66,6 +66,8 @@ namespace PlayNow
 
         public static bool Changed { get => Kit.GetBool("display.changed", false); private set => Kit.Set("display.changed", value); }
         public static bool RestoreAfterRemote { get => Kit.GetBool("display.restore", true); set => Kit.Set("display.restore", value); }
+        /// <summary>스트리밍이 맞춘 해상도 (게임이 끝나면 지움). 연결이 끊겨 원래대로 돌렸다가 다시 연결하면 다시 맞춤</summary>
+        public static string StreamMode { get => Kit.Get("display.stream", ""); set => Kit.Set("display.stream", value); }
 
         /// <summary>가장 가까운 지원 해상도를 고름: 같은 크기 → 같은 비율에서 가까운 크기. 주사율은 요청에 가장 가까운 것</summary>
         public static Mode? Best(int w, int h, int hz)

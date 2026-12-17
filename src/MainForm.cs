@@ -557,7 +557,7 @@ namespace PlayNow
             var restore = new TButton("원래대로", BtnKind.Normal, ""); restore.Click += (s, e) => { if (_demo) return; Display.Restore(); RefreshPage(); };
             Row(dc, "지금", L.Text(cur.ToString()));
             Row(dc, "바꿀 해상도", L.Row(cb, apply, restore));
-            var ra = new TCheck("원격이 끝나면 해상도 원래대로") { Checked = Display.RestoreAfterRemote };
+            var ra = new TCheck("연결이 끊기면 해상도 원래대로") { Checked = Display.RestoreAfterRemote };
             ra.CheckedChanged += (s, e) => { if (!_demo) Display.RestoreAfterRemote = ra.Checked; };
             Full(dc, ra);
             Full(dc, L.Text(I18n.T("명령줄: PlayNow res 1920x1080@60 · PlayNow res restore (Sunshine 의 준비 명령에 써도 됩니다)"), true, 900));

@@ -1,5 +1,12 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.5.2 (2026-12-18) — 연결이 끊기면 해상도 원래대로 · Resolution back when the connection drops
+- **연결이 끊기면 해상도 원래대로** (기본 켜짐, 설정 창 › 화면 · 홈 설정 › 화면에서 끄기): 스트리밍 연결이 5초 넘게 끊기면 PC 해상도를 원래대로. 컨트롤러가 없어도 동작. 다시 연결해서 같은 게임을 이어 하면 스트리밍 해상도로 다시 맞춤.
+- **설정이 프로그램끼리 어긋나던 문제 수정**: 스트리밍 서버 · 명령 줄 · 관리자 실행이 바꾼 설정을 켜져 있는 PlayNow 가 몰랐고, 나중에 저장하면서 덮어쓰기도 했음 (그래서 해상도를 바꾼 걸 몰라 되돌리지 못했음). 이제 바뀐 설정 파일을 다시 읽음.
+---
+- Restore the resolution when the connection drops (on by default, can be turned off): after 5 seconds without a streaming connection the PC resolution goes back, with or without a controller; resuming the same game after a reconnect sets the streaming resolution again.
+- Settings changed by another PlayNow process (the streaming server, the command line, an admin re-run) are now seen by the running PlayNow instead of being missed and overwritten — the reason the resolution was never put back.
+
 ## 1.5.1 (2026-12-18) — 홈에서 B = 메뉴 · B on the home opens a menu
 - 홈 첫 화면에서 B 를 누르면 바로 닫히지 않고 메뉴: 계속 · 데스크톱으로 · 잠금 · 런처 닫기 · 다시 시작 · 잠자기 · 로그아웃 · PC 다시 시작 · 종료.
 ---

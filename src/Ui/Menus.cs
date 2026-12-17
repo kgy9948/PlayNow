@@ -373,7 +373,7 @@ namespace PlayNow
                         if (ch[i] == 0) Kit.Set("ui.scale", (string)null); else Kit.Set("ui.scale", ch[i]); Ui.Restyle(); } },
                 new Opt { Glyph = Style.IMouse, Label = T("홈에서 마우스 커서 숨기기"), Sub = T("움직이면 잠깐 보였다가 3초 뒤 다시 숨김"), Value = () => OnOff(HomeForm.HideCursor), Change = d => { HomeForm.HideCursor = !HomeForm.HideCursor; } },
                 new Opt { Glyph = Style.IRefresh, Label = T("원래 해상도로"), Sub = T("Windows 설정에 저장된 해상도"), Show = () => Display.Changed, Run = () => { Display.Restore(); Ui.Restyle(); } },
-                new Opt { Label = T("원격이 끝나면 해상도 원래대로"), Value = () => OnOff(Display.RestoreAfterRemote), Change = d => Display.RestoreAfterRemote = !Display.RestoreAfterRemote },
+                new Opt { Label = T("연결이 끊기면 해상도 원래대로"), Sub = T("기본 켜짐 · 다시 연결해서 이어 하면 스트리밍 해상도로 다시 맞춤"), Value = () => OnOff(Display.RestoreAfterRemote), Change = d => Display.RestoreAfterRemote = !Display.RestoreAfterRemote },
                 BrightOpt(),
             }},
             // 창 모드: 화면 설정에서 따로 — 모드마다 한 줄, 설명은 줄 아래에 다 보임

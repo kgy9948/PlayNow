@@ -183,7 +183,7 @@ namespace PlayNow
         public static Remote.Info RemoteNow = new Remote.Info();
         static void RemoteLoop()
         {
-            bool was = false;
+            bool was = false, remoteWas = false; DateTime lostAt = DateTime.MinValue; bool restored = false;
             Thread.Sleep(1500);
             while (!_stop)
             {
@@ -195,7 +195,22 @@ namespace PlayNow
                     RemoteNow = r;
                     if (started) Say(I18n.F("원격 플레이 연결됨 · {0}", r.Host));
                     if (on && !was && AutoHome && !Compat.On) Command("home");
-                    if (!r.Active && was && Display.Changed && Display.RestoreAfterRemote) Display.Restore();
+                    // 연결이 끊기면 (5초 넘게) 해상도 원래대로 — 컨트롤러가 없어도. 다시 연결되어 같은 게임을 이어 하면 다시 맞춤
+                    if (r.Active) lostAt = DateTime.MinValue;
+                    else if (remoteWas) lostAt = DateTime.Now;
+                    if (!r.Active && lostAt != DateTime.MinValue && (DateTime.Now - lostAt).TotalSeconds >= 5 && !restored
+                        && Display.Changed && Display.RestoreAfterRemote)
+                    { Display.Restore(); restored = true; Kit.Log("연결 끊김 → 해상도 원래대로"); }
+                    if (r.Active && !remoteWas && restored)
+                    {
+                        restored = false;
+                        if (Display.RestoreAfterRemote && Display.Parse(Display.StreamMode, out int sw, out int sh, out int shz) && !Display.Changed)
+                        {
+                            var m = Display.Best(sw, sh, shz);
+                            if (m != null && !m.Value.Equals(Display.Current)) { Display.Set(m.Value); Kit.Log("다시 연결 → 해상도 " + m.Value); }
+                        }
+                    }
+                    remoteWas = r.Active;
                     was = on;
                 }
                 catch (Exception ex) { Kit.Log("원격 감시 오류: " + ex.Message); }
