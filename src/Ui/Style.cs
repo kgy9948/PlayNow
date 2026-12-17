@@ -14,6 +14,12 @@ namespace PlayNow
     {
         public float S;
         public bool Dark;
+        /// <summary>홈 테마: playnow (다크 · 라이트) · cross · metro · hybrid · compact</summary>
+        public string Kind = "playnow";
+        /// <summary>칸 모서리 (1080p px) · 칸 크기 배율</summary>
+        public float Radius = 14, Tile = 1f;
+        public static string HomeKind { get => Kit.Get("home.kind", "playnow"); set => Kit.Set("home.kind", value); }
+        public static bool BootAnim { get => Kit.GetBool("home.bootanim", true); set => Kit.Set("home.bootanim", value); }
         public Color Bg1, Bg2, Surface, Surface2, Line, Text, Sub, Accent, Accent2, OnAccent, Focus, Dim;
         readonly Dictionary<string, Font> _fonts = new Dictionary<string, Font>();
         public readonly string Family, IconFamily;
@@ -39,6 +45,31 @@ namespace PlayNow
                 Surface = Color.White; Surface2 = Color.FromArgb(0xEC, 0xEF, 0xF4);
                 Line = Color.FromArgb(0xD5, 0xDB, 0xE4); Text = Color.FromArgb(0x13, 0x16, 0x1C); Sub = Color.FromArgb(0x5A, 0x63, 0x72);
                 Focus = Color.FromArgb(0x13, 0x16, 0x1C); Dim = Color.FromArgb(110, 20, 24, 32);
+            }
+            Kind = HomeKind;
+            switch (Kind)
+            {
+                case "cross":   // 깊은 파랑 + 물결
+                    Radius = 10; Accent = Color.FromArgb(0x7F, 0xB2, 0xFF); Accent2 = Color.FromArgb(0xB3, 0x7B, 0xFF);
+                    if (Dark) { Bg1 = Color.FromArgb(0x0B, 0x12, 0x30); Bg2 = Color.FromArgb(0x1B, 0x2A, 0x6B); Surface = Color.FromArgb(0x1A, 0x26, 0x55); Surface2 = Color.FromArgb(0x26, 0x35, 0x6E); }
+                    else { Bg1 = Color.FromArgb(0xDD, 0xE6, 0xFF); Bg2 = Color.FromArgb(0xB7, 0xC6, 0xF5); Accent = Color.FromArgb(0x2A, 0x3E, 0x9A); }
+                    break;
+                case "metro":   // 평평한 각진 타일, 초록
+                    Radius = 1; Tile = 0.92f; Accent = Color.FromArgb(0x3D, 0xDC, 0x97); Accent2 = Color.FromArgb(0x1E, 0x9E, 0x6A);
+                    if (Dark) { Bg1 = Color.FromArgb(0x10, 0x12, 0x13); Bg2 = Color.FromArgb(0x18, 0x1B, 0x1D); Surface = Color.FromArgb(0x1F, 0x23, 0x26); Surface2 = Color.FromArgb(0x2B, 0x30, 0x34); }
+                    else { Bg1 = Color.FromArgb(0xF1, 0xF2, 0xF2); Bg2 = Color.FromArgb(0xE4, 0xE6, 0xE6); Accent = Color.FromArgb(0x1E, 0x9E, 0x6A); }
+                    break;
+                case "hybrid":  // 둥근 칸, 하늘색 · 빨강
+                    Radius = 22; Accent = Color.FromArgb(0x00, 0xB4, 0xE6); Accent2 = Color.FromArgb(0xFF, 0x45, 0x54);
+                    if (Dark) { Bg1 = Color.FromArgb(0x2D, 0x2D, 0x2D); Bg2 = Color.FromArgb(0x26, 0x26, 0x26); Surface = Color.FromArgb(0x3B, 0x3B, 0x3B); Surface2 = Color.FromArgb(0x48, 0x48, 0x48); }
+                    else { Bg1 = Color.FromArgb(0xEB, 0xEB, 0xEB); Bg2 = Color.FromArgb(0xE0, 0xE0, 0xE0); }
+                    break;
+                case "compact": // 촘촘한 칸, 슬레이트 · 파랑
+                    Radius = 8; Tile = 0.8f; Accent = Color.FromArgb(0x3D, 0x9B, 0xF5); Accent2 = Color.FromArgb(0x6B, 0xD0, 0xFF);
+                    if (Dark) { Bg1 = Color.FromArgb(0x16, 0x1A, 0x22); Bg2 = Color.FromArgb(0x0E, 0x11, 0x17); Surface = Color.FromArgb(0x23, 0x29, 0x35); Surface2 = Color.FromArgb(0x2D, 0x34, 0x42); }
+                    else { Bg1 = Color.FromArgb(0xEE, 0xF1, 0xF6); Bg2 = Color.FromArgb(0xDD, 0xE2, 0xEA); Accent = Color.FromArgb(0x1F, 0x6F, 0xD0); }
+                    break;
+                default: Kind = "playnow"; break;
             }
             var fams = new InstalledFontCollection().Families.Select(f => f.Name).ToList();
             Family = I18n.En && fams.Contains("Segoe UI") ? "Segoe UI" : fams.Contains("Malgun Gothic") ? "Malgun Gothic" : "Segoe UI";

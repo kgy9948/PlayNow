@@ -1,5 +1,13 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.1.0 (2026-12-17) — 한 프로그램 · 테마 · 효과음 · One program, themes, sounds
+- **PlayNow Host 와 하나로**: Host 는 트레이 아이콘 없이 뒤에서만 돌고(Host 0.1.2), 폰이 연결을 요청하면 PlayNow 가 바로 PIN 입력 창을 띄움 (홈이 열려 있으면 패드 · 화상 키보드로). 설정 창 › 원격에 '기기 연결 (PIN)' · '스트리밍 설정' · 'Host 다시 시작', 홈 설정 › 원격에도 같은 메뉴.
+- **PlayNow 종료**: 홈 아래 줄과 가이드 메뉴에 'PlayNow 종료' — 바꾼 해상도를 되돌리고 Windows 로.
+- **테마**: 다크 · 라이트 · 자동 · 크로스 · 메트로 · 하이브리드 · 컴팩트 (색 · 칸 모양 · 크기가 다름, 크로스는 물결 배경). 홈 설정 › 테마.
+- **부팅 애니메이션**: 홈을 처음 열 때 테마마다 다른 애니메이션 (클릭 · 키로 건너뜀), 켜고 끄기 · 미리 보기.
+- **효과음**: 메뉴 이동 · 선택 · 뒤로 · 실행 · 부팅 소리, 테마마다 음색이 다름 (PlayNow 용으로 합성한 소리). 켜고 끄기 · 크기.
+- One program with PlayNow Host (PIN prompt in PlayNow, no host tray icon), Exit PlayNow, 6 themes with boot animations, UI sounds.
+
 ## 1.0.5 (2026-12-17) — 게임 표지 · Game art
 - Steam 언어별 표지(…_koreana.jpg 등)도 찾아 표지가 글자 칸으로 나오던 게임을 고침.
 - 홈의 넓은 첫 칸과 배경에 Steam 가로 그림(library_hero)을 씀. 표지가 없으면 가로 그림으로.

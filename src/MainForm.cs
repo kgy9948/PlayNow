@@ -228,6 +228,19 @@ namespace PlayNow
             var getHost = new TButton(ph.Item1.Length == 0 ? "Host 받기" : "Host 폴더", ph.Item1.Length == 0 ? BtnKind.Primary : BtnKind.Normal, "");
             getHost.Click += (s, e) => { if (_demo) return; Kit.Open(ph.Item1.Length == 0 ? "https://github.com/kgy9948/PlayNowHost/releases" : ph.Item1); };
             Row(hc, "PlayNow Host", L.Row(L.Text(hs, ph.Item1.Length == 0), getHost));
+            if (ph.Item1.Length > 0)
+            {
+                var pinB = new TButton("기기 연결 (PIN)", BtnKind.Primary, "");
+                pinB.Click += (s, e) => { if (!_demo) HostLink.AskPin(); };
+                var setB = new TButton("스트리밍 설정", BtnKind.Normal, "");
+                setB.Click += (s, e) => { if (!_demo) HostLink.OpenSettings(); };
+                var rsB = new TButton("다시 시작", BtnKind.Normal, "");
+                rsB.Click += (s, e) => { if (!_demo) HostLink.Restart(); };
+                Row(hc, "연결 · 설정", L.Row(pinB, setB, rsB));
+                var pinAuto = new TCheck("폰이 연결을 요청하면 PIN 입력 창을 바로 띄우기") { Checked = Kit.GetBool("host.pinprompt", true) };
+                pinAuto.CheckedChanged += (s, e) => Kit.Set("host.pinprompt", pinAuto.Checked);
+                Full(hc, pinAuto);
+            }
             var getApk = new TButton("Android 앱 받기", BtnKind.Normal, "");
             getApk.Click += (s, e) => { if (!_demo) Kit.Open("https://github.com/kgy9948/PlayNowAndroid/releases"); };
             Row(hc, "기기", L.Row(L.Text(I18n.T("PlayNow for Android — 홈 런처 · 스트리밍 · 듀얼 스크린"), true), getApk));

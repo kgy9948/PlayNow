@@ -64,6 +64,7 @@ namespace PlayNow
                 new Opt { Glyph = Style.IClose, Label = T("게임 닫기"), Sub = _prevTitle, Danger = true, Show = () => HasGame, Run = CloseGame },
                 new Opt { Glyph = Style.IPower, Label = T("전원"), Run = () => Menus.Power(this) },
                 new Opt { Glyph = Style.ISettings, Label = T("설정"), Run = () => { HideGuide(false); Ui.ShowHome(2); } },
+                new Opt { Glyph = Style.IClose, Label = T("PlayNow 종료"), Sub = T("Windows 로 돌아가기"), Danger = true, Run = () => Ui.ExitToWindows(this) },
             };
             _list.Index = 0; _list.Fix();
         }

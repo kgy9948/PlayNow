@@ -14,7 +14,7 @@
     <ApplicationIcon>app.ico</ApplicationIcon>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
-    <Version>1.0.5</Version>
+    <Version>1.1.0</Version>
     <Product>PlayNow</Product>
     <Company>NAMU.LABS</Company>
     <AssemblyTitle>PlayNow</AssemblyTitle>
@@ -42,6 +42,7 @@
     <Compile Remove="docs\**;bin\**;obj\**;android\**" />
     <None Remove="android\**" />
     <EmbeddedResource Include="src\i18n_en.tsv" LogicalName="i18n_en.tsv" />
+    <EmbeddedResource Include="sfx\*.wav" LogicalName="sfx.%(Filename).wav" />
     <EmbeddedResource Include="src\Kit\kit.i18n_en.tsv" LogicalName="kit.i18n_en.tsv" />
   </ItemGroup>
 </Project>

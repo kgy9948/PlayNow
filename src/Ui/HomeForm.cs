@@ -63,6 +63,7 @@ namespace PlayNow
             _quick.Add(("remote", Style.IRemote, T("원격")));
             _quick.Add(("settings", Style.ISettings, T("설정")));
             _quick.Add(("power", Style.IPower, T("전원")));
+            _quick.Add(("exit", Style.IClose, T("PlayNow 종료")));
             _catList = Menus.Categories();
             _cats.Items = _catList.Select((c, i) => new Opt { Glyph = c.Glyph, Label = c.Name, Run = () => { _catIdx = _cats.Index; _setPane = 1; LoadOpts(); } }).ToList();
             LoadOpts();
@@ -157,6 +158,7 @@ namespace PlayNow
                 case "remote": _tab = 2; _cats.Index = _catList.FindIndex(c => c.Glyph == Style.IRemote); _catIdx = _cats.Index; LoadOpts(); _setPane = 1; break;
                 case "settings": _tab = 2; _setPane = 0; break;
                 case "power": Menus.Power(this); break;
+                case "exit": Ui.ExitToWindows(this); break;
             }
         }
 
@@ -206,6 +208,7 @@ namespace PlayNow
             _hits.Clear();
             var R = ClientRectangle;
             using (var b = new LinearGradientBrush(R, St.Bg1, St.Bg2, 90f)) g.FillRectangle(b, R);
+            if (St.Kind == "cross") Waves(g, R, 0.3f);
             var sel = Selected;
             if ((sel?.Hero ?? sel?.Image) != null && _tab < 2) DrawBackdrop(g, sel, R);
             DrawTop(g, R);
@@ -217,6 +220,20 @@ namespace PlayNow
             else if (_tab == 1) St.Hints(g, hr, ("A", T("실행")), ("X", T("게임 옵션")), ("Y", FilterName(_filter)), ("B", T("홈")));
             else St.Hints(g, hr, ("A", T("선택")), ("◀▶", T("바꾸기")), ("B", T("뒤로")));
             St.Str(g, T("가이드 버튼 · Back + Start = 메뉴    Back + Y = 키보드"), St.F(21), St.Sub, new RectangleF(St.P(60), hr.Y, St.P(900), hr.Height));
+        }
+
+        /// <summary>크로스 테마 배경의 흐르는 물결 (시간에 따라 천천히 움직임)</summary>
+        void Waves(Graphics g, Rectangle R, float phase)
+        {
+            double t = Environment.TickCount / 4000.0 + phase;
+            for (int i = 0; i < 3; i++)
+            {
+                var pts = new List<PointF>();
+                float amp = R.Height * (0.05f + i * 0.025f), baseY = R.Height * (0.62f + i * 0.06f);
+                for (int x = 0; x <= R.Width; x += 12)
+                    pts.Add(new PointF(x, baseY + (float)Math.Sin(x / (double)R.Width * Math.PI * 2 * (1 + i * 0.3) + t * (1 + i * 0.2)) * amp));
+                using (var pen = new Pen(Color.FromArgb(St.Dark ? 40 - i * 8 : 70 - i * 12, 255, 255, 255), St.P(3 + i * 2))) g.DrawCurve(pen, pts.ToArray());
+            }
         }
 
         void DrawBackdrop(Graphics g, Game sel, Rectangle R)
@@ -286,9 +303,9 @@ namespace PlayNow
             St.Str(g, sub, St.F(25), St.Sub, new RectangleF(left, St.P(218), R.Width - left * 2, St.P(40)));
 
             // 1줄: 최근 게임
-            float ty = St.P(290), th = St.P(420), tw = St.P(280), gap = St.P(26);
+            float ty = St.P(290), th = St.P(420 * St.Tile), tw = St.P(280 * St.Tile), gap = St.P(26);
             var rec = Recent;
-            float wide = St.P(500);   // 첫 칸은 넓게 (가로 그림)
+            float wide = St.P(500 * St.Tile);   // 첫 칸은 넓게 (가로 그림)
             float FocusX(int i) => i == 0 ? 0 : wide + gap + (i - 1) * (tw + gap);
             float fx = FocusX(_col0);
             if (fx - _scroll0To > R.Width - left * 2 - tw - St.P(40)) _scroll0To = fx - (R.Width - left * 2 - tw - St.P(40));
@@ -340,13 +357,14 @@ namespace PlayNow
                 case "remote": return Hub.RemoteNow.Active ? I18n.F("{0} 연결됨", Hub.RemoteNow.Host) : T("원격 연결 없음");
                 case "settings": return T("화면 · 소리 · 컨트롤러 · 키보드 · 원격 · 테마 · 언어");
                 case "power": return T("잠금 · 잠자기 · 다시 시작 · 끄기");
+                case "exit": return T("Windows 로 돌아가기 (해상도 복원 · PlayNow 끄기)");
             }
             return "";
         }
 
         void DrawTile(Graphics g, RectangleF r, Game gm, bool focus, bool big)
         {
-            float rad = 14;
+            float rad = St.Radius;
             if (focus) r = RectangleF.Inflate(r, St.P(6), St.P(9));
             using (var p = Style.Round(r, St.P(rad)))
             {
@@ -373,8 +391,8 @@ namespace PlayNow
         void DrawIconTile(Graphics g, RectangleF r, string glyph, string label, bool focus, string sub = null)
         {
             if (focus) r = RectangleF.Inflate(r, St.P(6), St.P(9));
-            St.Fill(g, r, focus ? St.Surface2 : Color.FromArgb(St.Dark ? 210 : 235, St.Surface), 14);
-            if (focus) St.FocusRing(g, r, 14);
+            St.Fill(g, r, focus ? St.Surface2 : Color.FromArgb(St.Dark ? 210 : 235, St.Surface), St.Radius);
+            if (focus) St.FocusRing(g, r, St.Radius);
             St.Icon(g, glyph, 64, focus ? St.Accent : St.Text, new RectangleF(r.X, r.Y + r.Height * 0.28f, r.Width, St.P(90)));
             var lf = St.F(26, true);
             if (St.Measure(g, label, lf) > r.Width - St.P(24)) lf = St.F(21, true);

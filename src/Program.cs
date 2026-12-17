@@ -54,7 +54,7 @@ namespace PlayNow
                     Hub.Post = a => { try { if (!r.IsDisposed) r.BeginInvoke(a); } catch { } };
                     Hub.Start(new SendInputSink());
                     new Thread(PipeLoop) { IsBackground = true, Name = "pipe" }.Start();
-                    r.BeginInvoke(new Action(() => { Ui.Init(); if (cmd != null && cmd != "show") Ui.Command(cmd); }));
+                    r.BeginInvoke(new Action(() => { Ui.Init(); HostLink.StartWatch(); if (cmd != null && cmd != "show") Ui.Command(cmd); }));
                     Kit.RebuildRequested += () => r.BeginInvoke(new Action(Ui.Restyle));
                 }
                 return new MainForm();
@@ -238,7 +238,8 @@ namespace PlayNow
             Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false);
             string view = args[2], theme = args.Length > 3 ? args[3] : "dark", lang = args.Length > 4 ? args[4] : "ko";
             I18n.Init(lang);
-            string keep = Kit.Get("theme", "auto");
+            string keep = Kit.Get("theme", "auto"), keepKind = Style.HomeKind;
+            string kind = args.FirstOrDefault(a => a.StartsWith("kind=")); if (kind != null) Style.HomeKind = kind.Substring(5);
             Kit.Set("theme", theme); Kit.ApplyTheme();
             int W = 1920, H = 1080;
             PadForm.ShotScreen = new Rectangle(-W - 4000, 0, W, H);
@@ -268,7 +269,7 @@ namespace PlayNow
                     bmp.Save(args[1], System.Drawing.Imaging.ImageFormat.Png);
                 }
             }
-            finally { Kit.Set("theme", keep); }
+            finally { Kit.Set("theme", keep); Style.HomeKind = keepKind; }
             return 0;
         }
     }

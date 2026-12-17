@@ -70,7 +70,9 @@ namespace PlayNow
         {
             if (_guide != null && _guide.Visible) _guide.HideGuide(false);
             if (_osk != null && _osk.Visible && !_osk.Internal) _osk.CloseKb();
+            bool first = _home == null || !_home.Visible;
             Home.Open(tab);
+            if (first) BootIntro.Play(false);
         }
         public static void HideHome() { if (_home != null && _home.Visible) _home.Hide(); }
         public static void ShowGuide() { if (_osk != null && _osk.Visible) _osk.CloseKb(); Guide.Open(); }
@@ -104,6 +106,17 @@ namespace PlayNow
         {
             var f = MainForm.Current; if (f == null) return;
             f.Show(); f.WindowState = FormWindowState.Normal; SystemCtl.Front(f.Handle); f.Activate();
+        }
+
+        /// <summary>PlayNow 종료: 확인 → 바꾼 해상도 되돌리고 끝냄 (보통 Windows 로)</summary>
+        public static void ExitToWindows(PadForm host)
+        {
+            Sfx.Play("back");
+            Menus.Confirm(host, I18n.T("PlayNow 를 종료하고 Windows 로 돌아갈까요?"), I18n.T("바꾼 해상도는 원래대로 돌아갑니다. 다시 켜려면 시작 메뉴의 PlayNow."), I18n.T("종료"), () =>
+            {
+                try { if (Display.Changed) Display.Restore(); } catch { }
+                Quit();
+            });
         }
 
         public static void Quit()

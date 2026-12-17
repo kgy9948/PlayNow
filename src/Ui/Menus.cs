@@ -271,7 +271,12 @@ namespace PlayNow
             new Category { Name = T("성능 · 호환"), Glyph = Style.IStar, Build = h => TuneOpts(h) },
             new Category { Name = T("일반"), Glyph = Style.ISettings, Build = h => new List<Opt>
             {
-                new Opt { Glyph = Style.ITheme, Label = T("테마"), Value = () => ThemeName(Kit.Get("theme", "auto")), Change = d => { var ch = new[] { "auto", "light", "dark" }; int i = Array.IndexOf(ch, Kit.Get("theme", "auto")); Kit.Set("theme", ch[(i + d + 3) % 3]); Kit.ApplyTheme(); Ui.Restyle(); } },
+                new Opt { Glyph = Style.ITheme, Label = T("테마"), Sub = T("다크 · 라이트 · 크로스 · 메트로 · 하이브리드 · 컴팩트"), Value = () => HomeThemeName(CurrentHomeTheme()), Change = d => { int i = Array.IndexOf(HomeThemes, CurrentHomeTheme()); SetHomeTheme(HomeThemes[(i + d + HomeThemes.Length) % HomeThemes.Length]); Ui.Restyle(); } },
+                new Opt { Label = T("다크 · 라이트"), Sub = T("크로스 · 메트로 · 하이브리드 · 컴팩트에도 적용"), Value = () => ThemeName(Kit.Get("theme", "auto")), Change = d => { var ch = new[] { "auto", "light", "dark" }; int i = Array.IndexOf(ch, Kit.Get("theme", "auto")); Kit.Set("theme", ch[(i + d + 3) % 3]); Kit.ApplyTheme(); Ui.Restyle(); } },
+                new Opt { Label = T("부팅 애니메이션"), Sub = T("홈을 처음 열 때 테마별 애니메이션"), Value = () => OnOff(Style.BootAnim), Change = d => Style.BootAnim = !Style.BootAnim },
+                new Opt { Label = T("부팅 애니메이션 미리 보기"), Run = () => BootIntro.Play(true) },
+                new Opt { Label = T("효과음"), Sub = T("메뉴 이동 · 선택 · 실행 · 부팅 (테마마다 다른 소리)"), Value = () => OnOff(Sfx.On), Change = d => Sfx.On = !Sfx.On },
+                new Opt { Label = T("효과음 크기"), Level = () => Sfx.Volume, Value = () => Sfx.Volume + "%", Change = d => { Sfx.Volume = Math.Max(10, Math.Min(100, Sfx.Volume + d * 10)); Sfx.Play("select"); } },
                 new Opt { Glyph = Style.ILang, Label = T("언어 · Language"), Value = () => LangName(Kit.Get("lang", "auto")), Change = d => { var ch = new[] { "auto", "ko", "en" }; int i = Array.IndexOf(ch, Kit.Get("lang", "auto")); Kit.Set("lang", ch[(i + d + 3) % 3]); I18n.Init(Kit.Get("lang", "auto")); Ui.Restyle(); } },
                 new Opt { Glyph = Style.IPower, Label = T("Windows 가 켜지면"), Sub = T("실행 안 함 · 자동 실행 · 관리자 권한 · 서비스(잠금 화면에서도). 관리자 권한은 확인 창이 뜹니다"), Value = () => Boot.ModeName(Boot.Mode), Run = () => StartupModes(h) },
                 new Opt { Glyph = Style.ISettings, Label = T("PC 설정 창 열기"), Sub = T("게임 추가 · 키 맵핑을 마우스로"), Run = () => { Ui.HideHome(); Ui.ShowSettingsWindow(); } },
@@ -346,6 +351,8 @@ namespace PlayNow
             var l = new List<Opt>
             {
                 new Opt { Glyph = Style.IRemote, Label = T("지금"), Value = () => Hub.RemoteNow.Active ? I18n.F("{0} 연결됨", Hub.RemoteNow.Host) : T("원격 연결 없음"), Run = () => { } },
+                new Opt { Glyph = Style.IKeyboard, Label = T("기기 연결 (PIN)"), Sub = T("PlayNow for Android 에 보이는 4자리 숫자"), Show = () => Remote.HostInfo().dir.Length > 0, Run = HostLink.AskPin },
+                new Opt { Label = T("PlayNow Host 다시 시작"), Show = () => Remote.HostInfo().dir.Length > 0, Run = HostLink.Restart },
                 new Opt { Label = T("원격이 연결되면 홈 열기"), Sub = T("Sunshine · Apollo(Artemis) · Parsec 연결 + 컨트롤러가 있으면"), Value = () => OnOff(Hub.AutoHome), Change = d => Hub.AutoHome = !Hub.AutoHome },
                 new Opt { Glyph = Style.IPlay, Label = "PlayNow Host", Sub = T("PlayNow 와 짝을 이루는 스트리밍 서버 · 부팅 때 서비스로"), Value = () => { var ph = Remote.HostInfo(); return ph.dir.Length == 0 ? T("설치 안 됨") : !ph.running ? T("설치됨 · 꺼짐") : ph.state == "streaming" ? T("스트리밍 중") : ph.state == "connected" ? T("기기 연결됨") : T("켜짐 · 연결 기다리는 중"); }, Run = () => { } },
             };
@@ -370,6 +377,24 @@ namespace PlayNow
             return l;
         }
 
+        public static readonly string[] HomeThemes = { "dark", "light", "auto", "cross", "metro", "hybrid", "compact" };
+        public static string CurrentHomeTheme() { var k = Style.HomeKind; return k == "playnow" ? Kit.Get("theme", "auto") : k; }
+        public static void SetHomeTheme(string v)
+        {
+            if (v == "dark" || v == "light" || v == "auto") { Style.HomeKind = "playnow"; Kit.Set("theme", v); Kit.ApplyTheme(); }
+            else Style.HomeKind = v;
+        }
+        public static string HomeThemeName(string k)
+        {
+            switch (k)
+            {
+                case "cross": return T("크로스");
+                case "metro": return T("메트로");
+                case "hybrid": return T("하이브리드");
+                case "compact": return T("컴팩트");
+                default: return ThemeName(k);
+            }
+        }
         public static string ThemeName(string k) => k == "light" ? T("심플 라이트") : k == "dark" ? T("심플 다크") : T("자동 (Windows 따라감)");
         public static string LangName(string k) => k == "ko" ? "한국어" : k == "en" ? "English" : T("자동");
         public static string BatteryText(int b) => b < 0 ? T("유선 · 모름") : new[] { T("비었음"), T("낮음"), T("보통"), T("가득") }[Math.Max(0, Math.Min(3, b))];

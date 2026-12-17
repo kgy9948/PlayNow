@@ -260,6 +260,7 @@ namespace PlayNow
         public void OnPad(Pad b, bool repeat)
         {
             if (!Visible) return;
+            Sfx.Pad(b, repeat);
             var top = TopLayer;
             if (top != null) top.Pad(b, repeat); else PadBase(b, repeat);
             Invalidate();
