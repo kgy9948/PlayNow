@@ -239,6 +239,23 @@ namespace PlayNow
             _tick.Tick += (s, e) => { if (!Visible) return; bool anim = AnimTick(); foreach (var l in _layers.ToList()) { if (l.Animating) { l.Tick(); anim = true; } } if (anim || _toast != null) Invalidate(); if (_toast != null && DateTime.Now > _toastUntil) _toast = null; };
             _tick.Start();
             St = new Style(1);
+            BackColor = St.Bg1;   // 아직 안 그린 곳도 흰색이 아니라 배경색
+        }
+
+        // ── 흰 화면 깜빡임 막기: 보일 때마다 DWM 으로 숨긴 채(cloak) 한 번 다 그린 다음 보여 줌 ──
+        [System.Runtime.InteropServices.DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int v, int size);
+        void Cloak(bool on) { try { int v = on ? 1 : 0; DwmSetWindowAttribute(Handle, 13 /* DWMWA_CLOAK */, ref v, 4); } catch { } }
+
+        protected override void SetVisibleCore(bool value)
+        {
+            if (!value || Visible || IsDisposed) { base.SetVisibleCore(value); return; }
+            BackColor = St.Bg1;
+            Cloak(true);                 // Handle 을 여기서 만들기도 함
+            base.SetVisibleCore(true);
+            try { Update(); } catch { }  // 숨긴 채로 첫 화면을 그림
+            var t = new Timer { Interval = 15 };   // 그린 결과가 화면에 올라간 뒤 보이기
+            t.Tick += (s, e) => { t.Stop(); t.Dispose(); if (!IsDisposed && IsHandleCreated) Cloak(false); };
+            t.Start();
         }
 
         /// <summary>화면 크기가 정해지면 모양을 다시 만든다</summary>

@@ -1,5 +1,23 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.3.0 (2026-12-17) — 실행 대상 · Host 업데이트 · 소리 복구 · Launch targets, Host update, sound restore
+- **원격 게임패드 수정**: 폰에 연결한 패드가 PC 에서 Xbox 패드로 잡혀 홈 · 게임에서 바로 동작 (PlayNow Host 0.1.4). PlayStation 으로 고른 패드(DualShock 4)도 PlayNow 홈에서 읽음.
+- **"앱이 없다" 오류 수정**: 해상도 맞추기 단계가 실패해도 실행이 막히지 않고, apps.json 의 모든 앱에 uuid 를 넣고 저장 전에 검사.
+- **소리 출력 장치 복구**: 스트리밍이 끝나거나 PlayNow 를 끝낼 때, 기본 출력이 가상 스피커(Steam Streaming Speakers)에 남아 있으면 원래 스피커로 되돌림. 설정 창 › PlayNow Host 에 경고 · 'PC 스피커' 고르기.
+- **전원 메뉴**: 런처만 닫기 (PlayNow 는 계속) · 런처 + 프로그램 닫기 · 런처 다시 시작 · 런처 + 프로그램 다시 시작 · PC 다시 시작 · 컴퓨터 종료. 잠금 외에는 모두 한 번 더 확인.
+- **PlayNow Host 업데이트**: 설정 창 › PlayNow Host 에 설치된 버전 · 최신 버전 · '업데이트 확인' · '업데이트' (파일 크기 · SHA-256 확인, 실패하면 되돌림, 스트리밍 중에는 안 함). 시작할 때와 하루 한 번 자동 확인. 0.1.4 미만에서는 Windows 확인 창 1번.
+- **폰 앱 업데이트 요청**: 연결된 폰에 업데이트를 알리도록 요청.
+- **Xbox 모드 실행 대상**: 폰에서 'Xbox 모드'를 고르면 Windows 전체 화면 환경으로 전환 (Windows 11 24H2 이상).
+- **부팅 화면**: 시작 중 화면이 바빠도 끝으로 건너뛰지 않고, 연 버튼을 떼는 것만으로는 닫히지 않음.
+- **가이드 창**: 열 때 흰 화면이 번쩍이지 않음.
+---
+- Remote gamepads now show up as Xbox pads on the PC (PlayNow Host 0.1.4); PlayStation-type pads (DualShock 4) are read by the PlayNow home too.
+- Fixed "app not found": a failing resolution step never blocks a launch; every app in apps.json gets a uuid and the file is checked before saving.
+- Puts the PC speaker back when a stream or PlayNow ends and Windows was left on Steam Streaming Speakers; warning and speaker picker in Settings › PlayNow Host.
+- Power menu: close launcher only, close launcher + program, restart launcher, restart launcher + program, restart PC, shut down — each asks once more (except Lock).
+- PlayNow Host update: installed vs latest, check and update (size and SHA-256 checked, rollback on failure, never mid-stream); checks at start and daily. Hosts older than 0.1.4 need one Windows prompt.
+- Ask the phone to update; Xbox mode launch target (Windows 11 24H2+); boot screen no longer skips to the end; no white flash when the Guide opens.
+
 ## 1.2.0 (2026-12-17) — 스트리밍 소리 · Streaming sound
 - **스트리밍 소리**: 스트리밍할 때 소리가 나는 곳을 고름 — 폰에서만 · PC 기본 출력 장치 · PC 의 다른 출력 장치 · PC 와 폰 둘 다. 설정 창 › PlayNow Host, 홈 설정 › 원격. PlayNow for Android 와 같은 설정(Host 에 저장)이고, 스트리밍 중에 바꾸면 바로 적용됩니다. PlayNow Host 0.1.3 이상 필요.
 - Streaming sound: choose where the sound plays while streaming (phone only, PC default device, another PC device, or both), shared with PlayNow for Android and applied at once mid-stream. Needs PlayNow Host 0.1.3+.

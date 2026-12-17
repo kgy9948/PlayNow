@@ -81,6 +81,8 @@ namespace PlayNow
             public string NameOf(string id) { foreach (var d in Devices) if (d.id == id) return d.name; return ""; }
         }
 
+        public static string ApiCall(string path, string body) => Api(path, body);
+
         static string Api(string path, string body)
         {
             string token = File.ReadAllText(Path.Combine(Dir, "config", "playnow-local.token")).Trim();

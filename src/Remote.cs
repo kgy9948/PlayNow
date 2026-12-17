@@ -133,18 +133,20 @@ namespace PlayNow
                 var root = File.Exists(path) ? MiniJson.Obj(MiniJson.Parse(File.ReadAllText(path))) : null;
                 if (root == null) root = new Dictionary<string, object> { ["env"] = new Dictionary<string, object>(), ["apps"] = new List<object>() };
                 var apps = MiniJson.Arr(root.TryGetValue("apps", out var a) ? a : null) ?? new List<object>();
+                string uuid = apps.Select(x => MiniJson.Str(x, "name") == "PlayNow" ? MiniJson.Str(x, "uuid") : "").FirstOrDefault(u => !string.IsNullOrEmpty(u));
                 apps.RemoveAll(x => MiniJson.Str(x, "name") == "PlayNow");
                 string exe = "\"" + Kit.ExePath + "\"";
                 var icon = Path.Combine(Kit.ExeDir, "playnow-cover.png");
                 apps.Add(new Dictionary<string, object>
                 {
                     ["name"] = "PlayNow",
+                    ["uuid"] = string.IsNullOrEmpty(uuid) ? Guid.NewGuid().ToString().ToUpperInvariant() : uuid,
                     ["output"] = "",
                     ["cmd"] = "",
                     ["detached"] = new List<object> { exe + " --home" },
                     ["prep-cmd"] = new List<object>
                     {
-                        new Dictionary<string, object> { ["do"] = exe + " res %SUNSHINE_CLIENT_WIDTH%x%SUNSHINE_CLIENT_HEIGHT%@%SUNSHINE_CLIENT_FPS%", ["undo"] = exe + " res restore", ["elevated"] = "false" }
+                        new Dictionary<string, object> { ["do"] = exe + " res auto", ["undo"] = exe + " res restore", ["elevated"] = "false" }
                     },
                     ["exclude-global-prep-cmd"] = "false",
                     ["elevated"] = "false",
@@ -153,9 +155,15 @@ namespace PlayNow
                     ["exit-timeout"] = "5",
                     ["image-path"] = File.Exists(icon) ? icon : "",
                 });
+                // Apollo / PlayNow Host refuse the whole list when an app has no uuid
+                foreach (var o in apps)
+                    if (o is Dictionary<string, object> d && string.IsNullOrEmpty(MiniJson.Str(d, "uuid"))) d["uuid"] = Guid.NewGuid().ToString().ToUpperInvariant();
                 root["apps"] = apps;
                 if (File.Exists(path)) File.Copy(path, path + ".playnow-backup", true);
-                File.WriteAllText(path, MiniJson.Write(root), new UTF8Encoding(false));
+                string text = MiniJson.Write(root);
+                var check = MiniJson.Arr(MiniJson.Obj(MiniJson.Parse(text))?["apps"]);   // read it back before writing
+                if (check == null || check.Any(x => string.IsNullOrEmpty(MiniJson.Str(x, "uuid")))) return "apps.json check failed";
+                File.WriteAllText(path, text, new UTF8Encoding(false));
                 if (restartService)
                     foreach (var svc in new[] { "SunshineService", "ApolloService" })
                         if (Kit.Run("sc.exe", "query " + svc, 10000) == 0) { Kit.Run("net.exe", "stop " + svc, 30000); Kit.Run("net.exe", "start " + svc, 30000); }

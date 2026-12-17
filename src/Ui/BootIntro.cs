@@ -38,13 +38,21 @@ namespace PlayNow
             St = new Style(scr.Bounds.Height / 1080f);
             BackColor = St.Bg1;
             _dur = St.Kind == "compact" ? 1.7f : 2.0f;
-            _timer.Tick += (s, e) => { if (T >= 1f) End(); Invalidate(); };
+            _timer.Tick += (s, e) =>
+            {
+                // 프레임마다 최대 1/30초만 진행: 시작 중 화면이 바빠도 끝으로 건너뛰지 않고 잠깐 멈춤
+                var now = DateTime.Now;
+                if (_last != DateTime.MinValue) _t = Math.Min(1f, _t + (float)Math.Min((now - _last).TotalSeconds, 1 / 30.0) / _dur);
+                _last = now;
+                if (_t >= 1f) End(); Invalidate();
+            };
             _timer.Start();
-            Click += (s, e) => End();
-            KeyDown += (s, e) => End();
+            Click += (s, e) => { if ((DateTime.Now - _start).TotalMilliseconds > 250) End(); };
+            KeyDown += (s, e) => { if ((DateTime.Now - _start).TotalMilliseconds > 250) End(); };
         }
 
-        float T => (float)Math.Min(1.0, (DateTime.Now - _start).TotalSeconds / _dur);
+        float _t; DateTime _last = DateTime.MinValue;
+        float T => _t;
 
         void End()
         {

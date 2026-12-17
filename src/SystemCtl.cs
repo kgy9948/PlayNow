@@ -99,6 +99,13 @@ namespace PlayNow
         [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int cmd);
         [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
         [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, IntPtr extra);
+        /// <summary>단축키 누르기 (예: Win+F11). 0x1 = KEYEVENTF_EXTENDEDKEY, 0x2 = KEYUP</summary>
+        public static void KeyCombo(byte mod, byte key)
+        {
+            keybd_event(mod, 0, 0x1, IntPtr.Zero); keybd_event(key, 0, 0, IntPtr.Zero);
+            System.Threading.Thread.Sleep(40);
+            keybd_event(key, 0, 0x2, IntPtr.Zero); keybd_event(mod, 0, 0x1 | 0x2, IntPtr.Zero);
+        }
         [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);
         [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int attr, out int v, int size);
 

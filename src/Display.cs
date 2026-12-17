@@ -108,7 +108,8 @@ namespace PlayNow
             w = h = hz = 0; s = (s ?? "").Trim().ToLowerInvariant().Replace('×', 'x');
             var at = s.Split('@'); var wh = at[0].Split('x');
             if (wh.Length != 2 || !int.TryParse(wh[0], out w) || !int.TryParse(wh[1], out h) || w < 320 || h < 240) return false;
-            if (at.Length > 1 && !int.TryParse(at[1], out hz)) hz = 0;
+            if (at.Length > 1)   // "60" or "59.940" (Apollo reports fps with decimals)
+                hz = double.TryParse(at[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double f) ? (int)Math.Round(f) : 0;
             return true;
         }
     }

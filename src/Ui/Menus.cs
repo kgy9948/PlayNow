@@ -24,10 +24,15 @@ namespace PlayNow
             string warn = Hub.RemoteNow.Active ? T("원격 플레이 중입니다. 끄거나 잠자기하면 원격으로 다시 켤 수 없을 수 있습니다 (Wake-on-LAN 이 없으면).") : null;
             host.PushLayer(new Sheet(T("전원"), warn)
                 .Add(T("잠금"), () => SystemCtl.Power("lock"), Style.ILock)
+                // 런처(전체 화면 홈) · 프로그램(트레이의 PlayNow): 모두 한 번 더 확인
+                .Add(T("런처만 닫기"), () => Confirm(host, T("런처만 닫을까요?"), T("PlayNow 는 계속 실행됩니다 (컨트롤러 · 가이드 버튼 · 트레이). 가이드 버튼이나 트레이로 다시 열 수 있습니다."), T("닫기"), Ui.CloseLauncher), Style.IClose, T("PlayNow 는 계속 실행"))
+                .Add(T("런처 + 프로그램 닫기"), () => Confirm(host, T("PlayNow 를 완전히 닫을까요?"), T("런처와 PlayNow 프로그램을 모두 닫습니다. 바꾼 해상도는 원래대로 돌아갑니다. 다시 켜려면 시작 메뉴의 PlayNow."), T("모두 닫기"), Ui.QuitAll), Style.IClose, T("완전히 종료"))
+                .Add(T("런처 다시 시작"), () => Confirm(host, T("런처를 다시 시작할까요?"), T("홈 화면을 닫았다가 새로 엽니다."), T("다시 시작"), Ui.RestartLauncher), Style.IRestart)
+                .Add(T("런처 + 프로그램 다시 시작"), () => Confirm(host, T("PlayNow 를 다시 시작할까요?"), T("PlayNow 프로그램을 끝냈다가 다시 켜고 홈을 엽니다 (몇 초 걸림)."), T("다시 시작"), Ui.RestartAll), Style.IRestart)
                 .Add(T("잠자기"), () => Confirm(host, T("잠자기"), warn, T("잠자기"), () => SystemCtl.Power("sleep")), Style.ISleep)
                 .Add(T("로그아웃"), () => Confirm(host, T("로그아웃할까요?"), T("저장하지 않은 작업이 사라질 수 있습니다."), T("로그아웃"), () => SystemCtl.Power("signout")), Style.ISignOut)
-                .Add(T("다시 시작"), () => Confirm(host, T("다시 시작할까요?"), warn ?? T("저장하지 않은 작업이 사라질 수 있습니다."), T("다시 시작"), () => SystemCtl.Power("restart")), Style.IRestart)
-                .Add(T("끄기"), () => Confirm(host, T("PC 를 끌까요?"), warn ?? T("저장하지 않은 작업이 사라질 수 있습니다."), T("끄기"), () => SystemCtl.Power("shutdown")), Style.IPower, null, true));
+                .Add(T("PC 다시 시작"), () => Confirm(host, T("PC 를 다시 시작할까요?"), warn ?? T("저장하지 않은 작업이 사라질 수 있습니다."), T("다시 시작"), () => SystemCtl.Power("restart")), Style.IRestart)
+                .Add(T("컴퓨터 종료"), () => Confirm(host, T("컴퓨터를 끌까요?"), warn ?? T("저장하지 않은 작업이 사라질 수 있습니다."), T("끄기"), () => SystemCtl.Power("shutdown")), Style.IPower, null, true));
         }
 
         // ── 열린 창 ──

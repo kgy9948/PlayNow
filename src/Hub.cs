@@ -83,6 +83,13 @@ namespace PlayNow
                 m.LT = Math.Max(m.LT, s.LT); m.RT = Math.Max(m.RT, s.RT);
                 if (Battery < 0 || n == 1) Battery = XInput.Battery(i);
             }
+            foreach (var s in HidPad.ReadAll())   // PlayStation 패드 · 스트리밍의 가상 DualShock 4
+            {
+                n++; m.Connected = true; m.Buttons |= s.Buttons;
+                if (Math.Abs(s.LX) > Math.Abs(m.LX)) m.LX = s.LX; if (Math.Abs(s.LY) > Math.Abs(m.LY)) m.LY = s.LY;
+                if (Math.Abs(s.RX) > Math.Abs(m.RX)) m.RX = s.RX; if (Math.Abs(s.RY) > Math.Abs(m.RY)) m.RY = s.RY;
+                m.LT = Math.Max(m.LT, s.LT); m.RT = Math.Max(m.RT, s.RT);
+            }
             return m;
         }
 

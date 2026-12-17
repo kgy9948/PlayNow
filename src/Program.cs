@@ -30,6 +30,7 @@ namespace PlayNow
             if (args.Length >= 3 && args[0] == "--console-shot") return ConsoleShot(args);
             if (args.Length >= 2 && args[0] == "--register-sunshine") { var err = Remote.Register(args[1], true); if (err != null) Kit.Log("Sunshine 등록 실패: " + err); return err == null ? 0 : 1; }
             if (args.Length >= 3 && args[0] == "--tune") return Tune.Elevated(args[1], args[2]);
+            if (args.Length >= 1 && args[0] == "--update-host") return HostUpdate.RunElevated(args.Contains("--force"));
             // 실행 방식 (서비스 · 잠금 화면)
             if (args.Length >= 1 && args[0] == "--service") { System.ServiceProcess.ServiceBase.Run(new Boot.Svc()); return 0; }
             if (args.Length >= 1 && args[0] == "--lockwatch") return Boot.LockWatch();
@@ -112,17 +113,32 @@ namespace PlayNow
                         if (a.Count == 0) { Cli.Out(Display.Current.ToString()); foreach (var m in Display.Modes()) Cli.Out("  " + m + (Display.DeviceHint(m.W, m.H) is string h && h.Length > 0 ? "   " + h : "")); return 0; }
                         if (a[0] == "restore") { if (Display.Changed) Display.Restore(); Cli.Out(Display.Current.ToString()); return 0; }
                         if (Compat.On) { Cli.Out(I18n.T("게임 호환 모드라 해상도를 바꾸지 않습니다")); return 0; }
-                        if (!Display.Parse(a[0], out int w, out int hh, out int hz)) { Cli.Err("PlayNow res <W>x<H>[@Hz] | restore"); return 2; }
+                        // "auto" (or unexpanded %SUNSHINE_CLIENT_*%): the stream's size from the variables the streaming server sets
+                        bool fromHost = Environment.GetEnvironmentVariable("SUNSHINE_APP_NAME") != null || Environment.GetEnvironmentVariable("SUNSHINE_CLIENT_WIDTH") != null;
+                        string spec = a[0];
+                        if (spec == "auto" || spec.Contains("%"))
+                            spec = Environment.GetEnvironmentVariable("SUNSHINE_CLIENT_WIDTH") + "x" + Environment.GetEnvironmentVariable("SUNSHINE_CLIENT_HEIGHT") + "@" + Environment.GetEnvironmentVariable("SUNSHINE_CLIENT_FPS");
+                        if (!Display.Parse(spec, out int w, out int hh, out int hz))
+                        {
+                            Cli.Err("PlayNow res <W>x<H>[@Hz] | auto | restore  (" + a[0] + ")");
+                            return fromHost ? 0 : 2;   // never block a stream from starting
+                        }
                         var best = Display.Best(w, hh, hz);
-                        if (best == null) { Cli.Err(I18n.T("해상도 목록을 읽지 못했습니다")); return 1; }
+                        if (best == null) { Cli.Err(I18n.T("해상도 목록을 읽지 못했습니다")); return fromHost ? 0 : 1; }
                         if (best.Value.Equals(Display.Current)) { Cli.Out(best.Value.ToString()); return 0; }
                         var err = Display.Set(best.Value);
-                        if (err != null) { Cli.Err(err); return 1; }
+                        if (err != null) { Cli.Err(err); return fromHost ? 0 : 1; }
                         Cli.Out(best.Value.ToString()); return 0;
+                    }
+                    case "xboxmode":
+                    {
+                        // Windows 11 Xbox 모드 (전체 화면 환경): 공개된 실행 명령이 없어 단축키 Win+F11 을 누름
+                        SystemCtl.KeyCombo(0x5B, 0x7A);
+                        return 0;
                     }
                     case "status":
                     {
-                        int n = 0; for (int i = 0; i < 4; i++) if (XInput.Read(i).Connected) n++;
+                        int n = HidPad.ReadAll().Count(); for (int i = 0; i < 4; i++) if (XInput.Read(i).Connected) n++;
                         var r = Remote.Detect();
                         Cli.Out(I18n.F("컨트롤러: {0}개", n));
                         Cli.Out(I18n.T("원격: ") + (r.Active ? r.Host : I18n.T("없음")));

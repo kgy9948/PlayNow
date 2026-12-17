@@ -70,6 +70,77 @@ namespace PlayNow
         }
     }
 
+    /// <summary>PlayStation 패드 (DualShock 4 · DualSense · 스트리밍 때 PlayNow Host 의 가상 DualShock 4) — winmm 으로 읽음.
+    /// XInput 이 못 보는 패드라 XInput 과 함께 읽어도 겹치지 않는다 (Sony 장치만)</summary>
+    public static class HidPad
+    {
+        [StructLayout(LayoutKind.Sequential)]
+        struct JOYINFOEX { public int dwSize, dwFlags, dwXpos, dwYpos, dwZpos, dwRpos, dwUpos, dwVpos, dwButtons, dwButtonNumber, dwPOV, dwReserved1, dwReserved2; }
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        struct JOYCAPS
+        {
+            public ushort wMid, wPid; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string szPname;
+            public int wXmin, wXmax, wYmin, wYmax, wZmin, wZmax, wNumButtons, wPeriodMin, wPeriodMax, wRmin, wRmax, wUmin, wUmax, wVmin, wVmax, wCaps, wMaxAxes, wNumAxes, wMaxButtons;
+            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string szRegKey; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string szOEMVxD;
+        }
+        [DllImport("winmm.dll")] static extern int joyGetNumDevs();
+        [DllImport("winmm.dll")] static extern int joyGetPosEx(int id, ref JOYINFOEX ji);
+        [DllImport("winmm.dll", CharSet = CharSet.Unicode, EntryPoint = "joyGetDevCapsW")] static extern int joyGetDevCaps(int id, out JOYCAPS caps, int size);
+        const int JOY_RETURNALL = 0xFF;
+
+        static int[] _ids = new int[0];
+        static DateTime _scan = DateTime.MinValue;
+
+        /// <summary>Sony 패드 목록 (2초마다 다시 찾기: 스트리밍 중 붙고 떨어짐)</summary>
+        static int[] Ids()
+        {
+            if ((DateTime.Now - _scan).TotalSeconds < 2) return _ids;
+            _scan = DateTime.Now;
+            var l = new List<int>();
+            try
+            {
+                int n = Math.Min(16, joyGetNumDevs());
+                for (int i = 0; i < n; i++)
+                {
+                    var ji = new JOYINFOEX { dwSize = Marshal.SizeOf(typeof(JOYINFOEX)), dwFlags = JOY_RETURNALL };
+                    if (joyGetPosEx(i, ref ji) != 0) continue;
+                    if (joyGetDevCaps(i, out var c, Marshal.SizeOf(typeof(JOYCAPS))) == 0 && c.wMid == 0x054C) l.Add(i);
+                }
+            }
+            catch { }
+            return _ids = l.ToArray();
+        }
+
+        static float Ax(int v) => Math.Max(-1f, Math.Min(1f, (v - 32767.5f) / 32767.5f));
+
+        public static IEnumerable<PadState> ReadAll()
+        {
+            foreach (int id in Ids())
+            {
+                var ji = new JOYINFOEX { dwSize = Marshal.SizeOf(typeof(JOYINFOEX)), dwFlags = JOY_RETURNALL };
+                if (joyGetPosEx(id, ref ji) != 0) { _scan = DateTime.MinValue; continue; }
+                int b = ji.dwButtons; var p = Pad.None;
+                // DualShock 4 / DualSense: 1 □  2 ✕  3 ○  4 △  5 L1  6 R1  7 L2  8 R2  9 Share  10 Options  11 L3  12 R3  13 PS  14 터치패드
+                if ((b & 0x1) != 0) p |= Pad.X; if ((b & 0x2) != 0) p |= Pad.A; if ((b & 0x4) != 0) p |= Pad.B; if ((b & 0x8) != 0) p |= Pad.Y;
+                if ((b & 0x10) != 0) p |= Pad.LB; if ((b & 0x20) != 0) p |= Pad.RB;
+                if ((b & 0x100) != 0 || (b & 0x2000) != 0) p |= Pad.Back; if ((b & 0x200) != 0) p |= Pad.Start;
+                if ((b & 0x400) != 0) p |= Pad.LS; if ((b & 0x800) != 0) p |= Pad.RS; if ((b & 0x1000) != 0) p |= Pad.Guide;
+                int pov = ji.dwPOV & 0xFFFF;
+                if (pov != 0xFFFF)
+                {
+                    if (pov >= 31500 || pov <= 4500) p |= Pad.Up; if (pov >= 4500 && pov <= 13500) p |= Pad.Right;
+                    if (pov >= 13500 && pov <= 22500) p |= Pad.Down; if (pov >= 22500 && pov <= 31500) p |= Pad.Left;
+                }
+                yield return new PadState
+                {
+                    Connected = true, Buttons = p,
+                    LX = Ax(ji.dwXpos), LY = -Ax(ji.dwYpos), RX = Ax(ji.dwZpos), RY = -Ax(ji.dwRpos),
+                    LT = (b & 0x40) != 0 ? 1f : Math.Max(0f, (Ax(ji.dwUpos) + 1) / 2), RT = (b & 0x80) != 0 ? 1f : Math.Max(0f, (Ax(ji.dwVpos) + 1) / 2)
+                };
+            }
+        }
+    }
+
     /// <summary>입력 내보내기. 시험(selftest) 때는 Record 로 바꿔 실제로 누르지 않고 기록만 한다</summary>
     public interface ISink
     {

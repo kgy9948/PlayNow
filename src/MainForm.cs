@@ -47,6 +47,104 @@ namespace PlayNow
             }
             base.OnFormClosing(e);
         }
+        // PlayNow Host 버전 · 업데이트 · 폰 앱 버전
+        void HostVersionRows(TCard hc, bool running)
+        {
+            if (_demo) return;
+            string inst = HostUpdate.Installed();
+            var lr = HostUpdate.LastResult();
+            var status = L.Text("", true);
+            void Show(string latest)
+            {
+                string t = inst.Length == 0 ? I18n.T("버전을 모릅니다 (Host 를 켜 주세요)") : "v" + inst;
+                if (!string.IsNullOrEmpty(latest)) t += HostUpdate.Cmp(latest, inst) > 0 ? "  →  " + I18n.F("새 버전 v{0}", latest) : "  · " + I18n.T("최신");
+                if (inst.Length > 0 && HostUpdate.InstalledCompat() < HostUpdate.NeedCompat) t += "\n" + I18n.T("이 Host 는 오래되어 스트리밍 소리 · 시작 화면 고르기 · 폰 컨트롤러 수정 · 원격 업데이트가 안 됩니다. 업데이트하세요.");
+                if (lr.state == "failed") t += "\n" + I18n.T("지난 업데이트 실패: ") + lr.message;
+                status.Text = t;
+            }
+            Show(HostUpdate.Found?.Version);
+            var chk = new TButton("업데이트 확인", BtnKind.Normal, "");
+            var go = new TButton("업데이트", BtnKind.Primary, "");
+            go.Visible = HostUpdate.Found != null && HostUpdate.Cmp(HostUpdate.Found.Version, inst) > 0;
+            chk.Click += (s, e) =>
+            {
+                chk.Enabled = false; status.Text = I18n.T("확인하는 중…");
+                new System.Threading.Thread(() =>
+                {
+                    var r = HostUpdate.Latest(out string err);
+                    BeginInvoke(new Action(() =>
+                    {
+                        chk.Enabled = true;
+                        if (r == null) { status.Text = I18n.T("확인하지 못했습니다: ") + err; return; }
+                        HostUpdate.Found = r; Show(r.Version);
+                        go.Visible = HostUpdate.Cmp(r.Version, inst) > 0;
+                    }));
+                }) { IsBackground = true }.Start();
+            };
+            go.Click += (s, e) => UpdateHost(status, go, chk);
+            Row(hc, "Host 버전", L.Row(status, chk, go));
+            var phone = HostUpdate.Phone();
+            if (phone.name.Length > 0)
+            {
+                string pt = phone.name + " · PlayNow for Android " + (phone.version.Length > 0 ? "v" + phone.version : "?");
+                bool old = phone.compat < HostUpdate.PhoneCompat;
+                if (old) pt += "\n" + I18n.T("폰 앱이 오래되었습니다. 다음 연결 때 업데이트를 묻게 할 수 있습니다.");
+                var ask = new TButton("폰에 업데이트 요청", old ? BtnKind.Primary : BtnKind.Normal, "");
+                ask.Click += (s, e) => Dialogs.Info(this, HostUpdate.AskPhoneUpdate(true) ? I18n.T("폰이 다음에 연결하면 업데이트를 묻습니다 (설치는 폰에서 확인)") : I18n.T("PlayNow Host 0.1.4 이상에서 쓸 수 있습니다"));
+                Row(hc, "폰 앱", L.Row(L.Text(pt, true), ask));
+            }
+        }
+
+        void UpdateHost(Control status, TButton go, TButton chk)
+        {
+            var hi = Remote.HostInfo();
+            bool streaming = hi.state == "streaming";
+            if (streaming && !Dialogs.Confirm(this, I18n.T("지금 스트리밍 중입니다. 업데이트하면 연결이 끊깁니다. 계속할까요?"), "업데이트")) return;
+            go.Enabled = chk.Enabled = false;
+            if (HostUpdate.HostCanSelfUpdate)
+            {
+                // Host 서비스가 스스로 (관리자 확인 없음). 1초마다 진행 상황
+                var r = HostUpdate.HostStart("install", streaming);
+                string startErr = System.Text.RegularExpressions.Regex.Match(r, "\"error\"\\s*:\\s*\"([^\"]*)\"").Groups[1].Value;
+                if (startErr.Length > 0) { status.Text = I18n.T("시작하지 못했습니다: ") + startErr; go.Enabled = chk.Enabled = true; return; }
+                string before = HostUpdate.Installed(); int n = 0;
+                var t = new Timer { Interval = 1000 };
+                t.Tick += (s, e) =>
+                {
+                    n++;
+                    var j = HostUpdate.HostState(); var st = HostUpdate.State(j);
+                    var last = HostUpdate.LastResult();
+                    bool finished = (last.state == "done" || last.state == "failed") && n > 3 && (HostUpdate.Installed() != before || last.state == "failed");
+                    if (finished || n > 300)
+                    {
+                        t.Stop();
+                        status.Text = last.state == "done" ? I18n.F("업데이트했습니다: v{0}", HostUpdate.Installed()) : I18n.T("업데이트 실패: ") + last.message;
+                        go.Enabled = chk.Enabled = true; go.Visible = last.state != "done";
+                        return;
+                    }
+                    if (j.Length == 0 || last.state == "installing") status.Text = I18n.T("PlayNow Host 를 바꿔 넣는 중… ") + last.message;
+                    else if (st == "downloading") status.Text = I18n.F("받는 중… {0}%", HostUpdate.Progress(j));
+                    else if (st == "failed") { t.Stop(); status.Text = I18n.T("업데이트 실패: ") + HostUpdate.Message(j); go.Enabled = chk.Enabled = true; }
+                    else status.Text = I18n.T("업데이트 중… ") + HostUpdate.Message(j);
+                };
+                t.Start();
+                return;
+            }
+            // 오래된 Host: 관리자 확인 한 번
+            if (!Dialogs.Confirm(this, I18n.T("이 Host 는 스스로 업데이트하지 못해 관리자 권한을 한 번 묻습니다 (Windows 의 '예'). 설정 · 앱 목록 · 페어링은 그대로입니다."), "업데이트")) { go.Enabled = chk.Enabled = true; return; }
+            status.Text = I18n.T("업데이트 중… (관리자 확인 창을 확인하세요)");
+            new System.Threading.Thread(() =>
+            {
+                bool ok = Kit.RelaunchElevated("--update-host" + (streaming ? " --force" : ""), true);
+                var last = HostUpdate.LastResult();
+                BeginInvoke(new Action(() =>
+                {
+                    status.Text = last.state == "done" ? I18n.F("업데이트했습니다: v{0}", HostUpdate.Installed()) : !ok && last.state == "" ? I18n.T("관리자 확인을 하지 않아 업데이트하지 않았습니다") : I18n.T("업데이트 실패: ") + last.message;
+                    go.Enabled = chk.Enabled = true; go.Visible = last.state != "done";
+                }));
+            }) { IsBackground = true }.Start();
+        }
+
         protected override void OnLeavePage(string key) { _live.Stop(); _liveAction = null; base.OnLeavePage(key); }
 
         // ── 상태 ──
@@ -241,6 +339,7 @@ namespace PlayNow
                 pinAuto.CheckedChanged += (s, e) => Kit.Set("host.pinprompt", pinAuto.Checked);
                 Full(hc, pinAuto);
                 var aud = _demo || !ph.Item2 ? null : HostLink.GetAudio();
+                bool streamingNow = ph.Item3 == "streaming";
                 if (aud == null) Row(hc, "스트리밍 소리", L.Text(I18n.T(ph.Item2 ? "PlayNow Host 0.1.3 이상에서 쓸 수 있습니다" : "Host 가 켜져 있을 때 바꿀 수 있습니다"), true));
                 else
                 {
@@ -264,7 +363,25 @@ namespace PlayNow
                     dev.SelectedIndexChanged += (s, e) => Save();
                     Row(hc, "스트리밍 소리", L.Row(mode, dev));
                     if (!aud.Virtual) Full(hc, note);
+                    // Windows 기본 출력이 가상 스피커에 남아 있으면 PC 에서 아무 소리도 안 남 (스트림이 깔끔하게 안 끝났을 때)
+                    var curDef = aud.Devices.FirstOrDefault(d => d.def);
+                    if (!streamingNow && curDef.name != null && curDef.name.IndexOf("Steam Streaming", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        var real = aud.Devices.Where(d => d.name.IndexOf("Steam Streaming", StringComparison.OrdinalIgnoreCase) < 0).ToList();
+                        var pick = new TCombo(320, real.Select(d => (object)d.name).ToArray()) { SelectedIndex = real.Count > 0 ? 0 : -1 };
+                        var fix = new TButton("기본 출력으로", BtnKind.Primary, "");
+                        fix.Click += (s, e) =>
+                        {
+                            if (pick.SelectedIndex < 0) return;
+                            bool ok = HostUpdate.SetDefaultOutput(real[pick.SelectedIndex].id);
+                            Dialogs.Info(this, ok ? I18n.T("PC 소리를 되돌렸습니다") : I18n.T("바꾸지 못했습니다. Windows 소리 설정에서 출력 장치를 고르세요."));
+                            if (ok) RefreshPage();
+                        };
+                        Full(hc, L.Text(I18n.T("⚠ Windows 기본 출력이 가상 스피커(Steam Streaming Speakers)라 PC 에서 소리가 나지 않습니다. 스트리밍이 깔끔하게 끝나지 않으면 이렇게 남습니다."), false));
+                        Row(hc, "PC 스피커", L.Row(pick, fix));
+                    }
                 }
+                HostVersionRows(hc, ph.Item2);
             }
             var getApk = new TButton("Android 앱 받기", BtnKind.Normal, "");
             getApk.Click += (s, e) => { if (!_demo) Kit.Open("https://github.com/kgy9948/PlayNowAndroid/releases"); };

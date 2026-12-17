@@ -27,6 +27,10 @@ namespace PlayNow
             try { _tray.Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { _tray.Icon = System.Drawing.SystemIcons.Application; }
             BuildTray();
             _tray.DoubleClick += (s, e) => ShowSettingsWindow();
+            try { var h = Guide.Handle; } catch { }   // 가이드 창은 미리 만들어 둠: 누를 때 바로 뜨게
+            HostUpdate.NewVersion += r => Notify(I18n.F("PlayNow Host {0} 이 나왔습니다 — 설정 창 › PlayNow Host 에서 업데이트", r.Version));
+            HostUpdate.AutoCheck();
+            AudioOut.Watch();   // 스트림이 끝나면 PC 소리 출력 장치를 원래대로
             _tray.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) ShowHome(0); };
             var keep = new Timer { Interval = 20000 };
             keep.Tick += (s, e) => KeepAwake();
@@ -119,9 +123,53 @@ namespace PlayNow
             });
         }
 
+        // ── 전원 메뉴: 런처(홈 · 가이드 화면) 와 프로그램(PlayNow) ──
+        /// <summary>런처만 닫음: PlayNow 는 트레이에서 계속 (가이드 버튼으로 다시 열기)</summary>
+        public static void CloseLauncher()
+        {
+            try { if (_guide != null && _guide.Visible) _guide.Hide(); } catch { }
+            HideHome();
+        }
+
+        /// <summary>런처 + 프로그램: 해상도 되돌리고 끝냄</summary>
+        public static void QuitAll()
+        {
+            try { if (Display.Changed) Display.Restore(); } catch { }
+            Quit();
+        }
+
+        /// <summary>런처 다시 시작: 홈 창을 버리고 새로 만들어 엶</summary>
+        public static void RestartLauncher()
+        {
+            int tab = 0;
+            try { if (_guide != null && _guide.Visible) _guide.Hide(); } catch { }
+            if (_home != null)
+            {
+                var old = _home; _home = null;
+                try { old.Hide(); old.Dispose(); } catch { }
+            }
+            var t = new Timer { Interval = 300 };
+            t.Tick += (s, e) => { t.Stop(); t.Dispose(); ShowHome(tab); };
+            t.Start();
+        }
+
+        /// <summary>런처 + 프로그램 다시 시작: 이 PlayNow 가 끝난 뒤 새 PlayNow 가 홈을 열고 시작</summary>
+        public static void RestartAll()
+        {
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe",
+                    "/c ping -n 3 127.0.0.1 >nul & start \"\" " + Kit.Quote(Kit.ExePath) + " --home")
+                { UseShellExecute = false, CreateNoWindow = true });
+            }
+            catch { }
+            Quit();
+        }
+
         public static void Quit()
         {
             Quitting = true;
+            AudioOut.OnQuit();
             if (_tray != null) _tray.Visible = false;
             Hub.Stop();
             foreach (Form f in Application.OpenForms.Cast<Form>().ToList()) { try { f.Close(); } catch { } }
