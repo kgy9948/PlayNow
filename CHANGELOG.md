@@ -1,5 +1,9 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.1.1 (2026-12-17) — 끊김 없는 탭 전환 · Seamless tabs
+- 홈에서 LB · RB 로 탭을 바꿀 때 위 줄 · 배경은 그대로, 내용만 진행 방향에서 부드럽게 미끄러져 들어옴 (Windows 애니메이션 설정을 따름).
+- Home tabs switch with a short slide of the content only; header and background stay still.
+
 ## 1.1.0 (2026-12-17) — 한 프로그램 · 테마 · 효과음 · One program, themes, sounds
 - **PlayNow Host 와 하나로**: Host 는 트레이 아이콘 없이 뒤에서만 돌고(Host 0.1.2), 폰이 연결을 요청하면 PlayNow 가 바로 PIN 입력 창을 띄움 (홈이 열려 있으면 패드 · 화상 키보드로). 설정 창 › 원격에 '기기 연결 (PIN)' · '스트리밍 설정' · 'Host 다시 시작', 홈 설정 › 원격에도 같은 메뉴.
 - **PlayNow 종료**: 홈 아래 줄과 가이드 메뉴에 'PlayNow 종료' — 바꾼 해상도를 되돌리고 Windows 로.

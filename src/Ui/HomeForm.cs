@@ -14,6 +14,8 @@ namespace PlayNow
     {
         static string T(string s) => I18n.T(s);
         int _tab;                                   // 0 홈 · 1 라이브러리 · 2 설정
+        int _shownTab, _tabDir = 1; DateTime _tabT0 = DateTime.MinValue;
+        float TabAnim() => Math.Min(1f, (float)(DateTime.Now - _tabT0).TotalMilliseconds / 220f);
         int _row, _col0, _col1, _libIdx, _setPane, _catIdx;
         float _scroll0, _scroll0To, _scroll1, _scroll1To, _libScroll, _libScrollTo;
         List<Game> _games = new List<Game>(), _lib = new List<Game>();
@@ -199,6 +201,7 @@ namespace PlayNow
             L(ref _scroll0, _scroll0To); L(ref _scroll1, _scroll1To); L(ref _libScroll, _libScrollTo);
             if (_cats.Animating) { _cats.Tick(); a = true; }
             if (_opts.Animating) { _opts.Tick(); a = true; }
+            if (TabAnim() < 1f) a = true;
             return a;
         }
 
@@ -212,9 +215,15 @@ namespace PlayNow
             var sel = Selected;
             if ((sel?.Hero ?? sel?.Image) != null && _tab < 2) DrawBackdrop(g, sel, R);
             DrawTop(g, R);
+            // 탭 전환: 위 줄 · 배경은 그대로, 내용만 진행 방향에서 미끄러져 들어옴 (끊김 없이)
+            if (_tab != _shownTab) { _tabDir = _tab > _shownTab ? 1 : -1; _tabT0 = DateTime.Now; _shownTab = _tab; }
+            float te = TabAnim(), ease = 1f - (1f - te) * (1f - te) * (1f - te);
+            var gs = g.Save();
+            if (te < 1f && SystemInformation.UIEffectsEnabled) g.TranslateTransform(_tabDir * St.P(70) * (1f - ease), 0);
             if (_tab == 0) DrawHome(g, R);
             else if (_tab == 1) DrawLib(g, R);
             else DrawSettings(g, R);
+            g.Restore(gs);
             var hr = new RectangleF(St.P(60), R.Height - St.P(84), R.Width - St.P(120), St.P(56));
             if (_tab == 0) St.Hints(g, hr, ("A", T("선택")), ("X", T("게임 옵션")), ("Y", T("새로 고침")), ("LB RB", T("탭")), ("B", T("닫기")));
             else if (_tab == 1) St.Hints(g, hr, ("A", T("실행")), ("X", T("게임 옵션")), ("Y", FilterName(_filter)), ("B", T("홈")));
