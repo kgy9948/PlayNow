@@ -41,22 +41,48 @@ namespace PlayNow
             _th.Start();
         }
 
+        // 고른 간격: 화면 갱신 (vsync) 몇 번마다 한 프레임인지 (div) 를 정해 늘 같은 간격으로 그림.
+        //  · 프레임 제한이 주사율을 나누어떨어지지 않으면 (144Hz 에 120fps) 1·1·1·1·2 간격이 되어 툭툭 끊겨 보임 → 가까운 약수로
+        //  · 한 프레임 그리기가 간격보다 오래 걸리면 (큰 화면 · 느린 PC) 들쑥날쑥 대신 한 단계 낮춰 고르게
+        static int _hz = 60, _slowDiv = 1, _hzCheck;
+        static double _workEma;
+        public static int Divider { get; private set; } = 1;
+        /// <summary>지금 한 프레임 간격 (ms)</summary>
+        public static double FrameMs => 1000.0 / Math.Max(24, _hz) * Divider;
+
         static void Loop()
         {
-            double lastPost = 0;
+            double lastPost = 0; long vblank = 0;
             while (true)
             {
                 bool vsync = false;
                 try { vsync = DwmFlush() == 0; } catch { }
                 if (!vsync) Thread.Sleep(4);
                 double now = _sw.Elapsed.TotalMilliseconds;
+                if (Environment.TickCount - _hzCheck > 2000) { _hzCheck = Environment.TickCount; try { int hz = Display.Current.Hz; if (hz >= 24) _hz = hz; } catch { } }
                 int cap = Cap;
-                if (cap > 0 && now - lastPost < 1000.0 / cap - 1.5) { if (!vsync) Thread.Sleep(1); continue; }
-                if (!vsync && now - lastPost < 1000.0 / 60 - 1.5) continue;   // DWM 가 없으면 60fps
-                if (Interlocked.CompareExchange(ref _pending, 1, 0) != 0) continue;   // 앞 프레임이 아직 안 끝났으면 건너뜀
+                int div = cap > 0 ? Math.Max(1, (int)Math.Round((double)_hz / cap)) : 1;
+                div = Math.Max(div, _slowDiv);
+                Divider = div;
+                if (vsync)
+                {
+                    vblank++;
+                    if (vblank % div != 0) continue;
+                }
+                else if (now - lastPost < 1000.0 / Math.Max(30, Math.Min(60, _hz / div)) - 1.5) continue;   // DWM 가 없으면 60fps 쯤
+                if (Interlocked.CompareExchange(ref _pending, 1, 0) != 0) { vblank--; continue; }   // 앞 프레임이 아직이면 다음 vsync 에
                 lastPost = now;
                 try { _ui.BeginInvoke((Action)Fire); } catch { _pending = 0; Thread.Sleep(50); }
             }
+        }
+
+        /// <summary>그리는 데 걸린 시간을 보고 단계 조절 (움직일 때만 셈)</summary>
+        static void Measure(double ms)
+        {
+            _workEma = _workEma == 0 ? ms : _workEma * 0.9 + ms * 0.1;
+            double budget = 1000.0 / _hz * Divider;
+            if (_workEma > budget * 0.92 && _slowDiv < 4) { _slowDiv = Divider + 1; _workEma = 0; }
+            else if (_slowDiv > 1 && _workEma < 1000.0 / _hz * (_slowDiv - 1) * 0.55) { _slowDiv--; _workEma = 0; }
         }
 
         static void Fire()
@@ -64,12 +90,14 @@ namespace PlayNow
             double now = _sw.Elapsed.TotalMilliseconds;
             K = _last == 0 ? 1f : (float)Math.Max(0.25, Math.Min(4.0, (now - _last) / (1000.0 / 60)));
             _last = now;
+            _drew = false;
             try { Frame?.Invoke(); } catch { }
+            if (_drew) Measure(_sw.Elapsed.TotalMilliseconds - now);
             _pending = 0;
         }
 
         // 측정: 최근 1초 프레임 수
-        static int _n; static double _t0; public static int Fps { get; private set; }
-        public static void Count() { _n++; double now = _sw.Elapsed.TotalMilliseconds; if (now - _t0 >= 1000) { Fps = _n; _n = 0; _t0 = now; } }
+        static int _n; static double _t0; static bool _drew; public static int Fps { get; private set; }
+        public static void Count() { _drew = true; _n++; double now = _sw.Elapsed.TotalMilliseconds; if (now - _t0 >= 1000) { Fps = _n; _n = 0; _t0 = now; } }
     }
 }

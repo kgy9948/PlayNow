@@ -1,5 +1,16 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.6.1 (2026-12-18) — 더 부드러운 화면 · Smoother screens
+- **프레임이 고르게**: 화면 갱신 (vsync) 몇 번마다 한 프레임인지를 정해 늘 같은 간격으로 그림. 프레임 제한이 주사율을 나누어떨어지지 않으면 (144Hz 에 120fps) 생기던 툭툭 끊김 해결, 그리기가 늦은 PC 에서는 들쑥날쑥 대신 한 단계 낮춰 고르게.
+- 크로스 테마 'PC' 분류에서 프레임마다 열린 창 · 볼륨을 다시 읽어 느려지던 문제 수정, 물결 배경도 고른 간격으로.
+- 화면 전환 시계를 정밀하게 (15 ms 단위로 튀던 것), 움직임은 프레임마다 한 번씩만 진행.
+- **화면이 튀어나가던 곳 수정**: 크로스 — 가장자리에 걸친 분류 아이콘 · 목록이 이름을 덮던 것, 메트로 — 큰 칸 옆으로 넘어오던 칸, 라이브러리 · 컴팩트 — 맨 위 줄이 반쯤 잘리던 것 (줄 단위로 넘김), 하이브리드 — '연결 끊기' 버튼 아이콘.
+- 작은 칸의 게임 이름이 덜 잘리게.
+---
+- Even frame pacing: frames land on a fixed number of display refreshes, fixing the stutter when the frame cap doesn't divide the refresh rate (120 fps on 144 Hz); slow PCs step down evenly instead of jittering.
+- Cross theme's PC category no longer re-reads windows and volume every frame; the wave background runs at an even interval; transitions use a precise clock.
+- Layout fixes: Cross icons and list, Metro tiles beside the pinned tile, half-cut top rows in Library and Compact (scrolls by whole rows), Hybrid disconnect icon; game names on small tiles are cut less.
+
 ## 1.6.0 (2026-12-18) — 테마마다 다른 홈 · 스트리밍 연결 끊기 · Themes change the whole home, end streaming
 - **테마를 바꾸면 홈의 구성과 조작이 통째로 바뀜** (모바일 PlayNow 처럼):
   - 크로스: 가로 아이콘 줄 (게임 · PC · 설정 · 전원) + 고른 아이콘 아래 세로 목록, ◀▶ 분류 · ▲▼ 고르기

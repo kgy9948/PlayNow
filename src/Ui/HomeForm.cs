@@ -15,7 +15,9 @@ namespace PlayNow
         static string T(string s) => I18n.T(s);
         int _tab;                                   // 0 홈 · 1 라이브러리 · 2 설정
         int _shownTab, _tabDir = 1; DateTime _tabT0 = DateTime.MinValue;
-        float TabAnim() => Pacer.Reduce ? 1f : Math.Min(1f, (float)(DateTime.Now - _tabT0).TotalMilliseconds / 220f);
+        static readonly System.Diagnostics.Stopwatch Clock = System.Diagnostics.Stopwatch.StartNew();
+        double _tabT0Ms = -1e9;
+        float TabAnim() => Pacer.Reduce ? 1f : Math.Min(1f, (float)(Clock.Elapsed.TotalMilliseconds - _tabT0Ms) / 220f);   // 정밀한 시계 (DateTime 은 15 ms 단위로 튐)
         int _row, _col0, _col1, _libIdx, _setPane, _catIdx;
         float _scroll0, _scroll0To, _scroll1, _scroll1To, _libScroll, _libScrollTo;
         List<Game> _games = new List<Game>(), _lib = new List<Game>();
@@ -111,7 +113,7 @@ namespace PlayNow
                     var times = new List<double>();
                     for (int i = 0; i < 40; i++)
                     {
-                        if (anim) { f._tabT0 = DateTime.Now.AddMilliseconds(-100); f._shownTab = f._tab; }
+                        if (anim) { f._tabT0Ms = Clock.Elapsed.TotalMilliseconds - 100; f._shownTab = f._tab; }
                         var sw = System.Diagnostics.Stopwatch.StartNew();
                         f.OnPaint(new PaintEventArgs(g, new Rectangle(0, 0, w, h)));
                         times.Add(sw.Elapsed.TotalMilliseconds);
@@ -185,6 +187,7 @@ namespace PlayNow
 
         public void Reload(bool refresh = false)
         {
+            ForgetMemos();
             _games = Library.Visible(refresh);
             ApplyFilter();
             _quick.Clear();
@@ -340,11 +343,10 @@ namespace PlayNow
             if (_cats.Animating) { _cats.Tick(); a = true; }
             if (_opts.Animating) { _opts.Tick(); a = true; }
             if (TabAnim() < 1f) a = true;
-            // 테마별 홈의 움직임 (분류 · 목록 · 줄 이동)
-            if (_tab == 0 && (Math.Abs(_xCat - _xCatA) > 0.01f || Math.Abs(_xIdxs[_xCat] - _xListA) > 0.01f || Math.Abs(_hubScroll - _hubScrollTo) > 0.5f
-                || Math.Abs(_shScroll - _shScrollTo) > 0.5f || Math.Abs(_cScrollY - _cScrollYTo) > 0.5f)) a = true;
             // 크로스 테마의 물결은 시간에 따라 흐름: 버튼을 누를 때만이 아니라 계속 (30 fps 면 충분, CPU 아낌)
-            if (St.Kind == "cross" && !Pacer.Reduce && Environment.TickCount - _waveT >= 33) { _waveT = Environment.TickCount; a = true; }
+            // 프레임 수로 세어 늘 같은 간격 (시간으로 자르면 4 · 5 프레임마다 번갈아 튐)
+            if (St.Kind == "cross" && !Pacer.Reduce && ++_waveT >= Math.Max(1, (int)Math.Round(33.3 / Pacer.FrameMs))) { _waveT = 0; a = true; }
+            if (_tab == 0 && TickKind()) a = true;
             return a;
         }
 
@@ -362,7 +364,7 @@ namespace PlayNow
             if (TopTabs) DrawTop(g, R); else DrawStatus(g, R);
             if (K == "compact") DrawRail(g, R);
             // 탭 전환: 위 줄 · 배경은 그대로, 내용만 진행 방향에서 미끄러져 들어옴 (끊김 없이)
-            if (_tab != _shownTab) { _tabDir = _tab > _shownTab ? 1 : -1; _tabT0 = DateTime.Now; _shownTab = _tab; }
+            if (_tab != _shownTab) { _tabDir = _tab > _shownTab ? 1 : -1; _tabT0Ms = Clock.Elapsed.TotalMilliseconds; _shownTab = _tab; }
             float te = TabAnim(), ease = 1f - (1f - te) * (1f - te) * (1f - te);
             var gs = g.Save();
             if (te < 1f && SystemInformation.UIEffectsEnabled) g.TranslateTransform(_tabDir * St.P(70) * (1f - ease), 0);
@@ -579,7 +581,8 @@ namespace PlayNow
                 // 아래 이름 띠
                 var band = new RectangleF(r.X, r.Bottom - St.P(84), r.Width, St.P(84));
                 using (var b = new LinearGradientBrush(band, Color.FromArgb(0, 0, 0, 0), Color.FromArgb(200, 0, 0, 0), 90f)) g.FillRectangle(b, band);
-                St.Str(g, gm.Name, St.F(big ? 25 : 21, true), Color.White, new RectangleF(r.X + St.P(16), r.Bottom - St.P(54), r.Width - St.P(32), St.P(44)));
+                bool small = r.Width < St.P(200);
+                St.Str(g, gm.Name, St.F(big ? 25 : small ? 17 : 21, true), Color.White, new RectangleF(r.X + St.P(small ? 10 : 16), r.Bottom - St.P(small ? 46 : 54), r.Width - St.P(small ? 20 : 32), St.P(small ? 38 : 44)));
                 g.Restore(stt);
             }
             if (focus) St.FocusRing(g, r, rad);
@@ -606,9 +609,11 @@ namespace PlayNow
             St.Str(g, title, St.F(26, true), St.Text, new RectangleF(R.Width / 2, top - St.P(30), R.Width / 2 - left, St.P(40)), Style.Right);
             float areaTop = top + St.P(30), areaH = R.Height - areaTop - St.P(110);
             int row = _libIdx / c;
-            float fy = row * (th + gap);
-            if (fy - _libScrollTo > areaH - th - St.P(20)) _libScrollTo = fy - (areaH - th - St.P(20));
-            if (fy - _libScrollTo < 0) _libScrollTo = fy;
+            // 줄 단위로 넘김: 맨 위 줄이 반쯤 잘려 보이지 않게
+            int vis = Math.Max(1, (int)((areaH - St.P(20) + gap) / (th + gap)));
+            int top0 = (int)Math.Round(_libScrollTo / (th + gap));
+            if (row < top0) top0 = row; else if (row > top0 + vis - 1) top0 = row - vis + 1;
+            _libScrollTo = top0 * (th + gap);
             float gridW = c * tw + (c - 1) * gap, x0 = (R.Width - gridW) / 2;
             var st = g.Save(); g.SetClip(new RectangleF(0, areaTop - St.P(20), R.Width, areaH + St.P(40)));
             for (int i = 0; i < n; i++)

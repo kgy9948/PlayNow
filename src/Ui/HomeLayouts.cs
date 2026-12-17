@@ -24,7 +24,7 @@ namespace PlayNow
         {
             switch (K)
             {
-                case "cross": { var it = XItems(_xCat); int i = XIdx; return i < it.Count ? it[i].game : null; }
+                case "cross": { var it = XItemsCached(_xCat); int i = XIdx; return i < it.Count ? it[i].game : null; }
                 case "metro": return HubGame(_hubIdx);
                 case "hybrid": return _shRow == 0 && _shIdx < Recent.Count ? Recent[_shIdx] : null;
                 case "compact": return CompactGame();
@@ -98,17 +98,17 @@ namespace PlayNow
                     break;
                 case 1:
                     foreach (var q in _quick.Where(q => q.id != "settings" && q.id != "power" && q.id != "exit"))
-                    { var id = q.id; l.Add(new XItem { label = q.label, sub = QuickSub(id), glyph = q.glyph, run = () => Quick(id) }); }
+                    { var id = q.id; l.Add(new XItem { label = q.label, sub = QuickSubCached(id), glyph = q.glyph, run = () => Quick(id) }); }
                     break;
                 case 2:
                     for (int i = 0; i < _catList.Count; i++)
                     { int ci = i; l.Add(new XItem { label = _catList[i].Name, glyph = _catList[i].Glyph, run = () => { _tab = 2; _cats.Index = ci; _catIdx = ci; LoadOpts(); _setPane = 1; } }); }
                     break;
                 default:
-                    l.Add(new XItem { label = T("전원"), sub = QuickSub("power"), glyph = Style.IPower, run = () => Menus.Power(this) });
-                    if (Hub.RemoteNow.Active) l.Add(new XItem { label = T("스트리밍 연결 끊기"), sub = QuickSub("disconnect"), glyph = Style.IRemote, run = () => Menus.Disconnect(this) });
+                    l.Add(new XItem { label = T("전원"), sub = QuickSubCached("power"), glyph = Style.IPower, run = () => Menus.Power(this) });
+                    if (Hub.RemoteNow.Active) l.Add(new XItem { label = T("스트리밍 연결 끊기"), sub = QuickSubCached("disconnect"), glyph = Style.IRemote, run = () => Menus.Disconnect(this) });
                     l.Add(new XItem { label = T("데스크톱으로"), sub = T("홈을 숨김 · 가이드 버튼으로 다시 열기"), glyph = Style.IDesktop, run = Ui.HideHome });
-                    l.Add(new XItem { label = T("PlayNow 종료"), sub = QuickSub("exit"), glyph = Style.IClose, run = () => Ui.ExitToWindows(this) });
+                    l.Add(new XItem { label = T("PlayNow 종료"), sub = QuickSubCached("exit"), glyph = Style.IClose, run = () => Ui.ExitToWindows(this) });
                     break;
             }
             return l;
@@ -116,7 +116,7 @@ namespace PlayNow
 
         void PadXmb(Pad b, bool repeat)
         {
-            var it = XItems(_xCat);
+            var it = XItemsCached(_xCat);
             switch (b)
             {
                 case Pad.Left: _xCat = (_xCat + 3) % 4; break;
@@ -133,28 +133,29 @@ namespace PlayNow
         void DrawXmb(Graphics g, Rectangle R)
         {
             float rowY = R.Height * 0.25f, step = St.P(230), cx = R.Width * 0.24f;
-            _xCatA += (_xCat - _xCatA) * Pacer.Ease(0.3f); if (Math.Abs(_xCat - _xCatA) < 0.01f) _xCatA = _xCat;
             for (int c = 0; c < 4; c++)
             {
                 float x = cx + (c - _xCatA) * step;
                 bool sel = c == _xCat;
                 float sz = sel ? St.P(120) : St.P(84);
                 var r = new RectangleF(x - sz / 2, rowY - sz / 2, sz, sz);
+                if (r.X < St.P(40) || r.Right > R.Width - St.P(40)) continue;   // 화면 가장자리에 걸치는 아이콘은 그리지 않음
                 int cc = c;
                 _hits.Add((r, () => _xCat = cc));
                 St.Icon(g, XGlyph[c], sel ? 66 : 46, sel ? St.Text : Color.FromArgb(150, St.Text), r);
                 if (sel) St.Str(g, XName(c), St.F(28, true), St.Text, new RectangleF(x - St.P(160), rowY + St.P(62), St.P(320), St.P(44)), Style.Center);
             }
             // 세로 목록: 고른 줄이 늘 같은 자리 (아이콘 아래), 앞의 것들은 아이콘 줄 위로
-            var it = XItems(_xCat);
+            var it = XItemsCached(_xCat);
             if (XIdx >= it.Count) XIdx = Math.Max(0, it.Count - 1);
-            _xListA += (XIdx - _xListA) * Pacer.Ease(0.35f); if (Math.Abs(XIdx - _xListA) < 0.01f) _xListA = XIdx;
             float baseY = rowY + St.P(140), ih = St.P(118), left = cx - St.P(60);
+            // 목록은 분류 이름 아래 칸 안에서만 움직임 (위로 지나간 줄은 잘려 사라짐 — 이름 · 아이콘을 덮지 않게)
+            var clipSt = g.Save();
+            g.SetClip(new RectangleF(0, baseY - St.P(6), R.Width, R.Height - St.P(110) - baseY));
             for (int i = 0; i < it.Count; i++)
             {
                 float y = baseY + (i - _xListA) * ih;
-                if (i < XIdx) y -= St.P(260);   // 지나간 것은 아이콘 줄 위로
-                if (y < St.P(110) || y > R.Height - St.P(120)) continue;
+                if (y < baseY - ih || y > R.Height - St.P(120)) continue;
                 bool sel = i == XIdx;
                 var row = new RectangleF(left, y, R.Width - left - St.P(80), ih - St.P(14));
                 int ii = i;
@@ -176,8 +177,37 @@ namespace PlayNow
                 St.Str(g, it[i].label, St.F(sel ? 32 : 27, sel), sel ? St.Text : Color.FromArgb(200, St.Text), new RectangleF(tx, row.Y + St.P(8), row.Right - tx - St.P(16), St.P(48)));
                 if (!string.IsNullOrEmpty(it[i].sub) && sel) St.Str(g, it[i].sub, St.F(22), St.Sub, new RectangleF(tx, row.Y + St.P(54), row.Right - tx - St.P(16), St.P(36)));
             }
+            g.Restore(clipSt);
             if (it.Count == 0) St.Str(g, T("게임을 찾지 못했습니다"), St.F(26), St.Sub, new RectangleF(left, baseY, St.P(900), St.P(60)));
         }
+
+        /// <summary>테마별 움직임을 한 프레임만큼 (그리는 횟수와 상관없이 고른 속도)</summary>
+        bool TickKind()
+        {
+            bool a = false;
+            void E(ref float v, float to, float rate, float eps) { if (Math.Abs(v - to) > eps) { v += (to - v) * Pacer.Ease(rate); a = true; if (Math.Abs(v - to) <= eps) v = to; } else v = to; }
+            E(ref _xCatA, _xCat, 0.3f, 0.005f);
+            E(ref _xListA, _xIdxs[_xCat], 0.35f, 0.005f);
+            E(ref _hubScroll, _hubScrollTo, 0.38f, 0.5f);
+            E(ref _shScroll, _shScrollTo, 0.38f, 0.5f);
+            E(ref _cScrollY, _cScrollYTo, 0.38f, 0.5f);
+            return a;
+        }
+
+        // ── 무거운 값은 잠깐 기억 (열린 창 수 · 볼륨 · 해상도를 프레임마다 묻지 않게) ──
+        readonly Dictionary<string, (string v, int at)> _subMemo = new Dictionary<string, (string, int)>();
+        string QuickSubCached(string id)
+        {
+            if (_subMemo.TryGetValue(id, out var m) && Environment.TickCount - m.at < 1000) return m.v;
+            var v = QuickSub(id); _subMemo[id] = (v, Environment.TickCount); return v;
+        }
+        readonly List<XItem>[] _xMemo = new List<XItem>[4]; readonly int[] _xMemoAt = new int[4];
+        List<XItem> XItemsCached(int c)
+        {
+            if (_xMemo[c] != null && Environment.TickCount - _xMemoAt[c] < 1000 && _xMemo[c].Count > 0) return _xMemo[c];
+            _xMemoAt[c] = Environment.TickCount; return _xMemo[c] = XItems(c);
+        }
+        void ForgetMemos() { _subMemo.Clear(); for (int i = 0; i < 4; i++) _xMemo[i] = null; }
 
         // ═════════════ metro: 크게 고정된 칸 + 정사각 칸 두 줄 ═════════════
         int _hubIdx; float _hubScroll, _hubScrollTo;
@@ -226,8 +256,7 @@ namespace PlayNow
             float viewW = R.Width - x0 - left;
             if (fx - _hubScrollTo > viewW - sq) _hubScrollTo = fx - (viewW - sq);
             if (fx - _hubScrollTo < 0) _hubScrollTo = fx;
-            _hubScroll += (_hubScrollTo - _hubScroll) * Pacer.Ease(0.38f); if (Math.Abs(_hubScrollTo - _hubScroll) < 0.5f) _hubScroll = _hubScrollTo;
-            var st = g.Save(); g.SetClip(new RectangleF(x0 - St.P(12), top - St.P(14), R.Width - x0, areaH + St.P(28)));
+            var st = g.Save(); g.SetClip(new RectangleF(x0 - St.P(8), top - St.P(14), R.Width - left - x0 + St.P(16), areaH + St.P(28)));   // 큰 칸 옆으로는 넘어오지 않게
             for (int i = 1; i < HubCount; i++)
             {
                 int c = (i - 1) / 2, rr = (i - 1) % 2;
@@ -250,7 +279,7 @@ namespace PlayNow
         {
             var l = new List<(string, string, string)> { ("library", Style.ILibrary, T("라이브러리")) };
             l.AddRange(_quick.Where(q => q.id == "windows" || q.id == "desktop" || q.id == "remote" || q.id == "settings" || q.id == "power" || q.id == "exit"));
-            if (Hub.RemoteNow.Active) l.Insert(l.Count - 2, ("disconnect", Style.IClose, T("연결 끊기")));
+            if (Hub.RemoteNow.Active) l.Insert(l.Count - 2, ("disconnect", Style.IRemote, T("연결 끊기")));
             return l;
         }
         int ShelfCount => Recent.Count + 1;   // + 모든 게임
@@ -281,7 +310,6 @@ namespace PlayNow
             float fx = _shIdx * (tile + gap);
             if (fx - _shScrollTo > R.Width - left * 2 - tile) _shScrollTo = fx - (R.Width - left * 2 - tile);
             if (fx - _shScrollTo < 0) _shScrollTo = fx;
-            _shScroll += (_shScrollTo - _shScroll) * Pacer.Ease(0.38f); if (Math.Abs(_shScrollTo - _shScroll) < 0.5f) _shScroll = _shScrollTo;
             var st = g.Save(); g.SetClip(new RectangleF(0, ty - St.P(20), R.Width, tile + St.P(40)));
             for (int i = 0; i < ShelfCount; i++)
             {
@@ -375,14 +403,12 @@ namespace PlayNow
             St.Str(g, I18n.F("모든 게임 · {0}", _games.Count), St.F(24, true), St.Sub, new RectangleF(left, gy - St.P(46), St.P(600), St.P(40)));
             int c = CCols; float tw = (R.Width - left - St.P(50) - (c - 1) * gap) / c, th = tw * 1.35f;
             float areaH = R.Height - gy - St.P(110);
-            if (_cRow > 0)
-            {
-                float fy = (_cRow - 1) * (th + gap);
-                if (fy - _cScrollYTo > areaH - th) _cScrollYTo = fy - (areaH - th);
-                if (fy - _cScrollYTo < 0) _cScrollYTo = fy;
-            }
-            _cScrollY += (_cScrollYTo - _cScrollY) * Pacer.Ease(0.38f); if (Math.Abs(_cScrollYTo - _cScrollY) < 0.5f) _cScrollY = _cScrollYTo;
-            var st = g.Save(); g.SetClip(new RectangleF(left - St.P(12), gy - St.P(12), R.Width - left, areaH + St.P(24)));
+            // 줄 단위로 넘김: 맨 위 줄이 반쯤 잘려 보이지 않게
+            int vis = Math.Max(1, (int)((areaH + gap) / (th + gap)));
+            int frow = Math.Max(0, _cRow - 1), top0 = (int)Math.Round(_cScrollYTo / (th + gap));
+            if (frow < top0) top0 = frow; else if (frow > top0 + vis - 1) top0 = frow - vis + 1;
+            _cScrollYTo = top0 * (th + gap);
+            var st = g.Save(); g.SetClip(new RectangleF(left - St.P(12), gy - St.P(10), R.Width - left, areaH + St.P(24)));
             for (int i = 0; i < _games.Count; i++)
             {
                 int row = i / c + 1, col = i % c;
