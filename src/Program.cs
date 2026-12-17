@@ -126,6 +126,17 @@ namespace PlayNow
                         var r = Remote.Detect();
                         Cli.Out(I18n.F("컨트롤러: {0}개", n));
                         Cli.Out(I18n.T("원격: ") + (r.Active ? r.Host : I18n.T("없음")));
+                        foreach (var h in Remote.SunshineHosts())
+                        {
+                            string s;
+                            if (h.name == "PlayNow Host")
+                            {
+                                var ph = Remote.HostInfo();
+                                s = !ph.running ? I18n.T("설치됨 · 꺼짐") : ph.state == "streaming" ? I18n.T("스트리밍 중") : ph.state == "connected" ? I18n.T("기기 연결됨") : I18n.T("켜짐 · 연결 기다리는 중");
+                            }
+                            else s = Remote.IsRegistered(h.dir) ? I18n.T("PlayNow 앱 등록됨") : I18n.T("PlayNow 앱 등록 안 됨");
+                            Cli.Out(I18n.F("스트리밍 서버: {0} — {1}", h.name, s));
+                        }
                         Cli.Out(I18n.T("해상도: ") + Display.Current + (Display.Changed ? " (PlayNow)" : ""));
                         Cli.Out(I18n.T("게임 프로필: ") + (Mapper.Profiles.Count == 0 ? "-" : string.Join(", ", Mapper.Profiles)));
                         Cli.Out(I18n.F("게임 {0}개", Library.Visible().Count));

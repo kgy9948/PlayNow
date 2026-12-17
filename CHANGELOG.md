@@ -1,5 +1,11 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.0.4 (2026-12-17) — 실제 환경 점검 · Real-setup checks
+- `PlayNow status`: 찾은 스트리밍 서버(PlayNow Host 상태 · Sunshine/Apollo 의 PlayNow 앱 등록 여부)도 보여 줌.
+- 콘솔 설정 › 원격: PlayNow Host 는 처음부터 PlayNow 앱이 있으므로 '앱 등록' 항목에서 뺌.
+- `PlayNow status` also lists the streaming servers it finds (PlayNow Host state; whether the PlayNow app is added to Sunshine/Apollo).
+- Console Settings › Remote: PlayNow Host already includes the PlayNow app, so it's no longer offered for registration.
+
 ## 1.0.3 (2026-12-17) — 다듬기 · Polish
 - 홈: 게임이 없을 때 안내 문구 자리 · 문구('라이브러리 › 게임 추가') 고침.
 - 사이트 · 스크린샷: 원격 연결 표시(위쪽 막대)가 보이도록.
