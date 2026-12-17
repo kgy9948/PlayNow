@@ -32,6 +32,7 @@ namespace PlayNow
             if (args.Length >= 3 && args[0] == "--tune") return Tune.Elevated(args[1], args[2]);
             if (args.Length >= 2 && args[0] == "--tune-extreme") return Extreme.Elevated(args[1] == "on");
             if (args.Length >= 1 && args[0] == "--update-host") return HostUpdate.RunElevated(args.Contains("--force"));
+            if (args.Length >= 2 && args[0] == "--shot-home") { HomeForm.ShotKinds(args[1], args.Length >= 4 ? int.Parse(args[2]) : 1920, args.Length >= 4 ? int.Parse(args[3]) : 1080); return 0; }
             if (args.Length >= 1 && args[0] == "--bench-home")
             {
                 int bw = args.Length >= 3 ? int.Parse(args[1]) : 1920, bh = args.Length >= 3 ? int.Parse(args[2]) : 1080;
@@ -145,6 +146,12 @@ namespace PlayNow
                         // Windows 11 Xbox 모드 (전체 화면 환경): 공개된 실행 명령이 없어 단축키 Win+F11 을 누름
                         SystemCtl.KeyCombo(0x5B, 0x7A);
                         return 0;
+                    }
+                    case "disconnect":
+                    {
+                        var err = GameWatch.Disconnect();
+                        if (err != null) { Cli.Err(err); return 1; }
+                        Cli.Out(I18n.T("스트리밍 연결을 끊었습니다")); return 0;
                     }
                     case "status":
                     {

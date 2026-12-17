@@ -89,14 +89,16 @@ namespace PlayNow
         }
 
         /// <summary>스트리밍 중이면 PlayNow Host 의 모든 연결을 끊음</summary>
-        public static void Disconnect()
+        public static string Disconnect()
         {
             try
             {
-                if (!Remote.Detect().Active) return;
+                if (!Remote.Detect().Active) return I18n.T("원격 연결 없음");
                 HostLink.ApiCall("/api/playnow/clients", "{\"disconnect_all\":true}");
+                Kit.Log("스트리밍 연결 끊음");
+                return null;
             }
-            catch (Exception ex) { Kit.Log("연결 끊기 실패: " + ex.Message); }
+            catch (Exception ex) { Kit.Log("연결 끊기 실패: " + ex.Message); return I18n.T("연결을 끊지 못했습니다 (PlayNow Host 0.1.6 이상 필요)") + " · " + ex.Message; }
         }
 
         [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern IntPtr OpenProcess(int access, bool inherit, int pid);

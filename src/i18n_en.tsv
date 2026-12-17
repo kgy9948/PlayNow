@@ -632,3 +632,29 @@ Xbox 모드로	To Xbox mode
 홈을 숨김 · 가이드 버튼으로 다시 열기	Hides the home · open it again with the guide button
 연결이 끊기면 해상도 원래대로	Restore the resolution when the connection drops
 기본 켜짐 · 다시 연결해서 이어 하면 스트리밍 해상도로 다시 맞춤	On by default · resuming after a reconnect sets the streaming resolution again
+PlayNow 를 완전히 닫을까요?	Close PlayNow completely?
+PlayNow 를 종료하고 Windows 로 돌아갈까요?	Quit PlayNow and go back to Windows?
+PlayNow 종료	Quit PlayNow
+{0} 스트리밍 끝내기 · 게임은 그대로	End {0} streaming · the game keeps running
+{0} 의 연결된 기기에서 스트리밍이 끝납니다. 게임 · 앱은 PC 에서 그대로 실행됩니다.	Streaming ends on the device connected to {0}. Games and apps keep running on the PC.
+게임은 PC 에서 그대로	The game keeps running on the PC
+게임을 찾지 못했습니다	No games found
+고르기	Choose
+런처 + 프로그램 닫기	Close launcher + program
+런처와 PlayNow 프로그램을 모두 닫습니다. 바꾼 해상도는 원래대로 돌아가고, 스트리밍 중이면 연결도 끊습니다. 다시 켜려면 시작 메뉴의 PlayNow.	Closes the launcher and the PlayNow program. A changed resolution goes back, and a streaming connection ends. To start again, use PlayNow in the Start menu.
+모두 닫기	Close all
+모든 게임 · {0}	All games · {0}
+바꾼 해상도는 원래대로 돌아가고, 스트리밍 중이면 연결도 끊습니다. 다시 켜려면 시작 메뉴의 PlayNow.	A changed resolution goes back, and a streaming connection ends. To start again, use PlayNow in the Start menu.
+분류	Category
+설정	Settings
+스트리밍 연결 끊기	End streaming connection
+스트리밍 연결을 끊었습니다	Streaming connection ended
+스트리밍 연결을 끊을까요?	End the streaming connection?
+스트리밍 연결을 끊을까요? 게임 · 앱은 PC 에서 그대로 실행됩니다.	End the streaming connection? Games and apps keep running on the PC.
+연결 끊기	Disconnect
+연결된 기기의 스트리밍을 끝냄 · 게임은 PC 에서 그대로	Ends streaming on the connected device · the game keeps running on the PC
+완전히 종료	Quit completely
+종료	Quit
+최근	Recent
+연결을 끊지 못했습니다 (PlayNow Host 0.1.6 이상 필요)	Couldn't disconnect (needs PlayNow Host 0.1.6 or later)
+PC	PC

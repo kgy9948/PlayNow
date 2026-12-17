@@ -63,6 +63,7 @@ namespace PlayNow
                 new Opt { Glyph = Style.ITask, Label = T("열린 창"), Run = () => Menus.Windows(this, () => HideGuide(false)) },
                 new Opt { Glyph = Style.ICamera, Label = T("스크린샷"), Sub = T("사진 › 스크린샷 폴더에 저장"), Run = Screenshot },
                 new Opt { Glyph = Style.IClose, Label = T("게임 닫기"), Sub = _prevTitle, Danger = true, Show = () => HasGame, Run = CloseGame },
+                new Opt { Glyph = Style.IRemote, Label = T("스트리밍 연결 끊기"), Sub = T("게임은 PC 에서 그대로"), Show = () => Hub.RemoteNow.Active, Run = () => Menus.Disconnect(this) },
                 new Opt { Glyph = Style.IPower, Label = T("전원"), Run = () => Menus.Power(this) },
                 new Opt { Glyph = Style.ISettings, Label = T("설정"), Run = () => { HideGuide(false); Ui.ShowHome(2); } },
                 new Opt { Glyph = Style.IClose, Label = T("PlayNow 종료"), Sub = T("Windows 로 돌아가기"), Danger = true, Run = () => Ui.ExitToWindows(this) },

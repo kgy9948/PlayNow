@@ -10,7 +10,7 @@ using NowKit;
 
 namespace PlayNow
 {
-    public sealed class HomeForm : PadForm
+    public sealed partial class HomeForm : PadForm
     {
         static string T(string s) => I18n.T(s);
         int _tab;                                   // 0 홈 · 1 라이브러리 · 2 설정
@@ -138,6 +138,29 @@ namespace PlayNow
             return sb.ToString();
         }
 
+        /// <summary>개발용: 테마별 홈을 그림 파일로 (화면에 띄우지 않음) — PlayNow.exe --shot-home 폴더</summary>
+        public static void ShotKinds(string dir, int w, int h)
+        {
+            foreach (var kind in new[] { "playnow", "cross", "metro", "hybrid", "compact" })
+                foreach (var tab in new[] { 0, 1 })
+                {
+                    Style.KindOverride = kind;
+                    var f = new HomeForm { ClientSize = new Size(w, h) };
+                    f.Restyle(h); f.Reload(); f._tab = tab; f._shownTab = tab;
+                    using (var bmp = new Bitmap(w, h))
+                    using (var g = Graphics.FromImage(bmp))
+                    {
+                        for (int i = 0; i < 30; i++) { f.AnimTick(); }
+                        f.OnPaint(new PaintEventArgs(g, new Rectangle(0, 0, w, h)));
+                        bmp.Save(System.IO.Path.Combine(dir, kind + "-" + tab + ".png"));
+                        var sw = System.Diagnostics.Stopwatch.StartNew();
+                        for (int i = 0; i < 20; i++) f.OnPaint(new PaintEventArgs(g, new Rectangle(0, 0, w, h)));
+                        System.IO.File.AppendAllText(System.IO.Path.Combine(dir, "times.txt"), kind + "-" + tab + ": " + (sw.Elapsed.TotalMilliseconds / 20).ToString("0.0") + " ms\n");
+                    }
+                }
+            Style.KindOverride = null;
+        }
+
         public void Refit() => Refit(false);
         public void Refit(bool force)
         {
@@ -171,6 +194,7 @@ namespace PlayNow
             _quick.Add(("sound", Style.IVolume, T("소리")));
             _quick.Add(("mapping", Style.IMouse, T("키 맵핑")));
             _quick.Add(("remote", Style.IRemote, T("원격")));
+            _quick.Add(("disconnect", Style.IClose, T("연결 끊기")));
             _quick.Add(("settings", Style.ISettings, T("설정")));
             _quick.Add(("power", Style.IPower, T("전원")));
             _quick.Add(("exit", Style.IClose, T("PlayNow 종료")));
@@ -188,6 +212,7 @@ namespace PlayNow
         {
             get
             {
+                if (_tab == 0 && K != "playnow") return KindSelected();
                 if (_tab == 0 && _row == 0 && _col0 < Recent.Count) return Recent[_col0];
                 if (_tab == 1 && _libIdx > 0 && _libIdx - 1 < _lib.Count) return _lib[_libIdx - 1];
                 return null;
@@ -197,8 +222,10 @@ namespace PlayNow
         // ── 입력 ──
         protected override void PadBase(Pad b, bool repeat)
         {
+            if ((b == Pad.LB || b == Pad.RB) && K == "cross" && _tab == 0) { if (!repeat) PadXmb(b == Pad.RB ? Pad.Right : Pad.Left, false); return; }   // 크로스: 분류 이동
             if (b == Pad.LB || b == Pad.RB) { if (repeat) return; _tab = (_tab + (b == Pad.RB ? 1 : 2)) % 3; if (_tab == 2) { _setPane = 0; } return; }
             if (b == Pad.Start && !repeat) { Ui.ShowGuide(); return; }
+            if (_tab == 0 && PadKind(b, repeat)) return;
             if (_tab == 0) PadHome(b, repeat);
             else if (_tab == 1) PadLib(b, repeat);
             else PadSettings(b, repeat);
@@ -219,7 +246,7 @@ namespace PlayNow
             }
         }
 
-        int Cols => Math.Max(1, (int)((ClientSize.Width - St.P(120) + St.P(28)) / (St.P(220) + St.P(28))));
+        int Cols => Math.Max(1, (int)((ClientSize.Width - RailW - St.P(120) + St.P(28)) / (St.P(220) + St.P(28))));
         void PadLib(Pad b, bool repeat)
         {
             int n = _lib.Count + 1, c = Cols;
@@ -265,6 +292,7 @@ namespace PlayNow
                 case "res": Menus.Resolution(this); break;
                 case "sound": Menus.Sound(this); break;
                 case "mapping": Menus.Profiles(this); break;
+                case "disconnect": Menus.Disconnect(this); break;
                 case "remote": _tab = 2; _cats.Index = _catList.FindIndex(c => c.Glyph == Style.IRemote); _catIdx = _cats.Index; LoadOpts(); _setPane = 1; break;
                 case "settings": _tab = 2; _setPane = 0; break;
                 case "power": Menus.Power(this); break;
@@ -312,6 +340,9 @@ namespace PlayNow
             if (_cats.Animating) { _cats.Tick(); a = true; }
             if (_opts.Animating) { _opts.Tick(); a = true; }
             if (TabAnim() < 1f) a = true;
+            // 테마별 홈의 움직임 (분류 · 목록 · 줄 이동)
+            if (_tab == 0 && (Math.Abs(_xCat - _xCatA) > 0.01f || Math.Abs(_xIdxs[_xCat] - _xListA) > 0.01f || Math.Abs(_hubScroll - _hubScrollTo) > 0.5f
+                || Math.Abs(_shScroll - _shScrollTo) > 0.5f || Math.Abs(_cScrollY - _cScrollYTo) > 0.5f)) a = true;
             // 크로스 테마의 물결은 시간에 따라 흐름: 버튼을 누를 때만이 아니라 계속 (30 fps 면 충분, CPU 아낌)
             if (St.Kind == "cross" && !Pacer.Reduce && Environment.TickCount - _waveT >= 33) { _waveT = Environment.TickCount; a = true; }
             return a;
@@ -328,21 +359,31 @@ namespace PlayNow
             if (St.Kind == "cross" && !backdrop) Waves(g, R, 0.3f);
             if (backdrop) DrawBackdrop(g, sel, R);
             if (St.Kind == "cross" && backdrop) Waves(g, R, 0.3f);
-            DrawTop(g, R);
+            if (TopTabs) DrawTop(g, R); else DrawStatus(g, R);
+            if (K == "compact") DrawRail(g, R);
             // 탭 전환: 위 줄 · 배경은 그대로, 내용만 진행 방향에서 미끄러져 들어옴 (끊김 없이)
             if (_tab != _shownTab) { _tabDir = _tab > _shownTab ? 1 : -1; _tabT0 = DateTime.Now; _shownTab = _tab; }
             float te = TabAnim(), ease = 1f - (1f - te) * (1f - te) * (1f - te);
             var gs = g.Save();
             if (te < 1f && SystemInformation.UIEffectsEnabled) g.TranslateTransform(_tabDir * St.P(70) * (1f - ease), 0);
-            if (_tab == 0) DrawHome(g, R);
+            if (_tab == 0) { if (!DrawKind(g, R)) DrawHome(g, R); }
+            else if (RailW > 0)
+            {   // 왼쪽 메뉴 줄 옆에: 좁힌 화면에 그리고, 누를 곳도 그만큼 옮김
+                int h0 = _hits.Count;
+                g.TranslateTransform(RailW, 0);
+                var R2 = new Rectangle(0, 0, R.Width - (int)RailW, R.Height);
+                if (_tab == 1) DrawLib(g, R2); else DrawSettings(g, R2);
+                for (int i = h0; i < _hits.Count; i++) { var h = _hits[i]; var rr = h.r; rr.X += RailW; _hits[i] = (rr, h.a); }
+            }
             else if (_tab == 1) DrawLib(g, R);
             else DrawSettings(g, R);
             g.Restore(gs);
-            var hr = new RectangleF(St.P(60), R.Height - St.P(84), R.Width - St.P(120), St.P(56));
-            if (_tab == 0) St.Hints(g, hr, ("A", T("선택")), ("X", T("게임 옵션")), ("Y", T("새로 고침")), ("LB RB", T("탭")), ("B", T("메뉴")));
+            var hr = new RectangleF(RailW + St.P(60), R.Height - St.P(84), R.Width - RailW - St.P(120), St.P(56));
+            if (_tab == 0 && K != "playnow") KindHints(g, hr);
+            else if (_tab == 0) St.Hints(g, hr, ("A", T("선택")), ("X", T("게임 옵션")), ("Y", T("새로 고침")), ("LB RB", T("탭")), ("B", T("메뉴")));
             else if (_tab == 1) St.Hints(g, hr, ("A", T("실행")), ("X", T("게임 옵션")), ("Y", FilterName(_filter)), ("B", T("홈")));
             else St.Hints(g, hr, ("A", T("선택")), ("◀▶", T("바꾸기")), ("B", T("뒤로")));
-            St.Str(g, T("가이드 버튼 · Back + Start = 메뉴    Back + Y = 키보드"), St.F(21), St.Sub, new RectangleF(St.P(60), hr.Y, St.P(900), hr.Height));
+            St.Str(g, T("가이드 버튼 · Back + Start = 메뉴    Back + Y = 키보드"), St.F(21), St.Sub, new RectangleF(hr.X, hr.Y, St.P(900), hr.Height));
         }
 
         /// <summary>크로스 테마 배경의 흐르는 물결 (시간에 따라 천천히 움직임)</summary>
@@ -510,6 +551,7 @@ namespace PlayNow
                 case "sound": { int v = SystemCtl.Volume; return v < 0 ? T("소리 장치 없음") : SystemCtl.Muted ? T("음소거") : I18n.F("볼륨 {0}", v); }
                 case "mapping": return T("데스크톱 마우스") + " " + (Mapper.DesktopOn ? T("켜짐") : T("꺼짐")) + "  ·  " + I18n.F("게임 프로필 {0}개", Mapper.Profiles.Count);
                 case "remote": return Hub.RemoteNow.Active ? I18n.F("{0} 연결됨", Hub.RemoteNow.Host) : T("원격 연결 없음");
+                case "disconnect": return Hub.RemoteNow.Active ? I18n.F("{0} 스트리밍 끝내기 · 게임은 그대로", Hub.RemoteNow.Host) : T("원격 연결 없음");
                 case "settings": return T("화면 · 소리 · 컨트롤러 · 키보드 · 원격 · 테마 · 언어");
                 case "power": return T("잠금 · 잠자기 · 다시 시작 · 끄기");
                 case "exit": return T("Windows 로 돌아가기 (해상도 복원 · PlayNow 끄기)");

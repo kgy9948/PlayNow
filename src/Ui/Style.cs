@@ -18,6 +18,8 @@ namespace PlayNow
         public string Kind = "playnow";
         /// <summary>칸 모서리 (1080p px) · 칸 크기 배율</summary>
         public float Radius = 14, Tile = 1f;
+        /// <summary>개발용 미리 보기 (--shot-home): 저장된 테마 대신</summary>
+        public static string KindOverride;
         public static string HomeKind { get => Kit.Get("home.kind", "playnow"); set => Kit.Set("home.kind", value); }
         public static bool BootAnim { get => Kit.GetBool("home.bootanim", true); set => Kit.Set("home.bootanim", value); }
         public Color Bg1, Bg2, Surface, Surface2, Line, Text, Sub, Accent, Accent2, OnAccent, Focus, Dim;
@@ -46,7 +48,7 @@ namespace PlayNow
                 Line = Color.FromArgb(0xD5, 0xDB, 0xE4); Text = Color.FromArgb(0x13, 0x16, 0x1C); Sub = Color.FromArgb(0x5A, 0x63, 0x72);
                 Focus = Color.FromArgb(0x13, 0x16, 0x1C); Dim = Color.FromArgb(110, 20, 24, 32);
             }
-            Kind = HomeKind;
+            Kind = KindOverride ?? HomeKind;
             switch (Kind)
             {
                 case "cross":   // 깊은 파랑 + 물결

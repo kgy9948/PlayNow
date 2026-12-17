@@ -427,6 +427,14 @@ namespace PlayNow
             var c = new TCard("원격 플레이");
             var st = L.Text(_demo ? I18n.F("{0} 연결됨", "Apollo · Artemis") : Hub.RemoteNow.Active ? I18n.F("{0} 연결됨", Hub.RemoteNow.Host) : I18n.T("원격 연결 없음"));
             Row(c, "지금", st);
+            var dcb = new TButton("스트리밍 연결 끊기", BtnKind.Danger, "");
+            dcb.Click += async (s, e) =>
+            {
+                if (_demo || !Dialogs.Confirm(this, I18n.T("스트리밍 연결을 끊을까요? 게임 · 앱은 PC 에서 그대로 실행됩니다."), "연결 끊기", "취소", true)) return;
+                var err = await System.Threading.Tasks.Task.Run(() => GameWatch.Disconnect());
+                if (err != null) Dialogs.Error(this, err); RefreshPage();
+            };
+            Full(c, L.Row(dcb));
             var auto = new TCheck("원격이 연결되고 패드가 있으면 콘솔 홈 열기") { Checked = Hub.AutoHome };
             auto.CheckedChanged += (s, e) => { if (!_demo) Hub.AutoHome = auto.Checked; };
             Full(c, auto);

@@ -1,5 +1,19 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.6.0 (2026-12-18) — 테마마다 다른 홈 · 스트리밍 연결 끊기 · Themes change the whole home, end streaming
+- **테마를 바꾸면 홈의 구성과 조작이 통째로 바뀜** (모바일 PlayNow 처럼):
+  - 크로스: 가로 아이콘 줄 (게임 · PC · 설정 · 전원) + 고른 아이콘 아래 세로 목록, ◀▶ 분류 · ▲▼ 고르기
+  - 메트로: 글자 탭 + 크게 고정된 최근 게임 + 정사각 칸 두 줄
+  - 하이브리드: 큰 정사각 칸 한 줄 (위에 고른 이름) + 아래 둥근 버튼 줄
+  - 컴팩트: 왼쪽 가는 메뉴 줄 + 넓은 최근 줄 + 촘촘한 칸
+  - 다크 · 라이트 · 자동은 지금의 PlayNow 홈
+- **스트리밍 연결 끊기**: 홈 빠른 메뉴 · 홈의 B 메뉴 · 가이드 메뉴 · 설정 (원격) · 트레이 · 설정 창 › 원격 · 명령 줄 `PlayNow disconnect`. 게임 · 앱은 PC 에서 그대로 (PlayNow Host 0.1.6 이상).
+- **PlayNow 를 끝내면 스트리밍 연결도 끊음**: 'PlayNow 종료' · '런처 + 프로그램 닫기' · 트레이 '끝내기'.
+---
+- Changing the theme now changes the whole home layout and navigation, like PlayNow for Android: Cross (icon row with a vertical list), Metro (large pinned tile and two rows of squares), Hybrid (one row of big tiles with round buttons), Compact (slim side rail, wide recent strip, dense grid); Dark, Light and Auto keep the PlayNow home.
+- End the streaming connection from the home quick menu, the home's B menu, the Guide, Settings › Remote, the tray, the settings window or `PlayNow disconnect`; games keep running (needs PlayNow Host 0.1.6+).
+- Quitting PlayNow (Quit PlayNow, Close launcher + program, tray Exit) also ends the streaming connection.
+
 ## 1.5.2 (2026-12-18) — 연결이 끊기면 해상도 원래대로 · Resolution back when the connection drops
 - **연결이 끊기면 해상도 원래대로** (기본 켜짐, 설정 창 › 화면 · 홈 설정 › 화면에서 끄기): 스트리밍 연결이 5초 넘게 끊기면 PC 해상도를 원래대로. 컨트롤러가 없어도 동작. 다시 연결해서 같은 게임을 이어 하면 스트리밍 해상도로 다시 맞춤.
 - **설정이 프로그램끼리 어긋나던 문제 수정**: 스트리밍 서버 · 명령 줄 · 관리자 실행이 바꾼 설정을 켜져 있는 PlayNow 가 몰랐고, 나중에 저장하면서 덮어쓰기도 했음 (그래서 해상도를 바꾼 걸 몰라 되돌리지 못했음). 이제 바뀐 설정 파일을 다시 읽음.

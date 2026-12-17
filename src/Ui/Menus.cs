@@ -19,6 +19,14 @@ namespace PlayNow
         }
 
         // ── 전원 ──
+        /// <summary>스트리밍 연결 끊기 (확인 후). 게임 · 앱은 PC 에서 그대로</summary>
+        public static void Disconnect(PadForm host)
+        {
+            if (!Hub.RemoteNow.Active) { host.Toast(T("원격 연결 없음")); return; }
+            Confirm(host, T("스트리밍 연결을 끊을까요?"), I18n.F("{0} 의 연결된 기기에서 스트리밍이 끝납니다. 게임 · 앱은 PC 에서 그대로 실행됩니다.", Hub.RemoteNow.Host), T("연결 끊기"),
+                () => System.Threading.Tasks.Task.Run(() => { var e = GameWatch.Disconnect(); Hub.Post(() => host.Toast(e ?? T("스트리밍 연결을 끊었습니다"))); }));
+        }
+
         /// <param name="fromHome">홈 첫 화면의 B: 맨 위에 '계속' · '데스크톱으로' (B 한 번에 홈이 바로 닫히지 않게)</param>
         public static void Power(PadForm host, bool fromHome = false)
         {
@@ -27,11 +35,12 @@ namespace PlayNow
             if (fromHome)
                 sheet.Add(T("계속"), null, Style.ICheck, T("이 화면에 그대로"))
                      .Add(T("데스크톱으로"), Ui.HideHome, Style.IDisplay, T("홈을 숨김 · 가이드 버튼으로 다시 열기"));
+            if (Hub.RemoteNow.Active) sheet.Add(T("스트리밍 연결 끊기"), () => Disconnect(host), Style.IRemote, Hub.RemoteNow.Host);
             host.PushLayer(sheet
                 .Add(T("잠금"), () => SystemCtl.Power("lock"), Style.ILock)
                 // 런처(전체 화면 홈) · 프로그램(트레이의 PlayNow): 모두 한 번 더 확인
                 .Add(T("런처만 닫기"), () => Confirm(host, T("런처만 닫을까요?"), T("PlayNow 는 계속 실행됩니다 (컨트롤러 · 가이드 버튼 · 트레이). 가이드 버튼이나 트레이로 다시 열 수 있습니다."), T("닫기"), Ui.CloseLauncher), Style.IClose, T("PlayNow 는 계속 실행"))
-                .Add(T("런처 + 프로그램 닫기"), () => Confirm(host, T("PlayNow 를 완전히 닫을까요?"), T("런처와 PlayNow 프로그램을 모두 닫습니다. 바꾼 해상도는 원래대로 돌아갑니다. 다시 켜려면 시작 메뉴의 PlayNow."), T("모두 닫기"), Ui.QuitAll), Style.IClose, T("완전히 종료"))
+                .Add(T("런처 + 프로그램 닫기"), () => Confirm(host, T("PlayNow 를 완전히 닫을까요?"), T("런처와 PlayNow 프로그램을 모두 닫습니다. 바꾼 해상도는 원래대로 돌아가고, 스트리밍 중이면 연결도 끊습니다. 다시 켜려면 시작 메뉴의 PlayNow."), T("모두 닫기"), Ui.QuitAll), Style.IClose, T("완전히 종료"))
                 .Add(T("런처 다시 시작"), () => Confirm(host, T("런처를 다시 시작할까요?"), T("홈 화면을 닫았다가 새로 엽니다."), T("다시 시작"), Ui.RestartLauncher), Style.IRestart)
                 .Add(T("런처 + 프로그램 다시 시작"), () => Confirm(host, T("PlayNow 를 다시 시작할까요?"), T("PlayNow 프로그램을 끝냈다가 다시 켜고 홈을 엽니다 (몇 초 걸림)."), T("다시 시작"), Ui.RestartAll), Style.IRestart)
                 .Add(T("잠자기"), () => Confirm(host, T("잠자기"), warn, T("잠자기"), () => SystemCtl.Power("sleep")), Style.ISleep)
@@ -556,6 +565,7 @@ namespace PlayNow
             var l = new List<Opt>
             {
                 new Opt { Glyph = Style.IRemote, Label = T("지금"), Value = () => Hub.RemoteNow.Active ? I18n.F("{0} 연결됨", Hub.RemoteNow.Host) : T("원격 연결 없음"), Run = () => { } },
+                new Opt { Glyph = Style.IClose, Label = T("스트리밍 연결 끊기"), Sub = T("연결된 기기의 스트리밍을 끝냄 · 게임은 PC 에서 그대로"), Show = () => Hub.RemoteNow.Active, Run = () => Disconnect(h) },
                 new Opt { Glyph = Style.IKeyboard, Label = T("기기 연결 (PIN)"), Sub = T("PlayNow for Android 에 보이는 4자리 숫자"), Show = () => Remote.HostInfo().dir.Length > 0, Run = HostLink.AskPin },
                 new Opt { Glyph = Style.ISettings, Label = T("기기 권한"), Sub = T("짝지은 기기마다 입력 · 클립보드 · 파일 · 실행 권한 (웹 관리 화면 대신)"), Show = () => Remote.HostInfo().running, Run = () => DevicePerms(h) },
                 new Opt { Label = T("새 기기에 모든 권한"), Sub = T("새로 짝지은 기기가 PC 를 바로 완전히 제어 · 켜기 전에 확인"), Show = () => Remote.HostInfo().running,

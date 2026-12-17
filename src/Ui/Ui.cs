@@ -47,8 +47,9 @@ namespace PlayNow
             m.Items.Add(I18n.T("가이드 메뉴"), null, (s, e) => ShowGuide());
             m.Items.Add(I18n.T("화상 키보드"), null, (s, e) => ShowKeyboard());
             m.Items.Add(new ToolStripSeparator());
+            m.Items.Add(I18n.T("스트리밍 연결 끊기"), null, (s, e) => System.Threading.Tasks.Task.Run(() => { var err = GameWatch.Disconnect(); Notify(err ?? I18n.T("스트리밍 연결을 끊었습니다")); }));
             m.Items.Add(I18n.T("PC 설정 창"), null, (s, e) => ShowSettingsWindow());
-            m.Items.Add(I18n.T("끝내기"), null, (s, e) => Quit());
+            m.Items.Add(I18n.T("끝내기"), null, (s, e) => QuitAll());
             _tray.ContextMenuStrip = m; old?.Dispose();
         }
 
@@ -67,7 +68,7 @@ namespace PlayNow
                     break;
                 case "hide": HideHome(); break;
                 case "show": ShowSettingsWindow(); break;
-                case "quit": Quit(); break;
+                case "quit": QuitAll(); break;
             }
         }
 
@@ -118,11 +119,7 @@ namespace PlayNow
         public static void ExitToWindows(PadForm host)
         {
             Sfx.Play("back");
-            Menus.Confirm(host, I18n.T("PlayNow 를 종료하고 Windows 로 돌아갈까요?"), I18n.T("바꾼 해상도는 원래대로 돌아갑니다. 다시 켜려면 시작 메뉴의 PlayNow."), I18n.T("종료"), () =>
-            {
-                try { if (Display.Changed) Display.Restore(); } catch { }
-                Quit();
-            });
+            Menus.Confirm(host, I18n.T("PlayNow 를 종료하고 Windows 로 돌아갈까요?"), I18n.T("바꾼 해상도는 원래대로 돌아가고, 스트리밍 중이면 연결도 끊습니다. 다시 켜려면 시작 메뉴의 PlayNow."), I18n.T("종료"), QuitAll);
         }
 
         // ── 전원 메뉴: 런처(홈 · 가이드 화면) 와 프로그램(PlayNow) ──
@@ -137,6 +134,7 @@ namespace PlayNow
         public static void QuitAll()
         {
             try { if (Display.Changed) Display.Restore(); } catch { }
+            GameWatch.Disconnect();   // PlayNow 를 끝내면 스트리밍 연결도 끊음 (원격으로 남아 있지 않게)
             Quit();
         }
 
