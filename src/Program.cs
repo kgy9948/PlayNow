@@ -65,7 +65,7 @@ namespace PlayNow
                     Hub.Post = a => { try { if (!r.IsDisposed) r.BeginInvoke(a); } catch { } };
                     Hub.Start(new SendInputSink());
                     new Thread(PipeLoop) { IsBackground = true, Name = "pipe" }.Start();
-                    r.BeginInvoke(new Action(() => { Ui.Init(); HostLink.StartWatch(); GameWatch.StartSteamWatch(); if (cmd != null && cmd != "show") Ui.Command(cmd); }));
+                    r.BeginInvoke(new Action(() => { Labs.Recover(); Ui.Init(); HostLink.StartWatch(); GameWatch.StartSteamWatch(); if (cmd != null && cmd != "show") Ui.Command(cmd); }));
                     Kit.RebuildRequested += () => r.BeginInvoke(new Action(Ui.Restyle));
                 }
                 return new MainForm();

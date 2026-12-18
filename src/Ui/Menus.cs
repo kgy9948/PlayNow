@@ -466,10 +466,10 @@ namespace PlayNow
                     Label = T(lb.Name), Sub = T(lb.Desc), Value = () => OnOff(Labs.On(lb.Id)),
                     Change = d =>
                     {
-                        if (!Labs.On(lb.Id) && lb.Risky) Confirm(h, T(lb.Name), T(lb.Desc) + "\n\n" + T(Labs.Warning), T("켜기"), () => Labs.Set(lb.Id, true));
+                        if (!Labs.On(lb.Id) && lb.Risky) Confirm(h, T(lb.Name), Labs.WarnText(lb), T("이해했고 켭니다"), () => Labs.Set(lb.Id, true));
                         else Labs.Set(lb.Id, !Labs.On(lb.Id));
                     },
-                })).ToList() },
+                })).Concat(new[] { new Opt { Glyph = Style.IRefresh, Label = T("모두 되돌리기"), Sub = T("실험실이 바꿔 둔 Windows 설정을 원래 값으로 돌리고, 시스템을 건드리는 실험 기능을 끔"), Run = () => Confirm(h, T("모두 되돌리기"), T("실험실이 바꿔 둔 Windows 설정을 원래 값으로 돌리고, 시스템을 건드리는 실험 기능을 끕니다."), T("되돌리기"), Labs.RestoreAll) } }).ToList() },
             new Category { Name = T("일반"), Glyph = Style.ISettings, Build = h => new List<Opt>
             {
                 new Opt { Glyph = Style.ITheme, Label = T("테마"), Sub = T("다크 · 라이트 · 크로스 · 메트로 · 하이브리드 · 컴팩트 · 스포트라이트"), Value = () => HomeThemeName(CurrentHomeTheme()), Change = d => { int i = Array.IndexOf(HomeThemes, CurrentHomeTheme()); SetHomeTheme(HomeThemes[(i + d + HomeThemes.Length) % HomeThemes.Length]); Ui.Restyle(); } },

@@ -600,11 +600,14 @@ namespace PlayNow
                 cb.CheckedChanged += (s, e) =>
                 {
                     if (_demo) return;
-                    if (cb.Checked && it.Risky && !Dialogs.Confirm(this, I18n.T(it.Desc) + "\n\n" + I18n.T(Labs.Warning), "켜기", "취소", true, I18n.T(it.Name))) { cb.Checked = false; return; }
+                    if (cb.Checked && it.Risky && !Dialogs.Confirm(this, Labs.WarnText(it), "이해했고 켭니다", "취소", true, I18n.T(it.Name))) { cb.Checked = false; return; }
                     Labs.Set(it.Id, cb.Checked);
                 };
                 Full(lab, cb);
             }
+            var undo = new TButton("모두 되돌리기", BtnKind.Normal, "");
+            undo.Click += (s, e) => { if (_demo) return; if (Dialogs.Confirm(this, I18n.T("실험실이 바꿔 둔 Windows 설정을 원래 값으로 돌리고, 시스템을 건드리는 실험 기능을 끕니다."), "되돌리기", "취소", false, I18n.T("모두 되돌리기"))) { Labs.RestoreAll(); RefreshPage(); } };
+            Full(lab, undo);
             f.Controls.Add(lab);
             var c = new TCard("원격 플레이 최적화");
             var all = new TButton("권장 항목 한 번에 켜기", BtnKind.Primary, "");

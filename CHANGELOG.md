@@ -1,5 +1,17 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.10.0 (2026-12-18) — 실험실 2 · Labs round 2
+- **실험실에 새 기능** (모두 기본 꺼짐, Windows 설정을 바꾸는 것은 켤 때 무엇을 바꾸는지 · 생길 수 있는 문제 · 되돌리는 법을 보여 주고 '이해했고 켭니다' 를 눌러야 켜짐):
+  - 🧪 게임 중 마우스 가속 끄기 — 게임 동안 '포인터 정확도 향상' 을 끄고 끝나면 원래 값으로 (SPI_SETMOUSE)
+  - 🧪 게임 중 투명 효과 · 창 애니메이션 끄기 — EnableTransparency · 창 애니메이션을 게임 동안만 끔
+  - 🧪 게임 중 절전 · 화면 꺼짐 막기 — 패드로만 하는 게임 · 스트리밍 중 PC 가 잠들지 않게
+- 바꾸기 전 값을 저장해 두고 게임이 끝나면 그대로 되돌립니다. PlayNow 가 비정상 종료돼도 다음 실행 때 원래대로 돌립니다.
+- **실험실 › 모두 되돌리기**: 바꿔 둔 Windows 설정을 모두 원래 값으로 돌리고 시스템을 건드리는 실험 기능을 끕니다.
+---
+- New labs (all off by default; the ones that change Windows settings show what they change, possible problems and how to undo, and turn on only after "I understand"): mouse acceleration off while gaming, transparency and window animations off while gaming, keep the PC awake while gaming.
+- Values are saved before any change and put back when the game ends, also on the next start after a crash.
+- Labs › Restore all puts every changed Windows setting back and turns the system labs off.
+
 ## 1.9.1 (2026-12-18) — 음악 크기 기본값 · Music volume default
 - 홈 배경 음악 크기의 기본값을 35% 에서 20% 로 낮췄습니다 (직접 바꾼 값은 그대로).
 ---
