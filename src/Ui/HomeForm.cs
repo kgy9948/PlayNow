@@ -144,11 +144,16 @@ namespace PlayNow
         public static void ShotKinds(string dir, int w, int h)
         {
             foreach (var kind in new[] { "playnow", "cross", "metro", "hybrid", "compact", "spotlight" })
-                foreach (var tab in new[] { 0, 1 })
+                foreach (var tab in new[] { 0, 1, 2, 3 })
                 {
                     Style.KindOverride = kind;
                     var f = new HomeForm { ClientSize = new Size(w, h) };
-                    f.Restyle(h); f.Reload(); f._tab = tab; f._shownTab = tab;
+                    f.Restyle(h); f.Reload(); f._tab = Math.Min(tab, 2); f._shownTab = f._tab;
+                    if (tab >= 2)
+                    {   // 설정: 2 = 키보드 카테고리, 3 = 마지막 카테고리 (목록이 스크롤된 상태)
+                        int ci = tab == 2 ? Math.Max(0, f._catList.FindIndex(c => c.Glyph == Style.IKeyboard)) : f._catList.Count - 1;
+                        f._cats.Index = ci; f._catIdx = ci; f.LoadOpts(); f._setPane = 1;
+                    }
                     using (var bmp = new Bitmap(w, h))
                     using (var g = Graphics.FromImage(bmp))
                     {
@@ -646,7 +651,13 @@ namespace PlayNow
             var or = new RectangleF(cr.Right + St.P(50), top + St.P(80), Math.Min(St.P(1100), R.Width - cr.Right - St.P(110)), cr.Height);
             _cats.Index = _catIdx;
             _cats.Draw(g, St, cr, _setPane == 0);
-            if (_setPane == 1) St.Fill(g, new RectangleF(cr.X, cr.Y + St.P(4) + _catIdx * St.P(80), St.P(6), St.P(72)), St.Accent, 3);
+            // 지금 열린 카테고리 옆 막대: 목록이 실제로 그린 그 줄 위치 (스크롤 · 줄 높이 반영)
+            if (_setPane == 1 && _cats.RowRect(St, cr, _catIdx) is RectangleF row)
+            {
+                var st0 = g.Save(); g.SetClip(cr);
+                St.Fill(g, new RectangleF(cr.X, row.Y + St.P(8), St.P(6), row.Height - St.P(16)), St.Accent, 3);
+                g.Restore(st0);
+            }
             _opts.Draw(g, St, or, _setPane == 1);
             _hits.Add((cr, () => { var p = PointToClient(Cursor.Position); if (_cats.Click(St, cr, p)) { _catIdx = _cats.Index; } }));
             _hits.Add((or, () => { var p = PointToClient(Cursor.Position); _setPane = 1; _opts.Click(St, or, p); }));

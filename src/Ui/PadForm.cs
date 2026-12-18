@@ -100,6 +100,23 @@ namespace PlayNow
             return false;
         }
 
+        /// <summary>The row of the given item as last drawn (with the scroll); null when it is out of view</summary>
+        public RectangleF? RowRect(Style st, RectangleF area, int idx)
+        {
+            var v = Vis; float y = area.Y - _scroll;
+            for (int i = 0; i < v.Count; i++)
+            {
+                float h = st.P(v[i].Header ? HeadH : RowH);
+                if (i == idx)
+                {
+                    var r = new RectangleF(area.X, y + st.P(4), area.Width, h - st.P(8));
+                    return r.Bottom < area.Y || r.Y > area.Bottom ? (RectangleF?)null : r;
+                }
+                y += h;
+            }
+            return null;
+        }
+
         public void Draw(Graphics g, Style st, RectangleF area, bool focused)
         {
             var v = Vis; Fix();
@@ -137,7 +154,8 @@ namespace PlayNow
                     int lv = Math.Max(0, Math.Min(100, o.LevelNow()));
                     string vt = val ?? lv.ToString();
                     var vf = st.F(24, true);
-                    float tw = Math.Max(st.P(62), st.Measure(g, vt, vf) + st.P(6));   // "100%" 이 잘리지 않게
+                    // "100%" 이 잘리지 않게: 실제로 그리는 방식(Right 정렬, 여백 포함)으로 잼
+                    float tw = Math.Max(st.P(72), g.MeasureString(vt, vf, 4000, Style.Right).Width + st.P(8));
                     valW = st.P(200) + tw;
                     var bar = new RectangleF(r.Right - st.P(24) - valW, r.Y + r.Height / 2 - st.P(5), valW - tw - st.P(8), st.P(10));
                     st.Fill(g, bar, st.Line, 5);

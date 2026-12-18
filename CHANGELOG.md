@@ -1,5 +1,12 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.8.3 (2026-12-18) — 설정 화면 고침 · Settings screen fixes
+- 홈 설정에서 열린 카테고리를 가리키는 왼쪽 막대가 엉뚱한 줄 옆에 그려지던 문제를 고쳤습니다 (카테고리 목록이 스크롤되면 그만큼 아래로 밀렸음).
+- 슬라이더 값 '100%' 가 '10...' 으로 잘리던 문제를 고쳤습니다.
+---
+- Fixed: in the home's settings, the bar marking the open category was drawn beside the wrong row when the category list was scrolled.
+- Fixed: slider values such as "100%" were cut to "10...".
+
 ## 1.8.2 (2026-12-18) — 효과음이 나지 않던 문제 · Sounds fixed
 - 1.8.0 부터 효과음이 전혀 나지 않던 문제를 고쳤습니다. 새 효과음 파일 머리말에 정보 블록이 더 있었는데, 음량을 맞추는 과정이 그 머리말을 망가뜨렸습니다. 이제 음량은 소리 데이터 부분에만 적용하고, 효과음 파일도 기본 머리말로 다시 저장했습니다.
 ---
