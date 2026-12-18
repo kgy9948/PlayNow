@@ -89,8 +89,12 @@ namespace NowKit
         {
             string name = repo.Substring(repo.IndexOf('/') + 1);
             var j = MiniJson.Parse(await Http.GetStringAsync("https://kgy9948.github.io/releases.json").ConfigureAwait(false));
-            if (!DateTime.TryParse(MiniJson.Str(j, "generated") ?? "", null, System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out var gen)
-                || DateTime.UtcNow - gen > TimeSpan.FromHours(3)) return null;
+            // generated: 유닉스 초 (숫자) 또는 ISO 날짜 문자열
+            double secs = MiniJson.Num(j, 0, "generated");
+            DateTime gen;
+            if (secs > 0) gen = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddSeconds(secs);
+            else if (!DateTime.TryParse(MiniJson.Str(j, "generated") ?? "", null, System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out gen)) return null;
+            if (DateTime.UtcNow - gen > TimeSpan.FromHours(3)) return null;
             var list = MiniJson.Arr(MiniJson.Get(MiniJson.Get(j, "repos"), name));
             if (list == null) return null;
             foreach (var rel in list)

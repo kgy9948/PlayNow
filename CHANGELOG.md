@@ -1,5 +1,10 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.8.1 (2026-12-18) — 업데이트 확인 고침 · Update check fix
+- 1.8.0 의 업데이트 확인이 사이트 releases.json 의 생성 시각(숫자)을 읽지 못해 GitHub 로 바로 가던 문제를 고쳤습니다.
+---
+- Fixed: 1.8.0's update check could not read the site's releases.json timestamp (a number) and always went to GitHub.
+
 ## 1.8.0 (2026-12-18) — 스포트라이트 테마 · 새 효과음 · Spotlight theme, new sounds
 - **새 홈 테마 '스포트라이트'**: 위에 작은 기능 줄, 고른 칸이 커지는 가로 게임 줄, 아래 게임 정보와 Ⓐ 시작 · Ⓧ 옵션 버튼. 진한 파란 배경.
 - **효과음 전부 교체**: 테마별 7종(움직임 · 고르기 · 뒤로 · 켜고 끄기 · 실행 · 오류 · 시작)을 Pixabay 효과음으로 바꿨습니다. 출처는 SOUNDS.md.
