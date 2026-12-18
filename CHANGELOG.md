@@ -1,5 +1,10 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.8.4 (2026-12-18) — 기기 권한 화면 고침 · Device permissions fix
+- 설정 창 › 기기 권한에서 기기 카드의 스위치와 '연결 해제' 버튼이 기기 이름 위에 겹쳐 그려지던 문제를 고쳤습니다. 이제 이름 아래에 한 줄씩 놓입니다.
+---
+- Fixed: in Device permissions, each device card drew its switches and the Unpair button on top of the device name. They are now listed one per line under the name.
+
 ## 1.8.3 (2026-12-18) — 설정 화면 고침 · Settings screen fixes
 - 홈 설정에서 열린 카테고리를 가리키는 왼쪽 막대가 엉뚱한 줄 옆에 그려지던 문제를 고쳤습니다 (카테고리 목록이 스크롤되면 그만큼 아래로 밀렸음).
 - 슬라이더 값 '100%' 가 '10...' 으로 잘리던 문제를 고쳤습니다.

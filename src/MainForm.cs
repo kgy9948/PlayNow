@@ -235,12 +235,12 @@ namespace PlayNow
                         var cb = new TCheck(b.ko) { Checked = (c.Perm & b.bit) != 0 };
                         var bit = b.bit; var cl = c;
                         cb.CheckedChanged += (s, e) => { cl.Perm = cb.Checked ? cl.Perm | bit : cl.Perm & ~bit; HostLink.SetPerm(cl.Uuid, cl.Perm); };
-                        card.Controls.Add(cb);
+                        Full(card, cb);   // 카드 안 목록 칸에 한 줄씩 (card.Controls 에 바로 넣으면 제목 위에 겹침)
                     }
                     var un = new TButton("연결 해제", BtnKind.Danger, "");
                     var cc = c;
                     un.Click += (s, e) => { if (Dialogs.Confirm(box, I18n.F("{0} 의 연결을 지웁니다. 다시 쓰려면 PIN 으로 연결해야 합니다.", cc.Name), "해제", "취소", true)) { HostLink.Unpair(cc.Uuid); card.Visible = false; } };
-                    card.Controls.Add(un);
+                    Full(card, un);
                     box.Body.Controls.Add(card);
                 }
             }, 620);
