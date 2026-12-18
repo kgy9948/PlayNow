@@ -1,5 +1,10 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.9.0 (2026-12-18) — 홈 배경 음악 · Home music
+- **홈 배경 음악** (홈 설정 › 일반, 기본 켜짐): 홈이 보이는 동안 잔잔한 음악이 반복해서 나옵니다. 곡 3가지(유리 정원 · 부드러운 패드 · 잔잔한 피아노)와 음악 크기를 고를 수 있습니다. 게임을 열거나 홈을 닫으면 천천히 줄어들며 멈추고, 다시 열면 이어서 나옵니다. 음악은 Pixabay 무료 음악입니다 (SOUNDS.md).
+---
+- Home music (home Settings › General, on by default): quiet music loops while the home is showing; three tracks and a volume; fades out when a game opens or the home closes and continues when it opens again. Pixabay music (SOUNDS.md).
+
 ## 1.8.4 (2026-12-18) — 기기 권한 화면 고침 · Device permissions fix
 - 설정 창 › 기기 권한에서 기기 카드의 스위치와 '연결 해제' 버튼이 기기 이름 위에 겹쳐 그려지던 문제를 고쳤습니다. 이제 이름 아래에 한 줄씩 놓입니다.
 ---

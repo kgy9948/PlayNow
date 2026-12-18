@@ -42,3 +42,13 @@ The UI sound effects are trimmed and normalised versions of sound effects from P
 | sfx_metro_boot.wav | Logo Reveal Intro | https://cdn.pixabay.com/audio/2025/05/31/audio_5cc7843c32.mp3 |
 | sfx_hybrid_boot.wav | Upbeat - Upbeat Logo | https://cdn.pixabay.com/audio/2026/11/17/audio_02e5934085.mp3 |
 | sfx_compact_boot.wav | Tech Logo | https://cdn.pixabay.com/audio/2026/02/13/audio_c35a188a21.mp3 |
+
+## 홈 배경 음악 · Home music
+
+Pixabay 음악을 길이 · 음량을 맞춰 MP3 (96 kbps) 로 줄여 씁니다 (Pixabay 콘텐츠 라이선스, 출처 표시 불필요).
+
+| 파일 · File | Pixabay 제목 · Title | 원본 · Source |
+|---|---|---|
+| music/glass.mp3 | Glass Gardens (Loop) — FoggySunrise | https://pixabay.com/music/video-games-glass-gardens-loop-371924/ |
+| music/pads.mp3 | Soothing Pads — DRAGON-STUDIO | https://pixabay.com/music/ambient-soothing-pads-634324/ |
+| music/piano.mp3 | Calm Piano — AtlasAudio | https://pixabay.com/music/solo-piano-calm-piano-625686/ |

@@ -168,6 +168,13 @@ namespace PlayNow
             Style.KindOverride = null;
         }
 
+        /// <summary>홈 배경 음악: 홈이 보이는 동안만</summary>
+        protected override void OnVisibleChanged(EventArgs e)
+        {
+            base.OnVisibleChanged(e);
+            if (PadForm.ShotScreen == null && Style.KindOverride == null) HomeMusic.Home(Visible);
+        }
+
         protected override string FocusLabel()
         {
             if (Selected is Game gm) return gm.Name;
