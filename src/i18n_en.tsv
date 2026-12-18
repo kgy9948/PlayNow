@@ -858,3 +858,36 @@ Hyper-V 관리자에 보이는 이름 그대로	Exactly as shown in Hyper-V Mana
 경로 입력 (화상 키보드)	Type the path (on-screen keyboard)
 예: 게임 파일의 전체 경로	e.g. the full path of the game file
 파일을 찾지 못했습니다	File not found
+처음 설정 다시	Run first-time setup again
+처음 설정	First-time setup
+모양 · 시작 · 원격 · 컨트롤러 · 홈 · 실험실을 홈에서 차례로 (패드로)	Look, startup, remote, controller, home and labs, step by step on the home (gamepad)
+모양	Look
+끝	Done
+처음 설정 {0}/{1} · {2}	First-time setup {0}/{1} · {2}
+홈 모양과 언어를 고릅니다. ◀▶ 로 바꾸고, 바로 적용됩니다.	Choose the home's look and language. Change with ◀▶; it applies right away.
+홈 스타일	Home style
+다크 · 라이트	Dark · light
+자동 = Windows 를 따라감 (심플 다크 · 심플 라이트)	Auto = follows Windows (Simple Dark · Simple Light)
+Windows 가 켜질 때 PlayNow 를 어떻게 띄울지. 관리자 권한이 필요한 방식은 고를 때 확인 창(UAC)이 뜹니다.	How PlayNow starts with Windows. Modes that need administrator rights show a prompt (UAC) when you pick them.
+실행 안 함 · 자동 실행 · 관리자 권한 · 서비스(잠금 화면에서도)	Off · start at sign-in · as administrator · service (lock screen too)
+PlayNow Host 서비스 자동 시작 + PlayNow 서비스. 바꿀 것이 있을 때만 확인 창	PlayNow Host service starts automatically + PlayNow service. Prompt only when something changes
+폰 · 태블릿에서 이 PC 를 스트리밍할 때. 새로 짝지은 기기는 '보기만' 권한으로 시작합니다.	For streaming this PC to a phone or tablet. Newly paired devices start with view-only permission.
+PlayNow 와 짝을 이루는 스트리밍 서버 · 설치는 PC 설정 창에서	PlayNow's companion streaming server · install it from the PC settings window
+기기 연결 (PIN)	Pair a device (PIN)
+기기마다 입력 · 클립보드 · 파일 · 실행 권한	Input, clipboard, file and launch permission per device
+밖에서 연결 · 기본 꺼짐 · 켤 때 경고	Connect from outside · off by default · warning when turning on
+패드로 데스크톱 · 키보드 · 마우스 게임을 다룰지. 가이드 버튼 · Back + Start = 메뉴, Back + Y = 화상 키보드.	Whether the gamepad drives the desktop and keyboard-and-mouse games. Guide button or Back + Start = menu, Back + Y = on-screen keyboard.
+패드를 지원하지 않는 게임용	For games without gamepad support
+홈의 소리 · 움직임. 설정 › 일반에서 언제든 바꿀 수 있습니다.	The home's sound and motion. Change it any time in Settings › General.
+효과음	UI sounds
+부팅 애니메이션	Boot animation
+모두 기본 꺼짐. Windows 설정을 바꾸는 것은 켤 때 무엇을 바꾸는지 · 생길 수 있는 문제 · 되돌리는 법을 보여 주고 확인을 받습니다.	All off by default. Labs that change Windows settings show what they change, possible problems and how to undo before they turn on.
+설정 › 일반 › '처음 설정 다시' 로 언제든 다시 볼 수 있습니다. 바꾼 것은 설정에서 하나씩 바꿀 수 있습니다.	You can open this again any time with Settings › General › "Run first-time setup again". Everything can be changed one by one in Settings.
+{0}개 켜짐	{0} on
+다음	Next
+시작하기	Get started
+준비 끝 — 가이드 버튼 · Back + Start = 메뉴	All set — guide button or Back + Start = menu
+이전	Back
+건너뛰기 (처음 설정 끝내기)	Skip (finish setup)
+지금까지 바꾼 것만 남고 나머지는 기본값	Only what you changed so far is kept; the rest stays default
+모양 · 시작 · 원격 · 컨트롤러 · 홈 · 실험실을 차례로	Look, startup, remote, controller, home and labs, step by step

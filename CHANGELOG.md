@@ -1,5 +1,16 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.12.0 (2026-12-18) — 처음 설정 새로 · New first-time setup
+- **처음 설정을 새로 만들었습니다** (처음 켤 때 한 번, 홈 위에 패드로 고르는 7단계): ① 모양 (홈 스타일 · 다크 · 라이트 · 언어) ② 시작 (Windows 가 켜지면 · 재부팅 후 잠금 화면에서도 원격 접속 · 시작 설정 점검 — 관리자 권한이 필요한 것은 고를 때만 UAC) ③ 원격 (PlayNow Host · 기기 연결 · 기기 권한 · 원격이 연결되면 홈 열기 · UPnP 경고와 함께) ④ 컨트롤러 (데스크톱 마우스 · 게임 프로필 키 맵핑 · 가이드 버튼 · 진동 · 충돌 검사 · 키 맵핑) ⑤ 홈 (배경 음악 · 효과음 · 부팅 애니메이션 · 커서 숨기기) ⑥ 실험실 (원래 경고 창 그대로) ⑦ 끝 (요약).
+- 단계마다 다음 · 이전 · 건너뛰기. 기본값은 그대로라 아무것도 바꾸지 않고 넘기면 동작이 바뀌지 않습니다. 업데이트 뒤에는 다시 뜨지 않습니다.
+- **처음 설정 다시**: 홈 설정 › 일반, 설정 창 › 설정 › PlayNow.
+- 홈 화면의 실험실 이름 앞 🧪 가 네모로 보이던 것을 뺐습니다.
+---
+- **New first-time setup** (once on first start, seven gamepad steps over the home): ① Look (home style, dark / light, language) ② Startup (when Windows starts, remote access at the lock screen after a restart, startup check — UAC only when you pick something that needs it) ③ Remote (PlayNow Host, pair a device, device permissions, open home on remote connect, UPnP with its warning) ④ Controller (desktop mouse, game profile key mapping, guide button, rumble, conflict check, key mapping) ⑤ Home (music, UI sounds, boot animation, hide cursor) ⑥ Labs (with their usual warnings) ⑦ Done (summary).
+- Next, Back and Skip on every step. Defaults stay as they are, so skipping through changes nothing. It does not show again after an update.
+- **Run first-time setup again**: home Settings › General, settings window › Settings › PlayNow.
+- The 🧪 in front of lab names on the home (drawn as a box) is gone.
+
 ## 1.11.0 (2026-12-18) — 에뮬레이터 · 가상화 · 원격 탭, 시작 설정 복구, 잠금 화면 원격, UPnP · Emulator / VM / Remote tabs, startup repair, lock-screen remote, UPnP
 - **시작 설정 점검 · 복구**: PlayNow 를 켤 때마다 서비스 · 관리자 작업 · 자동 실행(로그인)이 없는 파일이나 다른 버전 · 다른 곳의 PlayNow 를 가리키는지 봅니다. 문제가 있으면 알림을 띄우고, 홈 설정 › 일반 › 시작 상태 · 설정 창 › 설정 › 시작 상태에 무엇이 잘못됐는지와 **복구 (관리자 확인)** 버튼이 나옵니다 (누를 때만 UAC). 명령으로는 `PlayNow.exe --repair-boot`. 다른 곳에 설치된 PlayNow 도 알려 줍니다 (지우지는 않음).
 - 알림 영역 시작(자동 실행 · `--tray`)이 다른 세션의 PlayNow 에 넘겨지고 조용히 끝나는 일이 없게, 실행 중인 PlayNow 를 찾는 통로를 세션마다 따로 씁니다. 시작할 때마다 로그에 한 줄 남깁니다.

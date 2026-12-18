@@ -827,6 +827,9 @@ namespace PlayNow
             var rum = new TCheck("가이드를 열 때 진동") { Checked = Hub.RumbleOn };
             rum.CheckedChanged += (s, e) => { if (!_demo) Hub.RumbleOn = rum.Checked; };
             Full(c, rum);
+            var again = new TButton("처음 설정 다시", BtnKind.Normal, "");
+            again.Click += (s, e) => { if (_demo) return; Ui.ShowHome(0); BeginInvoke(new Action(() => Menus.FirstRun(Ui.Home, true))); };
+            Row(c, "처음 설정", L.Row(again, L.Text(I18n.T("모양 · 시작 · 원격 · 컨트롤러 · 홈 · 실험실을 홈에서 차례로 (패드로)"), true)));
             f.Controls.Add(c);
             StartCard(f);
         }

@@ -152,12 +152,13 @@ namespace PlayNow
             if (dark) { Kit.ApplyTheme(); var t = NowKit.UI.Theme.All[1].Clone(); t.Accent = Kit.Mix(Kit.Meta.Brand, Color.White, 0.08); NowKit.UI.T.Cur = t; }
             if (!demo) AppScan.ScanNow();   // 찾은 앱 탭까지 그리게 (이 스레드에서)
             foreach (var kind in new[] { "playnow", "cross", "metro", "hybrid", "compact", "spotlight" })
-                foreach (var tab in new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 })
+                foreach (var tab in Enumerable.Range(0, 10 + Menus.FirstRunSteps))
                 {
                     Style.KindOverride = kind;
                     var f = new HomeForm { ClientSize = new Size(w, h) };
                     f.Restyle(h); f.Reload(); f._tab = Math.Min(tab, 2); f._shownTab = f._tab;
-                    if (tab >= 8)
+                    if (tab >= 10) { f._tab = f._shownTab = 0; Menus.FirstRunStep(f, tab - 10); }   // 10~ = 처음 설정 단계마다
+                    else if (tab >= 8)
                     {   // 8 = 설정 › 원격 (잠금 화면 · UPnP), 9 = 설정 › 일반 (시작 상태) — 맨 아래까지
                         f._tab = f._shownTab = 2;
                         int ci = tab == 8 ? f._catList.FindIndex(c => c.Glyph == Style.IRemote) : f._catList.FindIndex(c => c.Name == T("일반"));

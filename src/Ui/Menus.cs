@@ -246,18 +246,100 @@ namespace PlayNow
         }
 
         /// <summary>처음 켰을 때 한 번: 기기 권한 안내 → 가이드 버튼 충돌 검사</summary>
-        public static void FirstRun(PadForm host)
+        // ── 처음 설정 (마법사): 처음 켤 때 한 번 (setup.v2 가 없을 때). 설정 › 일반 › '처음 설정 다시' 로 언제든 ──
+        //  ① 모양 ② 시작 ③ 원격 ④ 컨트롤러 ⑤ 홈 ⑥ 실험실 ⑦ 끝. 기본값은 그대로 — 아무것도 바꾸지 않고 넘기면 동작이 바뀌지 않음
+        public const int FirstRunSteps = 7;
+        public static void FirstRun(PadForm host, bool again = false)
         {
-            if (Kit.GetBool("setup.v2", false)) return;
-            Kit.Set("setup.v2", true);
-            var s = new Sheet(T("PlayNow 처음 설정"), T("폰으로 스트리밍할 기기는 처음에 '보기만' 권한으로 짝지어집니다. 입력 · 클립보드 · 파일 · 실행 권한은 설정 › 원격 › 기기 권한에서 기기마다 바꿀 수 있고, '새 기기에 모든 권한'을 켜면 새로 짝지은 기기가 바로 PC 를 완전히 제어합니다 (켜기 전에 경고와 확인 문구 입력)."))
-                { W = 1000 };
-            s.Add(T("기기 권한 열기"), () => DevicePerms(host), Style.ISettings);
-            s.Add(T("새 기기에 모든 권한 켜기…"), () => ToggleNewFull(host), Style.ICheck);
-            s.Keep(new Opt { Glyph = Style.IMouse, Label = T("데스크톱 마우스 모드"), Sub = T("게임이 앞에 없으면 스틱 = 마우스, A = 클릭 (기본 끔)"), Value = () => OnOff(Mapper.DesktopOn), Change = d => Mapper.DesktopOn = !Mapper.DesktopOn, Run = () => Mapper.DesktopOn = !Mapper.DesktopOn });
-            s.Keep(new Opt { Glyph = Style.IGame, Label = T("게임 프로필 키 맵핑"), Sub = T("패드를 지원하지 않는 게임용 (기본 끔)"), Value = () => OnOff(Mapper.GamesOn), Change = d => Mapper.GamesOn = !Mapper.GamesOn, Run = () => Mapper.GamesOn = !Mapper.GamesOn });
-            s.Add(T("다음: 가이드 버튼 충돌 검사"), () => GuideCheck(host, true), Style.IRight);
-            host.PushLayer(s);
+            if (!again && Kit.GetBool("setup.v2", false)) return;
+            Kit.Set("setup.v2", true);   // 중간에 닫아도 '본 것'
+            FirstRunStep(host, 0);
+        }
+
+        /// <summary>실험실 이름 (앞의 🧪 그림 문자는 홈 글꼴에 없어 네모로 보이므로 뺌)</summary>
+        static string LabName(Labs.Lab l) => T(l.Name).Replace("🧪", "").Trim();
+        static string StepName(int i) => new[] { T("모양"), T("시작"), T("원격"), T("컨트롤러"), T("홈"), T("실험실"), T("끝") }[i];
+
+        /// <summary>마법사 한 단계 (개발용 화면 찍기에서도 씀)</summary>
+        public static void FirstRunStep(PadForm h, int i)
+        {
+            i = Math.Max(0, Math.Min(FirstRunSteps - 1, i));
+            string title = I18n.F("처음 설정 {0}/{1} · {2}", i + 1, FirstRunSteps, StepName(i));
+            string desc;
+            var s = new Sheet(title) { W = 1120 };
+            s.List.RowH = 80;
+            switch (i)
+            {
+                case 0:
+                    desc = T("홈 모양과 언어를 고릅니다. ◀▶ 로 바꾸고, 바로 적용됩니다.");
+                    s.Keep(new Opt { Glyph = Style.ITheme, Label = T("홈 스타일"), Sub = T("다크 · 라이트 · 크로스 · 메트로 · 하이브리드 · 컴팩트 · 스포트라이트"), Value = () => HomeThemeName(CurrentHomeTheme()),
+                        Change = d => { int k = Array.IndexOf(HomeThemes, CurrentHomeTheme()); SetHomeTheme(HomeThemes[(k + d + HomeThemes.Length) % HomeThemes.Length]); Ui.Restyle(); } });
+                    s.Keep(new Opt { Label = T("다크 · 라이트"), Sub = T("자동 = Windows 를 따라감 (심플 다크 · 심플 라이트)"), Value = () => ThemeName(Kit.Get("theme", "auto")),
+                        Change = d => { var ch = new[] { "auto", "light", "dark" }; int k = Array.IndexOf(ch, Kit.Get("theme", "auto")); Kit.Set("theme", ch[(k + d + 3) % 3]); Kit.ApplyTheme(); Ui.Restyle(); } });
+                    s.Keep(new Opt { Glyph = Style.ILang, Label = T("언어 · Language"), Value = () => LangName(Kit.Get("lang", "auto")),
+                        Change = d => { var ch = new[] { "auto", "ko", "en" }; int k = Array.IndexOf(ch, Kit.Get("lang", "auto")); Kit.Set("lang", ch[(k + d + 3) % 3]); I18n.Init(Kit.Get("lang", "auto")); Ui.Restyle(); s.Close(); FirstRunStep(h, 0); } });
+                    break;
+                case 1:
+                    desc = T("Windows 가 켜질 때 PlayNow 를 어떻게 띄울지. 관리자 권한이 필요한 방식은 고를 때 확인 창(UAC)이 뜹니다.");
+                    s.Keep(new Opt { Glyph = Style.IPower, Label = T("Windows 가 켜지면"), Sub = T("실행 안 함 · 자동 실행 · 관리자 권한 · 서비스(잠금 화면에서도)"), Value = () => Boot.ModeName(LogonRemote.Read().BootMode), Run = () => StartupModes(h) });
+                    s.Keep(new Opt { Glyph = Style.ILock, Label = T("재부팅 후 잠금 화면에서도 원격 접속"), Sub = T("PlayNow Host 서비스 자동 시작 + PlayNow 서비스. 바꿀 것이 있을 때만 확인 창"),
+                        Value = () => { var st = LogonRemote.Read(); return st.NeedsFix ? T("켜짐 · 고칠 것 있음") : OnOff(st.On); }, Change = d => ToggleLogon(h), Run = () => ToggleLogon(h) });
+                    s.Keep(new Opt { Glyph = Style.IInfo, Label = T("시작 설정 점검"), Value = () => { var x = Boot.LastHealth; return x == null ? T("확인 중…") : x.Broken ? I18n.F("⚠ 문제 {0}개", x.Problems.Count) : T("정상"); }, Run = () => BootHealth(h) });
+                    Boot.CheckAsync();
+                    break;
+                case 2:
+                    desc = T("폰 · 태블릿에서 이 PC 를 스트리밍할 때. 새로 짝지은 기기는 '보기만' 권한으로 시작합니다.");
+                    s.Keep(new Opt { Glyph = Style.IPlay, Label = "PlayNow Host", Sub = T("PlayNow 와 짝을 이루는 스트리밍 서버 · 설치는 PC 설정 창에서"),
+                        Value = () => { var ph = Remote.HostInfo(); return ph.dir.Length == 0 ? T("설치 안 됨") : !ph.running ? T("설치됨 · 꺼짐") : T("켜짐"); },
+                        Run = () => { if (Remote.HostInfo().dir.Length == 0) { Ui.HideHome(); Ui.ShowSettingsWindow(); } } });
+                    s.Keep(new Opt { Glyph = Style.IKeyboard, Label = T("기기 연결 (PIN)"), Show = () => Remote.HostInfo().dir.Length > 0, Run = HostLink.AskPin });
+                    s.Keep(new Opt { Glyph = Style.ISettings, Label = T("기기 권한"), Sub = T("기기마다 입력 · 클립보드 · 파일 · 실행 권한"), Show = () => Remote.HostInfo().running, Run = () => DevicePerms(h) });
+                    s.Keep(new Opt { Label = T("원격이 연결되면 홈 열기"), Sub = T("Sunshine · Apollo(Artemis) · Parsec 연결 + 컨트롤러가 있으면"), Value = () => OnOff(Hub.AutoHome), Change = d => Hub.AutoHome = !Hub.AutoHome, Run = () => Hub.AutoHome = !Hub.AutoHome });
+                    s.Keep(new Opt { Glyph = Style.IGlobe, Label = T("UPnP 로 공유기 포트 자동 열기"), Sub = T("밖에서 연결 · 기본 꺼짐 · 켤 때 경고"), Show = () => Upnp.On != null, Value = () => OnOff(Upnp.On == true), Change = d => ToggleUpnp(h), Run = () => ToggleUpnp(h) });
+                    break;
+                case 3:
+                    desc = T("패드로 데스크톱 · 키보드 · 마우스 게임을 다룰지. 가이드 버튼 · Back + Start = 메뉴, Back + Y = 화상 키보드.");
+                    s.Keep(new Opt { Glyph = Style.IMouse, Label = T("데스크톱 마우스 모드"), Sub = T("게임이 앞에 없으면 스틱 = 마우스, A = 클릭"), Value = () => OnOff(Mapper.DesktopOn), Change = d => Mapper.DesktopOn = !Mapper.DesktopOn, Run = () => Mapper.DesktopOn = !Mapper.DesktopOn });
+                    s.Keep(new Opt { Glyph = Style.IGame, Label = T("게임 프로필 키 맵핑"), Sub = T("패드를 지원하지 않는 게임용"), Value = () => OnOff(Mapper.GamesOn), Change = d => Mapper.GamesOn = !Mapper.GamesOn, Run = () => Mapper.GamesOn = !Mapper.GamesOn });
+                    s.Keep(new Opt { Label = T("가이드 버튼 쓰기"), Sub = T("Steam 이 가이드 버튼을 가져가면 끄고 Back + Start 를 쓰세요"), Value = () => OnOff(Hub.GuideButton), Change = d => Hub.GuideButton = !Hub.GuideButton, Run = () => Hub.GuideButton = !Hub.GuideButton });
+                    s.Keep(new Opt { Label = T("진동"), Value = () => OnOff(Hub.RumbleOn), Change = d => Hub.RumbleOn = !Hub.RumbleOn, Run = () => Hub.RumbleOn = !Hub.RumbleOn });
+                    s.Keep(new Opt { Glyph = Style.IInfo, Label = T("가이드 버튼 충돌 검사"), Sub = T("Steam · Xbox Game Bar 등 가이드 버튼 · 단축키를 가로채는 프로그램"), Run = () => GuideCheck(h, false) });
+                    s.Keep(new Opt { Glyph = Style.IMouse, Label = T("키 맵핑"), Sub = T("데스크톱 마우스 모드 · 게임별 키보드 · 마우스"), Run = () => Profiles(h) });
+                    break;
+                case 4:
+                    desc = T("홈의 소리 · 움직임. 설정 › 일반에서 언제든 바꿀 수 있습니다.");
+                    s.Keep(new Opt { Label = T("홈 배경 음악"), Sub = T("홈이 보이는 동안 잔잔한 음악 (게임을 열거나 홈을 닫으면 천천히 멈춤)"), Value = () => OnOff(HomeMusic.On), Change = d => HomeMusic.On = !HomeMusic.On, Run = () => HomeMusic.On = !HomeMusic.On });
+                    s.Keep(new Opt { Label = T("음악"), Value = () => HomeMusic.Name(HomeMusic.Track), Change = d => { int k = Array.IndexOf(HomeMusic.Tracks, HomeMusic.Track); HomeMusic.Track = HomeMusic.Tracks[((k < 0 ? 0 : k) + d + HomeMusic.Tracks.Length) % HomeMusic.Tracks.Length]; } });
+                    s.Keep(new Opt { Label = T("음악 크기"), Level = () => HomeMusic.Volume, Value = () => HomeMusic.Volume + "%", Change = d => HomeMusic.Volume = Math.Max(5, Math.Min(100, HomeMusic.Volume + d * 5)) });
+                    s.Keep(new Opt { Label = T("효과음"), Value = () => OnOff(Sfx.On), Change = d => Sfx.On = !Sfx.On, Run = () => Sfx.On = !Sfx.On });
+                    s.Keep(new Opt { Label = T("부팅 애니메이션"), Value = () => OnOff(Style.BootAnim), Change = d => Style.BootAnim = !Style.BootAnim, Run = () => Style.BootAnim = !Style.BootAnim });
+                    s.Keep(new Opt { Glyph = Style.IMouse, Label = T("홈에서 마우스 커서 숨기기"), Value = () => OnOff(HomeForm.HideCursor), Change = d => HomeForm.HideCursor = !HomeForm.HideCursor, Run = () => HomeForm.HideCursor = !HomeForm.HideCursor });
+                    break;
+                case 5:
+                    desc = T("모두 기본 꺼짐. Windows 설정을 바꾸는 것은 켤 때 무엇을 바꾸는지 · 생길 수 있는 문제 · 되돌리는 법을 보여 주고 확인을 받습니다.");
+                    foreach (var lb in Labs.All)
+                    {
+                        var l = lb;
+                        Action flip = () => { if (!Labs.On(l.Id) && l.Risky) Confirm(h, T(l.Name), Labs.WarnText(l), T("이해했고 켭니다"), () => Labs.Set(l.Id, true)); else Labs.Set(l.Id, !Labs.On(l.Id)); };
+                        s.Keep(new Opt { Label = LabName(l), Sub = T(l.Desc), Value = () => OnOff(Labs.On(l.Id)), Change = d => flip(), Run = flip });
+                    }
+                    break;
+                default:
+                    desc = T("설정 › 일반 › '처음 설정 다시' 로 언제든 다시 볼 수 있습니다. 바꾼 것은 설정에서 하나씩 바꿀 수 있습니다.");
+                    s.Keep(new Opt { Glyph = Style.ITheme, Label = T("홈 스타일"), Value = () => HomeThemeName(CurrentHomeTheme()), Run = () => { } });
+                    s.Keep(new Opt { Glyph = Style.ILang, Label = T("언어 · Language"), Value = () => LangName(Kit.Get("lang", "auto")), Run = () => { } });
+                    s.Keep(new Opt { Glyph = Style.IPower, Label = T("Windows 가 켜지면"), Value = () => Boot.ModeName(LogonRemote.Read().BootMode), Run = () => { } });
+                    s.Keep(new Opt { Glyph = Style.IMouse, Label = T("데스크톱 마우스 모드"), Value = () => OnOff(Mapper.DesktopOn), Run = () => { } });
+                    s.Keep(new Opt { Label = T("홈 배경 음악"), Value = () => OnOff(HomeMusic.On), Run = () => { } });
+                    s.Keep(new Opt { Label = T("실험실"), Value = () => I18n.F("{0}개 켜짐", Labs.All.Count(x => Labs.On(x.Id))), Run = () => { } });
+                    break;
+            }
+            s.Desc = desc;
+            if (i < FirstRunSteps - 1) s.Add(T("다음") + " : " + StepName(i + 1), () => FirstRunStep(h, i + 1), Style.IRight);
+            else s.Add(T("시작하기"), () => h.Toast(T("준비 끝 — 가이드 버튼 · Back + Start = 메뉴")), Style.ICheck);
+            if (i > 0) s.Add(T("이전"), () => FirstRunStep(h, i - 1), Style.ILeft);
+            if (i < FirstRunSteps - 1) s.Add(T("건너뛰기 (처음 설정 끝내기)"), null, Style.IClose, T("지금까지 바꾼 것만 남고 나머지는 기본값"));
+            h.PushLayer(s);
         }
 
         // ── 기기 권한 ──
@@ -463,7 +545,7 @@ namespace PlayNow
             new Category { Name = T("실험실"), Glyph = Style.IStar, Build = h => new[] { new Opt { Label = T("⚠ 주의"), Sub = T(Labs.Warning), Run = () => { } } }
                 .Concat(Labs.All.Select(lb => new Opt
                 {
-                    Label = T(lb.Name), Sub = T(lb.Desc), Value = () => OnOff(Labs.On(lb.Id)),
+                    Label = LabName(lb), Sub = T(lb.Desc), Value = () => OnOff(Labs.On(lb.Id)),
                     Change = d =>
                     {
                         if (!Labs.On(lb.Id) && lb.Risky) Confirm(h, T(lb.Name), Labs.WarnText(lb), T("이해했고 켭니다"), () => Labs.Set(lb.Id, true));
@@ -485,6 +567,7 @@ namespace PlayNow
                 new Opt { Label = T("음악 크기"), Level = () => HomeMusic.Volume, Value = () => HomeMusic.Volume + "%", Change = d => HomeMusic.Volume = Math.Max(5, Math.Min(100, HomeMusic.Volume + d * 5)) },
                 new Opt { Glyph = Style.ILang, Label = T("언어 · Language"), Value = () => LangName(Kit.Get("lang", "auto")), Change = d => { var ch = new[] { "auto", "ko", "en" }; int i = Array.IndexOf(ch, Kit.Get("lang", "auto")); Kit.Set("lang", ch[(i + d + 3) % 3]); I18n.Init(Kit.Get("lang", "auto")); Ui.Restyle(); } },
                 new Opt { Glyph = Style.IPower, Label = T("Windows 가 켜지면"), Sub = T("실행 안 함 · 자동 실행 · 관리자 권한 · 서비스(잠금 화면에서도). 관리자 권한은 확인 창이 뜹니다"), Value = () => Boot.ModeName(Boot.Mode), Run = () => StartupModes(h) },
+                new Opt { Glyph = Style.IRestart, Label = T("처음 설정 다시"), Sub = T("모양 · 시작 · 원격 · 컨트롤러 · 홈 · 실험실을 차례로"), Run = () => FirstRun(h, true) },
                 new Opt { Glyph = Style.ISettings, Label = T("PC 설정 창 열기"), Sub = T("게임 추가 · 키 맵핑을 마우스로"), Run = () => { Ui.HideHome(); Ui.ShowSettingsWindow(); } },
                 new Opt { Glyph = Style.IClose, Label = T("PlayNow 끝내기"), Danger = true, Run = () => Confirm(h, T("PlayNow 를 끝낼까요?"), T("홈 · 가이드 · 화상 키보드 · 키 맵핑이 모두 멈춥니다."), T("끝내기"), Ui.Quit) },
             }.Concat(StartOpts(h)).ToList() },
