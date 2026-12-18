@@ -1,5 +1,20 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.13.0 (2026-12-18) — 밖에서 연결 (자체 VPN · P2P) · Connect from outside (built-in VPN · P2P)
+- **밖에서 연결 (자체 VPN · P2P 터널)** (홈 설정 › 원격 › 자체 VPN (P2P) · 설정 창 › 원격 · 화면, 기본 꺼짐 · 켤 때 경고): 포트를 열지 않고 인터넷 너머의 PlayNow 앱(Android 0.8.0 이상)과 직접 연결합니다. 공개 MQTT 서버(broker.emqx.io, 안 되면 broker.hivemq.com)로 연결 코드의 키로 봉한 신호만 주고받고, STUN · 같은 망 · IPv6 후보로 양쪽 공유기에 구멍을 뚫어 PlayNow Host 의 스트리밍 포트를 AES-256-GCM 터널로 잇습니다. 영상 · 소리 · 조작(UDP)은 다시 보내지 않고 그대로(지연 최소), 짝짓기 · 정보 · RTSP(TCP)는 다시 보내기가 있는 흐름으로. Host 의 포트(기본 47984 · 47989 · 48010 · 47998~48000, sunshine.conf 의 port 를 따름)만 이어 주고, PIN 짝짓기 · 기기 권한은 그대로 필요합니다. PlayNow 가 켜져 있는 동안 동작합니다.
+- **연결 코드 · QR**: 24글자 코드와 QR 코드(playnow://p2p). 폰 카메라로 찍으면 PlayNow 앱이 열려 해당 PC 에 코드를 넣습니다. '새 연결 코드' 로 바꾸면 예전 코드는 더 이상 연결되지 않습니다.
+- **내 PC 찾기**: 이름 · Host id · Tailscale 주소 · (UPnP 가 켜져 있고 공유기 바깥 IP 가 공인 IP 이면) 바깥 주소 · NAT 종류를 봉해서 중계에 남겨 둡니다(끄면 지움). 폰은 같은 망 → Tailscale → UPnP 바깥 주소 → P2P 터널 순서로 시도합니다. CGNAT · 이중 NAT 이면 UPnP 직접 연결이 안 된다고 알려 줍니다.
+- 상태: 중계 서버 · 이 PC 의 NAT 종류(대칭 NAT 경고) · 연결된 기기(경로 · 지연 · 주고받은 양).
+- 중계(TURN) 서버가 없어 양쪽 모두 대칭 NAT 이면 연결되지 않습니다 — 그럴 땐 Tailscale 이나 RemoteNow.
+- 명령줄: `PlayNow p2p on | off | code | new | run` (run = 창 없이 터널만).
+---
+- **Connect from outside (built-in VPN · P2P tunnel)** (home Settings › Remote › Built-in VPN (P2P), settings window › Remote · Display; off by default, warns when turned on): connects directly to the PlayNow app (Android 0.8.0+) over the internet without opening ports. Only signals sealed with the connection code's key go through a public MQTT server (broker.emqx.io, falling back to broker.hivemq.com); STUN, same-network and IPv6 candidates punch through both routers, and PlayNow Host's streaming ports travel in an AES-256-GCM tunnel. Video, sound and controls (UDP) are passed as they are (never resent, lowest latency); pairing, info and RTSP (TCP) go over a stream with resends. Only the Host's ports are reachable (47984 · 47989 · 48010 · 47998–48000 by default, following `port` in sunshine.conf); pairing with a PIN and device permissions still apply. Works while PlayNow is running.
+- **Connection code · QR**: a 24-letter code and a QR code (playnow://p2p). Scanning it with the phone camera opens PlayNow and links the code to this PC. "New connection code" makes the old code stop working.
+- **Find my PC**: a sealed note on the signalling server with the name, Host id, Tailscale address, the outside address (when UPnP is on and the router's outside IP is public) and the NAT type (removed when turned off). The phone tries same network → Tailscale → UPnP outside address → P2P tunnel, and is told when CGNAT / double NAT rules out a direct UPnP connection.
+- Status: signalling server, this PC's NAT type (symmetric NAT warning), connected devices (way, latency, traffic).
+- There is no relay (TURN) server: it cannot connect when both sides are behind a symmetric NAT — use Tailscale or RemoteNow there.
+- Command line: `PlayNow p2p on | off | code | new | run` (run = tunnel only, no window).
+
 ## 1.12.0 (2026-12-18) — 처음 설정 새로 · New first-time setup
 - **처음 설정을 새로 만들었습니다** (처음 켤 때 한 번, 홈 위에 패드로 고르는 7단계): ① 모양 (홈 스타일 · 다크 · 라이트 · 언어) ② 시작 (Windows 가 켜지면 · 재부팅 후 잠금 화면에서도 원격 접속 · 시작 설정 점검 — 관리자 권한이 필요한 것은 고를 때만 UAC) ③ 원격 (PlayNow Host · 기기 연결 · 기기 권한 · 원격이 연결되면 홈 열기 · UPnP 경고와 함께) ④ 컨트롤러 (데스크톱 마우스 · 게임 프로필 키 맵핑 · 가이드 버튼 · 진동 · 충돌 검사 · 키 맵핑) ⑤ 홈 (배경 음악 · 효과음 · 부팅 애니메이션 · 커서 숨기기) ⑥ 실험실 (원래 경고 창 그대로) ⑦ 끝 (요약).
 - 단계마다 다음 · 이전 · 건너뛰기. 기본값은 그대로라 아무것도 바꾸지 않고 넘기면 동작이 바뀌지 않습니다. 업데이트 뒤에는 다시 뜨지 않습니다.

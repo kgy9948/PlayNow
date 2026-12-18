@@ -14,7 +14,7 @@
     <ApplicationIcon>app.ico</ApplicationIcon>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
-    <Version>1.12.0</Version>
+    <Version>1.13.0</Version>
     <Product>PlayNow</Product>
     <Company>NAMU.LABS</Company>
     <AssemblyTitle>PlayNow</AssemblyTitle>
@@ -23,9 +23,11 @@
     <SatelliteResourceLanguages>ko</SatelliteResourceLanguages>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <PackageReference Include="QRCoder" Version="1.6.0" />
 
   </ItemGroup>
   <ItemGroup>

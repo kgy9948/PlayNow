@@ -600,6 +600,7 @@ namespace PlayNow
             f.Controls.Add(sc);
             LogonCard(f);
             UpnpCard(f);
+            P2pCard(f);
 
             var dc = new TCard("해상도", "원격 기기 화면과 같게 맞추면 글자가 선명하고 지연이 줄어듭니다.");
             var cur = Display.Current; var modes = _demo ? new List<Display.Mode> { cur } : Display.Modes().GroupBy(m => (m.W, m.H)).Select(g => g.OrderBy(m => Math.Abs(m.Hz - cur.Hz)).First()).ToList();
@@ -757,6 +758,43 @@ namespace PlayNow
             if (!_demo && (st == null || (DateTime.Now - st.At).TotalMinutes > 2)) Upnp.Refresh();
             Action upd = null; upd = () => { Upnp.Changed -= upd; if (!IsDisposed && !stat.IsDisposed) { stat.Text = Upnp.StatusText(Upnp.Last); } };
             if (!_demo) Upnp.Changed += upd;
+            f.Controls.Add(c);
+        }
+
+        // ── 자체 VPN (P2P) ──
+        void P2pCard(FlowLayoutPanel f)
+        {
+            var c = new TCard("밖에서 연결 (자체 VPN · P2P)", "포트를 열지 않고 인터넷 너머의 폰과 직접 연결합니다: 공개 중계(MQTT)로 봉한 신호만 주고받고 양쪽 공유기에 구멍을 뚫어 PlayNow Host 의 스트리밍을 암호화한 터널로 나릅니다. PlayNow 가 켜져 있는 동안 동작. 기본 꺼짐.");
+            var on = new TCheck("밖에서 연결 (P2P 터널) 켜기") { Checked = _demo || P2p.P2pHost.On };
+            on.CheckedChanged += (s, e) =>
+            {
+                if (_demo || on.Checked == P2p.P2pHost.On) return;
+                bool ok = on.Checked ? Dialogs.Confirm(this, I18n.T(P2p.P2pHost.Warning) + "\n\n" + I18n.T(P2p.P2pHost.Limits), "위험을 알고 켜기", "취소", true, I18n.T("⚠ 밖에서 연결 (P2P) 을 켤까요?"))
+                                     : Dialogs.Confirm(this, I18n.T("밖에서 터널로 연결할 수 없게 되고, 중계에 남겨 둔 '내 PC 찾기' 알림을 지웁니다. 코드는 그대로 둡니다."), "끄기");
+                if (ok) P2p.P2pHost.Set(on.Checked);
+                RefreshPage();
+            };
+            Full(c, on);
+            Full(c, L.Text(I18n.T(P2p.P2pHost.Limits), true, 900));
+            if (_demo || P2p.P2pHost.On)
+            {
+                var code = _demo ? "ABCD-EFGH-IJKL-MNOP-QRST-UVWX" : P2p.P2pHost.CodeText;
+                var pic = new PictureBox { Image = P2pUi.Qr(_demo ? "playnow://p2p?c=demo" : P2p.P2pHost.Link, T.Dpi(180)), SizeMode = PictureBoxSizeMode.AutoSize, BackColor = Color.White, Padding = new Padding(T.Dpi(8)) };
+                var copy = new TButton("코드 복사", BtnKind.Normal, ""); copy.Click += (s, e) => { try { Clipboard.SetText(code); } catch { } };
+                var renew = new TButton("새 코드", BtnKind.Normal, "");
+                renew.Click += (s, e) => { if (_demo || !Dialogs.Confirm(this, I18n.T("지금 코드를 넣어 둔 폰은 새 코드를 다시 넣어야 밖에서 연결할 수 있습니다."), "새 코드")) return; P2p.P2pHost.NewCode(); RefreshPage(); };
+                Row(c, "연결 코드", L.Row(L.Text(code), copy, renew));
+                Row(c, "QR", pic);
+                Full(c, L.Text(I18n.T("폰의 PlayNow 앱: PC 길게 누르기 › 밖에서 연결 (P2P) › 연결 코드. 또는 폰 카메라로 QR 을 찍으면 PlayNow 가 열립니다. 코드는 짝지은 내 기기에만 주세요."), true, 900));
+                var stat = L.Text(_demo ? I18n.T("기다리는 중") : P2p.P2pHost.StatusText());
+                Row(c, "상태", stat);
+                Row(c, "이 PC 의 NAT", L.Text(P2pUi.NatText(_demo ? "cone" : P2p.P2pHost.Nat)));
+                Row(c, "UPnP 직접 연결", L.Text(_demo ? I18n.T("UPnP 꺼짐") : P2p.P2pHost.UpnpNote(), true, 640));
+                var tun = _demo ? new List<string>() : P2p.P2pHost.Tunnels.Select(P2p.P2pHost.Describe).ToList();
+                if (tun.Count > 0) Row(c, "연결된 기기", L.Text(string.Join("\n", tun), true, 640));
+                Action upd = null; upd = () => { if (IsDisposed || stat.IsDisposed) { P2p.P2pHost.Changed -= upd; return; } stat.Text = P2p.P2pHost.StatusText(); };
+                if (!_demo) P2p.P2pHost.Changed += upd;
+            }
             f.Controls.Add(c);
         }
 

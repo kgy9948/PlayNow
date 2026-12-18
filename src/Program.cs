@@ -81,7 +81,7 @@ namespace PlayNow
                     Hub.Post = a => { try { if (!r.IsDisposed) r.BeginInvoke(a); } catch { } };
                     Hub.Start(new SendInputSink());
                     new Thread(PipeLoop) { IsBackground = true, Name = "pipe" }.Start();
-                    r.BeginInvoke(new Action(() => { Labs.Recover(); Ui.Init(); HostLink.StartWatch(); GameWatch.StartSteamWatch(); if (cmd != null && cmd != "show") Ui.Command(cmd); }));
+                    r.BeginInvoke(new Action(() => { Labs.Recover(); Ui.Init(); HostLink.StartWatch(); P2p.P2pHost.Start(); GameWatch.StartSteamWatch(); if (cmd != null && cmd != "show") Ui.Command(cmd); }));
                     Kit.RebuildRequested += () => r.BeginInvoke(new Action(Ui.Restyle));
                 }
                 return new MainForm();
@@ -134,6 +134,7 @@ namespace PlayNow
             {
                 switch (cmd)
                 {
+                    case "p2p": return P2p.P2pHost.Cli(a);
                     case "res":
                     {
                         if (a.Count == 0) { Cli.Out(Display.Current.ToString()); foreach (var m in Display.Modes()) Cli.Out("  " + m + (Display.DeviceHint(m.W, m.H) is string h && h.Length > 0 ? "   " + h : "")); return 0; }

@@ -693,6 +693,7 @@ namespace PlayNow
             };
             l.AddRange(LogonOpts(h));
             l.AddRange(UpnpOpts(h));
+            l.AddRange(P2pUi.Opts(h));
             var hosts = Remote.SunshineHosts().Where(x => x.name != "PlayNow Host").ToList();   // Host 에는 처음부터 PlayNow 앱이 있음
             foreach (var hh in hosts)
             {
