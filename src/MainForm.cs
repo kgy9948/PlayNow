@@ -592,6 +592,20 @@ namespace PlayNow
             };
             Full(xc, L.Row(xb));
             f.Controls.Add(xc);
+            var lab = new TCard("실험실", Labs.Warning);
+            foreach (var lb in Labs.All)
+            {
+                var it = lb;
+                var cb = new TCheck(it.Name + "  —  " + I18n.T(it.Desc)) { Checked = Labs.On(it.Id) };
+                cb.CheckedChanged += (s, e) =>
+                {
+                    if (_demo) return;
+                    if (cb.Checked && it.Risky && !Dialogs.Confirm(this, I18n.T(it.Desc) + "\n\n" + I18n.T(Labs.Warning), "켜기", "취소", true, I18n.T(it.Name))) { cb.Checked = false; return; }
+                    Labs.Set(it.Id, cb.Checked);
+                };
+                Full(lab, cb);
+            }
+            f.Controls.Add(lab);
             var c = new TCard("원격 플레이 최적화");
             var all = new TButton("권장 항목 한 번에 켜기", BtnKind.Primary, "");
             all.Click += (s, e) =>

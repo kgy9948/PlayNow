@@ -460,6 +460,16 @@ namespace PlayNow
             }},
             new Category { Name = T("원격"), Glyph = Style.IRemote, Build = h => RemoteOpts(h) },
             new Category { Name = T("성능 · 호환"), Glyph = Style.IStar, Build = h => TuneOpts(h) },
+            new Category { Name = T("실험실"), Glyph = Style.IStar, Build = h => new[] { new Opt { Label = T("⚠ 주의"), Sub = T(Labs.Warning), Run = () => { } } }
+                .Concat(Labs.All.Select(lb => new Opt
+                {
+                    Label = T(lb.Name), Sub = T(lb.Desc), Value = () => OnOff(Labs.On(lb.Id)),
+                    Change = d =>
+                    {
+                        if (!Labs.On(lb.Id) && lb.Risky) Confirm(h, T(lb.Name), T(lb.Desc) + "\n\n" + T(Labs.Warning), T("켜기"), () => Labs.Set(lb.Id, true));
+                        else Labs.Set(lb.Id, !Labs.On(lb.Id));
+                    },
+                })).ToList() },
             new Category { Name = T("일반"), Glyph = Style.ISettings, Build = h => new List<Opt>
             {
                 new Opt { Glyph = Style.ITheme, Label = T("테마"), Sub = T("다크 · 라이트 · 크로스 · 메트로 · 하이브리드 · 컴팩트"), Value = () => HomeThemeName(CurrentHomeTheme()), Change = d => { int i = Array.IndexOf(HomeThemes, CurrentHomeTheme()); SetHomeTheme(HomeThemes[(i + d + HomeThemes.Length) % HomeThemes.Length]); Ui.Restyle(); } },

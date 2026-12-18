@@ -163,6 +163,15 @@ namespace PlayNow
             Style.KindOverride = null;
         }
 
+        protected override string FocusLabel()
+        {
+            if (Selected is Game gm) return gm.Name;
+            if (_tab == 2) return _setPane == 0 ? _cats.Current?.Label : _opts.Current?.Label;
+            if (_tab == 0 && K == "playnow") return _row == 0 ? T("모든 게임") : _quick[Math.Min(_col1, _quick.Count - 1)].label;
+            if (_tab == 0 && K == "cross") { var it = XItemsCached(_xCat); return XIdx < it.Count ? it[XIdx].label : null; }
+            return null;
+        }
+
         public void Refit() => Refit(false);
         public void Refit(bool force)
         {

@@ -48,6 +48,7 @@ namespace PlayNow
             var until = DateTime.Now.AddMinutes(3);
             while (!running()) { if (gen != _gen || DateTime.Now > until) return; Thread.Sleep(2000); }
             Kit.Log("게임 감시: " + name + " 실행됨");
+            Labs.GameStarted();
             // 꺼지기를 기다림 (재시작 · 실행기 전환은 6초 안에 다시 켜지면 같은 게임)
             int gone = 0;
             while (gen == _gen)
@@ -59,6 +60,7 @@ namespace PlayNow
             if (gen != _gen) return;
             if (steamId > 0) _ownedSteamApp = 0;
             Kit.Log("게임 감시: " + name + " 끝남");
+            Labs.GameEnded();
             Ended("playnow");
         }
 

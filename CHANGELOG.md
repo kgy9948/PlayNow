@@ -1,5 +1,14 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.7.0 (2026-12-18) — 실험실 · Labs
+- **실험실** (홈 설정 › 실험실, 설정 창 › 성능 · 호환): 불안정하거나 바뀔 수 있는 기능, 모두 기본 꺼짐.
+  - 🧪 게임 중 최고 성능 전원 — PlayNow 에서 연 게임이 켜져 있는 동안만 얼티밋 · 고성능 전원, 끝나면 원래대로
+  - 🧪 게임 중 알림 끄기 — 게임 동안 Windows 알림 배너를 끄고 끝나면 원래대로 (켤 때 한 번 더 확인)
+  - 🧪 고른 항목 읽어 주기 — 홈 · 메뉴에서 고른 게임 · 메뉴 이름을 Windows 음성으로
+  - 🧪 움직일 때 짧은 진동 — 홈 · 메뉴에서 움직일 때마다 컨트롤러가 살짝 떨림
+---
+- Labs (home Settings › Labs, settings window › Performance): experimental features, all off by default — top performance power while gaming, notifications off while gaming, read the focused item aloud, short rumble when moving.
+
 ## 1.6.1 (2026-12-18) — 더 부드러운 화면 · Smoother screens
 - **프레임이 고르게**: 화면 갱신 (vsync) 몇 번마다 한 프레임인지를 정해 늘 같은 간격으로 그림. 프레임 제한이 주사율을 나누어떨어지지 않으면 (144Hz 에 120fps) 생기던 툭툭 끊김 해결, 그리기가 늦은 PC 에서는 들쑥날쑥 대신 한 단계 낮춰 고르게.
 - 크로스 테마 'PC' 분류에서 프레임마다 열린 창 · 볼륨을 다시 읽어 느려지던 문제 수정, 물결 배경도 고른 간격으로.

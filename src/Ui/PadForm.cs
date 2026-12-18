@@ -290,6 +290,8 @@ namespace PlayNow
 
         protected abstract void DrawBase(Graphics g);
         protected abstract void PadBase(Pad b, bool repeat);
+        /// <summary>지금 고른 것의 이름 (실험실 › 읽어 주기)</summary>
+        protected virtual string FocusLabel() => null;
         /// <summary>움직이는 중이면 true (계속 다시 그림)</summary>
         protected virtual bool AnimTick() => false;
         protected virtual void ClickBase(Point p) { }
@@ -298,8 +300,10 @@ namespace PlayNow
         {
             if (!Visible) return;
             Sfx.Pad(b, repeat);
+            Labs.Moved(b, repeat);
             var top = TopLayer;
             if (top != null) top.Pad(b, repeat); else PadBase(b, repeat);
+            Labs.Speak(top is Sheet sh ? sh.List.Current?.Label : FocusLabel());
             Invalidate();
         }
 

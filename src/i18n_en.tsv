@@ -658,3 +658,14 @@ PlayNow 종료	Quit PlayNow
 최근	Recent
 연결을 끊지 못했습니다 (PlayNow Host 0.1.6 이상 필요)	Couldn't disconnect (needs PlayNow Host 0.1.6 or later)
 PC	PC
+실험실	Labs
+⚠ 주의	⚠ Note
+실험 기능은 불안정하거나 예고 없이 바뀌거나 빠질 수 있습니다. 문제가 생기면 끄세요.	Experimental features can be unstable and may change or disappear without notice. Turn them off if something goes wrong.
+🧪 게임 중 최고 성능 전원	🧪 Top performance power while gaming
+PlayNow 에서 연 게임이 켜져 있는 동안만 얼티밋 · 고성능 전원, 끝나면 원래대로	Ultimate / High performance power only while a game started from PlayNow runs, then back
+🧪 게임 중 알림 끄기	🧪 Notifications off while gaming
+게임이 켜져 있는 동안 Windows 알림 배너를 끄고, 끝나면 원래대로	Turns Windows notification banners off while a game runs, then back on
+🧪 고른 항목 읽어 주기	🧪 Read the focused item aloud
+홈 · 메뉴에서 고른 게임 · 메뉴 이름을 소리 내어 읽음 (Windows 음성)	Reads the focused game or menu name aloud on the home and in menus (Windows voice)
+🧪 움직일 때 짧은 진동	🧪 Short rumble when moving
+홈 · 메뉴에서 위아래 · 좌우로 움직일 때마다 컨트롤러가 살짝 떨림	The controller gives a light buzz each time you move on the home and in menus
