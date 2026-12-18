@@ -143,7 +143,7 @@ namespace PlayNow
         /// <summary>개발용: 테마별 홈을 그림 파일로 (화면에 띄우지 않음) — PlayNow.exe --shot-home 폴더</summary>
         public static void ShotKinds(string dir, int w, int h)
         {
-            foreach (var kind in new[] { "playnow", "cross", "metro", "hybrid", "compact" })
+            foreach (var kind in new[] { "playnow", "cross", "metro", "hybrid", "compact", "spotlight" })
                 foreach (var tab in new[] { 0, 1 })
                 {
                     Style.KindOverride = kind;
@@ -206,7 +206,7 @@ namespace PlayNow
             _quick.Add(("sound", Style.IVolume, T("소리")));
             _quick.Add(("mapping", Style.IMouse, T("키 맵핑")));
             _quick.Add(("remote", Style.IRemote, T("원격")));
-            _quick.Add(("disconnect", Style.IClose, T("연결 끊기")));
+            _quick.Add(("disconnect", Style.IUnlink, T("연결 끊기")));
             _quick.Add(("settings", Style.ISettings, T("설정")));
             _quick.Add(("power", Style.IPower, T("전원")));
             _quick.Add(("exit", Style.IClose, T("PlayNow 종료")));

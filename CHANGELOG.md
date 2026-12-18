@@ -1,5 +1,18 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.8.0 (2026-12-18) — 스포트라이트 테마 · 새 효과음 · Spotlight theme, new sounds
+- **새 홈 테마 '스포트라이트'**: 위에 작은 기능 줄, 고른 칸이 커지는 가로 게임 줄, 아래 게임 정보와 Ⓐ 시작 · Ⓧ 옵션 버튼. 진한 파란 배경.
+- **효과음 전부 교체**: 테마별 7종(움직임 · 고르기 · 뒤로 · 켜고 끄기 · 실행 · 오류 · 시작)을 Pixabay 효과음으로 바꿨습니다. 출처는 SOUNDS.md.
+- **이름 정리**: 다른 회사 상표가 들어간 이름을 일반 이름으로 바꿨습니다 (게임 종료 동작 · 홈 테마 · 컨트롤러 이름 등).
+- **아이콘 정가운데**: 아이콘이 칸 안에서 위 · 왼쪽으로 1~3px 치우쳐 보이던 것을 모양 기준으로 정가운데에 그리도록 고쳤습니다. '연결 끊기'는 'PlayNow 종료'와 다른 아이콘을 씁니다.
+- **업데이트 확인**: 사이트의 releases.json 을 먼저 읽어 GitHub 요청 한도(403)에 덜 걸립니다.
+---
+- New home theme "Spotlight": a small function row on top, a horizontal game row whose focused tile grows, and game info with Start / Options below.
+- All UI sounds replaced with Pixabay sound effects (see SOUNDS.md).
+- Names that used other companies' trademarks were changed to plain names.
+- Icons are now drawn exactly centred in their boxes (they sat 1–3 px up and left). "Disconnect" no longer shares the "Quit PlayNow" icon.
+- Update checks read the site's releases.json first, so they hit GitHub's rate limit (403) less often.
+
 ## 1.7.0 (2026-12-18) — 실험실 · Labs
 - **실험실** (홈 설정 › 실험실, 설정 창 › 성능 · 호환): 불안정하거나 바뀔 수 있는 기능, 모두 기본 꺼짐.
   - 🧪 게임 중 최고 성능 전원 — PlayNow 에서 연 게임이 켜져 있는 동안만 얼티밋 · 고성능 전원, 끝나면 원래대로

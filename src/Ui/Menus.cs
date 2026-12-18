@@ -403,7 +403,7 @@ namespace PlayNow
                 new Opt { Label = T("마우스 빠르기"), Level = () => (int)((Mapper.Speed - 200) / 38), Value = () => ((int)Mapper.Speed).ToString(), Change = d => Mapper.Speed = Math.Max(200, Math.Min(4000, Mapper.Speed + d * 100)) },
                 new Opt { Label = T("스크롤 빠르기"), Level = () => (int)(Mapper.ScrollSpeed * 2.5), Value = () => ((int)Mapper.ScrollSpeed).ToString(), Change = d => Mapper.ScrollSpeed = Math.Max(2, Math.Min(40, Mapper.ScrollSpeed + d)) },
                 new Opt { Label = T("데드존"), Level = () => (int)(Mapper.Deadzone * 250), Value = () => ((int)Math.Round(Mapper.Deadzone * 100)) + "%", Change = d => Mapper.Deadzone = Math.Max(0.05, Math.Min(0.4, Mapper.Deadzone + d * 0.01)) },
-                new Opt { Label = T("가이드(Xbox) 버튼 쓰기"), Sub = T("Steam 이 가이드 버튼을 가져가면 끄고 Back + Start 를 쓰세요"), Value = () => OnOff(Hub.GuideButton), Change = d => Hub.GuideButton = !Hub.GuideButton },
+                new Opt { Label = T("가이드 버튼 쓰기"), Sub = T("Steam 이 가이드 버튼을 가져가면 끄고 Back + Start 를 쓰세요"), Value = () => OnOff(Hub.GuideButton), Change = d => Hub.GuideButton = !Hub.GuideButton },
                 new Opt { Label = T("진동"), Value = () => OnOff(Hub.RumbleOn), Change = d => Hub.RumbleOn = !Hub.RumbleOn },
                 Opt.H(T("단축 조합")),
                 new Opt { Label = T("가이드 짧게 · Back + Start"), Value = () => T("가이드 메뉴"), Run = () => { } },
@@ -472,7 +472,7 @@ namespace PlayNow
                 })).ToList() },
             new Category { Name = T("일반"), Glyph = Style.ISettings, Build = h => new List<Opt>
             {
-                new Opt { Glyph = Style.ITheme, Label = T("테마"), Sub = T("다크 · 라이트 · 크로스 · 메트로 · 하이브리드 · 컴팩트"), Value = () => HomeThemeName(CurrentHomeTheme()), Change = d => { int i = Array.IndexOf(HomeThemes, CurrentHomeTheme()); SetHomeTheme(HomeThemes[(i + d + HomeThemes.Length) % HomeThemes.Length]); Ui.Restyle(); } },
+                new Opt { Glyph = Style.ITheme, Label = T("테마"), Sub = T("다크 · 라이트 · 크로스 · 메트로 · 하이브리드 · 컴팩트 · 스포트라이트"), Value = () => HomeThemeName(CurrentHomeTheme()), Change = d => { int i = Array.IndexOf(HomeThemes, CurrentHomeTheme()); SetHomeTheme(HomeThemes[(i + d + HomeThemes.Length) % HomeThemes.Length]); Ui.Restyle(); } },
                 new Opt { Label = T("다크 · 라이트"), Sub = T("크로스 · 메트로 · 하이브리드 · 컴팩트에도 적용"), Value = () => ThemeName(Kit.Get("theme", "auto")), Change = d => { var ch = new[] { "auto", "light", "dark" }; int i = Array.IndexOf(ch, Kit.Get("theme", "auto")); Kit.Set("theme", ch[(i + d + 3) % 3]); Kit.ApplyTheme(); Ui.Restyle(); } },
                 new Opt { Label = T("부팅 애니메이션"), Sub = T("홈을 처음 열 때 테마별 애니메이션"), Value = () => OnOff(Style.BootAnim), Change = d => Style.BootAnim = !Style.BootAnim },
                 new Opt { Label = T("부팅 애니메이션 미리 보기"), Run = () => BootIntro.Play(true) },
@@ -626,7 +626,7 @@ namespace PlayNow
             return l;
         }
 
-        public static readonly string[] HomeThemes = { "dark", "light", "auto", "cross", "metro", "hybrid", "compact" };
+        public static readonly string[] HomeThemes = { "dark", "light", "auto", "cross", "metro", "hybrid", "compact", "spotlight" };
         public static string CurrentHomeTheme() { var k = Style.HomeKind; return k == "playnow" ? Kit.Get("theme", "auto") : k; }
         public static void SetHomeTheme(string v)
         {
@@ -641,6 +641,7 @@ namespace PlayNow
                 case "metro": return T("메트로");
                 case "hybrid": return T("하이브리드");
                 case "compact": return T("컴팩트");
+                case "spotlight": return T("스포트라이트");
                 default: return ThemeName(k);
             }
         }

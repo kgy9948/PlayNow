@@ -71,6 +71,11 @@ namespace PlayNow
                     if (Dark) { Bg1 = Color.FromArgb(0x16, 0x1A, 0x22); Bg2 = Color.FromArgb(0x0E, 0x11, 0x17); Surface = Color.FromArgb(0x23, 0x29, 0x35); Surface2 = Color.FromArgb(0x2D, 0x34, 0x42); }
                     else { Bg1 = Color.FromArgb(0xEE, 0xF1, 0xF6); Bg2 = Color.FromArgb(0xDD, 0xE2, 0xEA); Accent = Color.FromArgb(0x1F, 0x6F, 0xD0); }
                     break;
+                case "spotlight": // 깊은 남색 · 하늘색, 고른 칸이 크게
+                    Radius = 6; Accent = Color.FromArgb(0x39, 0xA0, 0xFF); Accent2 = Color.FromArgb(0x7C, 0xC4, 0xFF);
+                    if (Dark) { Bg1 = Color.FromArgb(0x06, 0x1A, 0x3D); Bg2 = Color.FromArgb(0x00, 0x0C, 0x24); Surface = Color.FromArgb(0x16, 0x2C, 0x55); Surface2 = Color.FromArgb(0x22, 0x3C, 0x6E); }
+                    else { Bg1 = Color.FromArgb(0xE6, 0xEF, 0xFB); Bg2 = Color.FromArgb(0xC9, 0xDA, 0xF3); Accent = Color.FromArgb(0x15, 0x6E, 0xD6); }
+                    break;
                 default: Kind = "playnow"; break;
             }
             var fams = new InstalledFontCollection().Families.Select(f => f.Name).ToList();
@@ -173,10 +178,34 @@ namespace PlayNow
             }
         }
 
-        public void Icon(Graphics g, string glyph, float px, Color c, RectangleF r) => Str(g, glyph, Icon(px), c, r, Center);
+        /// <summary>아이콘을 글꼴 줄 높이가 아니라 모양의 실제 경계로 정가운데에 그림 (경로는 글리프 · 크기별 캐시)</summary>
+        public void Icon(Graphics g, string glyph, float px, Color c, RectangleF r)
+        {
+            if (string.IsNullOrEmpty(glyph)) return;
+            var f = Icon(px);
+            float em = f.SizeInPoints * g.DpiY / 72f;
+            string k = glyph + "|" + em.ToString("0.0");
+            if (!_iconPaths.TryGetValue(k, out var path))
+            {
+                path = new GraphicsPath();
+                try { path.AddString(glyph, f.FontFamily, (int)f.Style, em, PointF.Empty, StringFormat.GenericTypographic); } catch { }
+                var bb = path.GetBounds();
+                if (bb.Width <= 0 || bb.Height <= 0) { path.Dispose(); path = null; }
+                else using (var m = new Matrix()) { m.Translate(-(bb.X + bb.Width / 2f), -(bb.Y + bb.Height / 2f)); path.Transform(m); }
+                if (_iconPaths.Count > 400) { foreach (var v in _iconPaths.Values) v?.Dispose(); _iconPaths.Clear(); }
+                _iconPaths[k] = path;
+            }
+            if (path == null) { Str(g, glyph, f, c, r, Center); return; }
+            var st = g.Save();
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.TranslateTransform((float)Math.Round(r.X + r.Width / 2f), (float)Math.Round(r.Y + r.Height / 2f));
+            using (var b = new SolidBrush(c)) g.FillPath(b, path);
+            g.Restore(st);
+        }
+        readonly Dictionary<string, GraphicsPath> _iconPaths = new Dictionary<string, GraphicsPath>();
 
         // Segoe MDL2 / Fluent 아이콘
-        public const string IHome = "", IKeyboard = "", ITask = "", IDisplay = "", IVolume = "", IMute = "", IGame = "",
+        public const string IUnlink = "\uE8CD", IHome = "", IKeyboard = "", ITask = "", IDisplay = "", IVolume = "", IMute = "", IGame = "",
             ISettings = "", IPower = "", ILibrary = "", IFolder = "", IGlobe = "", IAdd = "", IClose = "",
             IMouse = "", IBright = "", ILock = "", ISleep = "", IRestart = "", ISignOut = "", ICamera = "",
             IInfo = "", IRemote = "", IBattery = "", ILang = "", ITheme = "", ICheck = "", IRight = "", ILeft = "",

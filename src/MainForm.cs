@@ -285,7 +285,7 @@ namespace PlayNow
         void BuildGames(FlowLayoutPanel f)
         {
             Header(f, "게임", "켠 스토어의 게임은 저절로 보입니다 (기본은 Steam 만). 다른 게임 · 에뮬레이터 · 앱은 실행 파일을 추가하세요. 최근에 한 게임이 홈 앞쪽에 옵니다.");
-            var endc = new TCard("게임이 끝나면", "PlayNow 홈 · Steam 빅 픽처 · Xbox 모드로 돌아가기, 스트리밍 연결 끊기, 아무것도 안 함. 기억하기 = 게임을 연 곳으로.");
+            var endc = new TCard("게임이 끝나면", "PlayNow 홈 · Steam 전체 화면 · Windows 전체 화면 게임 모드로 돌아가기, 스트리밍 연결 끊기, 아무것도 안 함. 기억하기 = 게임을 연 곳으로.");
             var endPick = new TCombo(360, GameWatch.Actions.Select(a => (object)GameWatch.Name(a)).ToArray()) { SelectedIndex = Array.IndexOf(GameWatch.Actions, GameWatch.Action) };
             endPick.SelectedIndexChanged += (s, e) => { if (!_demo) GameWatch.Action = GameWatch.Actions[Math.Max(0, endPick.SelectedIndex)]; };
             Row(endc, "할 일", endPick);
@@ -676,7 +676,7 @@ namespace PlayNow
                 upd.Click += (s, e) => { var err = Boot.SetMode("logon") ?? Boot.SetMode("service"); if (err != null) Dialogs.Error(this, err); RefreshPage(); };
                 Row(c, "서비스가 예전 버전입니다", upd);
             }
-            var gb = new TCheck("가이드(Xbox) 버튼 쓰기 — Steam 이 가져가면 끄고 Back + Start 를 쓰세요") { Checked = Hub.GuideButton };
+            var gb = new TCheck("가이드 버튼 쓰기 — Steam 이 가져가면 끄고 Back + Start 를 쓰세요") { Checked = Hub.GuideButton };
             gb.CheckedChanged += (s, e) => { if (!_demo) Hub.GuideButton = gb.Checked; };
             Full(c, gb);
             var rum = new TCheck("가이드를 열 때 진동") { Checked = Hub.RumbleOn };

@@ -22,7 +22,7 @@ namespace PlayNow
             set => Kit.Set("game.end", value);
         }
         public static string Name(string a) =>
-            a == "playnow" ? I18n.T("PlayNow 홈으로") : a == "steam" ? I18n.T("Steam 빅 픽처로") : a == "xbox" ? I18n.T("Xbox 모드로")
+            a == "playnow" ? I18n.T("PlayNow 홈으로") : a == "steam" ? I18n.T("Steam 전체 화면으로") : a == "xbox" ? I18n.T("Windows 전체 화면 게임 모드로")
             : a == "disconnect" ? I18n.T("연결 끊기 (스트리밍 중일 때)") : a == "none" ? I18n.T("아무것도 안 함") : I18n.T("게임을 연 곳으로 (기억하기)");
 
         static int _gen;              // 새 게임을 열면 이전 감시는 그만

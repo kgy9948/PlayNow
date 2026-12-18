@@ -28,6 +28,7 @@ namespace PlayNow
                 case "metro": return HubGame(_hubIdx);
                 case "hybrid": return _shRow == 0 && _shIdx < Recent.Count ? Recent[_shIdx] : null;
                 case "compact": return CompactGame();
+                case "spotlight": return _spRow == 1 && _spIdx < Recent.Count ? Recent[_spIdx] : null;
             }
             return null;
         }
@@ -51,6 +52,7 @@ namespace PlayNow
                 case "metro": PadHub(b, repeat); return true;
                 case "hybrid": PadShelf(b, repeat); return true;
                 case "compact": PadCompact(b, repeat); return true;
+                case "spotlight": PadSpot(b, repeat); return true;
             }
             return false;
         }
@@ -63,6 +65,7 @@ namespace PlayNow
                 case "metro": DrawHub(g, R); return true;
                 case "hybrid": DrawShelf(g, R); return true;
                 case "compact": DrawCompact(g, R); return true;
+                case "spotlight": DrawSpot(g, R); return true;
             }
             return false;
         }
@@ -191,6 +194,8 @@ namespace PlayNow
             E(ref _hubScroll, _hubScrollTo, 0.38f, 0.5f);
             E(ref _shScroll, _shScrollTo, 0.38f, 0.5f);
             E(ref _cScrollY, _cScrollYTo, 0.38f, 0.5f);
+            E(ref _spScroll, _spScrollTo, 0.38f, 0.5f);
+            E(ref _spGrow, 1f, 0.3f, 0.004f);
             return a;
         }
 
@@ -334,6 +339,84 @@ namespace PlayNow
                 St.Icon(g, btn[i].glyph, 38, f ? St.Accent : St.Text, r);
                 if (f) St.Str(g, btn[i].label, St.F(22, true), St.Text, new RectangleF(r.X - St.P(80), r.Bottom + St.P(10), d + St.P(160), St.P(34)), Style.Center);
             }
+        }
+
+        // ═════════════ spotlight: 위 작은 기능 줄 + 가로 칸 줄 (고른 칸이 크게) + 아래 정보 · 버튼 ═════════════
+        int _spRow = 1, _spIdx, _spFn; float _spScroll, _spScrollTo, _spGrow = 1f;
+        List<(string id, string glyph, string label)> SpotFns() => _quick.Where(q => q.id != "desktop").ToList();
+        int SpotCount => Recent.Count + 1;   // + 라이브러리
+
+        void PadSpot(Pad b, bool repeat)
+        {
+            var fn = SpotFns();
+            int before = _spIdx;
+            switch (b)
+            {
+                case Pad.Left: if (_spRow == 1) _spIdx = Math.Max(0, _spIdx - 1); else _spFn = Math.Max(0, _spFn - 1); break;
+                case Pad.Right: if (_spRow == 1) _spIdx = Math.Min(SpotCount - 1, _spIdx + 1); else _spFn = Math.Min(fn.Count - 1, _spFn + 1); break;
+                case Pad.Up: _spRow = 0; break;
+                case Pad.Down: _spRow = 1; break;
+                case Pad.A: if (repeat) return; if (_spRow == 1) { if (_spIdx < Recent.Count) Play(Recent[_spIdx]); else _tab = 1; } else Quick(fn[_spFn].id); break;
+                case Pad.X: if (!repeat && _spRow == 1 && _spIdx < Recent.Count) GameMenu(Recent[_spIdx]); break;
+                case Pad.Y: if (!repeat) { Reload(true); Toast(T("게임 목록을 새로 읽었습니다")); } break;
+                case Pad.B: if (!repeat) Menus.Power(this, true); break;
+            }
+            if (_spIdx != before) _spGrow = 0.8f;   // 새로 고른 칸이 살짝 커지며 나타남
+        }
+
+        void DrawSpot(Graphics g, Rectangle R)
+        {
+            float left = St.P(80);
+            // 위: 작은 기능 아이콘 줄
+            var fn = SpotFns();
+            float fs = St.P(64), fg = St.P(22), fy = St.P(120);
+            for (int i = 0; i < fn.Count; i++)
+            {
+                var r = new RectangleF(left + i * (fs + fg), fy, fs, fs);
+                bool f = _spRow == 0 && _spFn == i; int ii = i;
+                _hits.Add((r, () => { _spRow = 0; _spFn = ii; Quick(fn[ii].id); }));
+                St.Fill(g, r, f ? St.Surface2 : Color.FromArgb(St.Dark ? 120 : 170, St.Surface), 12);
+                if (f) St.FocusRing(g, r, 12);
+                St.Icon(g, fn[i].glyph, 28, f ? St.Accent : St.Text, r);
+            }
+            if (_spRow == 0) St.Str(g, fn[_spFn].label, St.F(24, true), St.Text, new RectangleF(left, fy + fs + St.P(8), St.P(700), St.P(40)));
+            // 가운데: 가로 칸 줄 — 고른 칸이 크게
+            float ty = St.P(260), sq = St.P(200), big = St.P(300), gap = St.P(20);
+            float fx = _spIdx * (sq + gap);
+            float view = R.Width - left * 2 - big;
+            if (fx - _spScrollTo > view) _spScrollTo = fx - view;
+            if (fx - _spScrollTo < 0) _spScrollTo = fx;
+            var st = g.Save(); g.SetClip(new RectangleF(0, ty - St.P(20), R.Width, big + St.P(40)));
+            float x = left - _spScroll;
+            for (int i = 0; i < SpotCount; i++)
+            {
+                bool sel = _spRow == 1 && _spIdx == i;
+                float w = sel ? sq + (big - sq) * _spGrow : sq;
+                var r = new RectangleF(x, ty + (sel ? 0 : (big - sq) * 0.5f), w, w);
+                x += w + gap;
+                if (r.Right < 0 || r.X > R.Width) continue;
+                int ii = i;
+                _hits.Add((r, () => { _spRow = 1; if (_spIdx == ii) PadSpot(Pad.A, false); else _spIdx = ii; }));
+                if (i < Recent.Count) DrawTile(g, r, Recent[i], sel, sel);
+                else DrawIconTile(g, r, Style.ILibrary, T("라이브러리"), sel, I18n.F("게임 {0}개", _games.Count));
+            }
+            g.Restore(st);
+            // 아래: 고른 게임 정보 + 버튼
+            if (_spRow != 1) return;
+            float iy = ty + big + St.P(50);
+            if (_spIdx < Recent.Count)
+            {
+                var gm = Recent[_spIdx];
+                St.Str(g, gm.Name, St.F(46, true), St.Text, new RectangleF(left, iy, R.Width - left * 2, St.P(64)));
+                string sub = SourceName(gm) + (gm.Played > DateTime.MinValue ? "  ·  " + I18n.F("최근 플레이 {0}", I18n.T(Kit.Ago(gm.Played))) : "");
+                St.Str(g, sub, St.F(24), St.Sub, new RectangleF(left, iy + St.P(64), R.Width - left * 2, St.P(40)));
+                var b1 = new RectangleF(left, iy + St.P(124), St.P(220), St.P(64));
+                var b2 = new RectangleF(b1.Right + St.P(18), b1.Y, St.P(220), St.P(64));
+                St.Fill(g, b1, St.Accent, 10); St.Str(g, "Ⓐ  " + T("시작"), St.F(26, true), Color.White, b1, Style.Center);
+                St.Fill(g, b2, Color.FromArgb(St.Dark ? 150 : 190, St.Surface), 10); St.Str(g, "Ⓧ  " + T("옵션"), St.F(26, true), St.Text, b2, Style.Center);
+                _hits.Add((b1, () => Play(gm))); _hits.Add((b2, () => GameMenu(gm)));
+            }
+            else St.Str(g, T("라이브러리"), St.F(46, true), St.Text, new RectangleF(left, iy, R.Width - left * 2, St.P(64)));
         }
 
         // ═════════════ compact: 왼쪽 메뉴 줄 + 최근 줄 + 촘촘한 칸 ═════════════

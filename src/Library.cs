@@ -84,7 +84,7 @@ namespace PlayNow
                 new Game { Id = "app:explorer", Name = I18n.T("파일 탐색기"), Source = "app", Launch = "explorer.exe", Exe = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe") },
                 new Game { Id = "app:browser", Name = I18n.T("웹 브라우저"), Source = "app", Launch = "https://www.google.com" },
             };
-            if (SteamPath() is string sp) l.Add(new Game { Id = "app:bigpicture", Name = I18n.T("Steam 빅 픽처"), Source = "app", Launch = "steam://open/bigpicture", Exe = Path.Combine(sp, "steam.exe") });
+            if (SteamPath() is string sp) l.Add(new Game { Id = "app:bigpicture", Name = I18n.T("Steam 전체 화면"), Source = "app", Launch = "steam://open/bigpicture", Exe = Path.Combine(sp, "steam.exe") });
             return l;
         }
 
