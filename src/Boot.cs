@@ -7,6 +7,7 @@
 //   보통 데스크톱으로 돌아오면 lockui 를 끝낸다 (로그인한 사용자의 PlayNow 가 이어받음).
 //   서비스용 exe 는 관리자만 쓸 수 있는 ProgramData\NAMU.LABS\PlayNow\bin 에 복사해서 쓴다 (권한 상승 막기).
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.Diagnostics;
@@ -39,8 +40,8 @@ namespace PlayNow
         {
             get
             {
-                bool run = RunKey, task = TaskExists, svc = ServiceInstalled;
-                return svc ? "service" : task ? "admin" : run ? "logon" : "off";
+                // 짧게 끊음: 서비스가 있으면 schtasks 를 부르지 않음 (작업 확인은 프로세스를 띄워 느림)
+                return ServiceInstalled ? "service" : TaskExists ? "admin" : RunKey ? "logon" : "off";
             }
         }
         public static string ModeName(string m) => m == "service" ? T("서비스 (부팅부터 · 잠금 화면에서도)") : m == "admin" ? T("관리자 권한으로 자동 실행") : m == "logon" ? T("로그인하면 자동 실행") : T("실행 안 함");
@@ -77,6 +78,157 @@ namespace PlayNow
                 return null;
             }
             catch (Exception ex) { Kit.Log("실행 방식 바꾸기 실패: " + ex); return ex.Message; }
+        }
+
+        // ══ 시작 설정 점검 · 복구 ══
+        //  서비스 · 작업 · 자동 실행(Run) 이 없는 파일이나 예전 · 다른 PlayNow 를 가리키면 부팅 때 조용히 실패함 → 알리고 '복구 (UAC)'
+        public sealed class Health
+        {
+            public string Mode = "off", MyVersion = "";
+            public bool SvcInstalled, SvcRunning, SvcExeExists; public string SvcExe = "", SvcVersion = "", SvcStart = "";
+            public bool Task, TaskExeExists; public string TaskExe = "";
+            public bool Run, RunExeExists, RunIsMe; public string RunExe = "";
+            public List<string> Problems = new List<string>(), Notes = new List<string>();
+            /// <summary>복구 (다시 등록) 로 고칠 수 있는 문제가 있음</summary>
+            public bool Broken => Problems.Count > 0;
+            public DateTime At;
+        }
+        static Health _health; static int _healthBusy;
+        /// <summary>마지막 점검 결과 (없으면 null). 점검은 Check · CheckAsync 로</summary>
+        public static Health LastHealth => _health;
+        public static event Action HealthChanged;
+        /// <summary>뒤에서 점검 (schtasks 를 띄우므로 UI 스레드에서 부르지 않음)</summary>
+        public static void CheckAsync()
+        {
+            if (Interlocked.Exchange(ref _healthBusy, 1) == 1) return;
+            new Thread(() => { try { Check(); Hub.Post(() => HealthChanged?.Invoke()); } catch { } finally { Interlocked.Exchange(ref _healthBusy, 0); } }) { IsBackground = true, Name = "boot-check" }.Start();
+        }
+
+        static string Ver(string exe) { try { return FileVersionInfo.GetVersionInfo(exe).FileVersion ?? ""; } catch { return ""; } }
+        static int CmpVer(string a, string b) { Version x, y; return Version.TryParse(a, out x) && Version.TryParse(b, out y) ? x.CompareTo(y) : string.CompareOrdinal(a, b); }
+        /// <summary>"C:\x\a.exe" --service → C:\x\a.exe</summary>
+        static string ExeIn(string cmd)
+        {
+            if (string.IsNullOrWhiteSpace(cmd)) return "";
+            cmd = Environment.ExpandEnvironmentVariables(cmd.Trim());
+            if (cmd.StartsWith("\"")) { int q = cmd.IndexOf('"', 1); return q > 0 ? cmd.Substring(1, q - 1) : cmd.Trim('"'); }
+            int e = cmd.IndexOf(".exe", StringComparison.OrdinalIgnoreCase); return e > 0 ? cmd.Substring(0, e + 4) : cmd;
+        }
+        static bool Same(string a, string b) { try { return string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), StringComparison.OrdinalIgnoreCase); } catch { return false; } }
+
+        /// <summary>시작 설정 점검 (읽기만). 몇십 ms ~ 수백 ms (schtasks)</summary>
+        public static Health Check()
+        {
+            var h = new Health { MyVersion = Ver(Kit.ExePath), At = DateTime.Now };
+            try
+            {
+                using (var k = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\" + ServiceName))
+                    if (k != null)
+                    {
+                        h.SvcInstalled = true;
+                        h.SvcExe = ExeIn(k.GetValue("ImagePath") as string);
+                        int st = k.GetValue("Start") is int i ? i : -1;
+                        h.SvcStart = st == 2 ? "auto" : st == 3 ? "manual" : st == 4 ? "disabled" : st.ToString();
+                    }
+            }
+            catch { }
+            if (h.SvcInstalled)
+            {
+                h.SvcRunning = ServiceRunning;
+                h.SvcExeExists = File.Exists(h.SvcExe);
+                if (h.SvcExeExists) h.SvcVersion = Ver(h.SvcExe);
+            }
+            h.Task = !h.SvcInstalled && TaskExists;   // 서비스 방식이면 작업은 없음 (schtasks 를 아낌)
+            if (h.Task && Kit.Run("schtasks.exe", "/Query /TN \"" + TaskName + "\" /XML", out var xml, 15000) == 0)
+            {
+                var m = System.Text.RegularExpressions.Regex.Match(xml ?? "", "<Command>([^<]+)</Command>");
+                if (m.Success) { h.TaskExe = ExeIn(System.Net.WebUtility.HtmlDecode(m.Groups[1].Value)); h.TaskExeExists = File.Exists(h.TaskExe); }
+            }
+            try
+            {
+                using (var k = Registry.CurrentUser.OpenSubKey(RunPath))
+                {
+                    var v = k?.GetValue("PlayNow") as string;
+                    if (v != null) { h.Run = true; h.RunExe = ExeIn(v); h.RunExeExists = File.Exists(h.RunExe); h.RunIsMe = Same(h.RunExe, UserExe); }
+                }
+            }
+            catch { }
+            h.Mode = h.SvcInstalled ? "service" : h.Task ? "admin" : h.Run ? "logon" : "off";
+
+            // 문제 (복구로 고침)
+            if (h.SvcInstalled && !h.SvcExeExists) h.Problems.Add(I18n.F("PlayNow 서비스가 없는 파일을 가리킵니다: {0} — 부팅 때마다 시작에 실패해 잠금 화면 패드 조작이 되지 않습니다.", h.SvcExe));
+            else if (h.SvcInstalled && h.SvcVersion.Length > 0 && h.MyVersion.Length > 0 && CmpVer(h.SvcVersion, h.MyVersion) != 0)
+                h.Problems.Add(I18n.F("PlayNow 서비스가 다른 버전입니다 ({0}, 지금 {1}).", h.SvcVersion, h.MyVersion));
+            else if (h.SvcInstalled && h.SvcStart == "auto" && !h.SvcRunning) h.Problems.Add(T("PlayNow 서비스가 자동 시작인데 멈춰 있습니다."));
+            if (h.SvcInstalled && h.SvcExeExists && !File.Exists(OwnerFile)) h.Problems.Add(T("서비스의 등록 정보(owner.txt)가 없습니다."));
+            if (h.Task && h.TaskExe.Length > 0 && !h.TaskExeExists) h.Problems.Add(I18n.F("관리자 자동 실행 작업이 없는 파일을 가리킵니다: {0}", h.TaskExe));
+            else if (h.Task && h.TaskExeExists && !Same(h.TaskExe, Kit.ExePath)) h.Problems.Add(I18n.F("관리자 자동 실행 작업이 다른 곳의 PlayNow 를 가리킵니다: {0}", h.TaskExe));
+            if (h.Run && !h.RunExeExists) h.Problems.Add(I18n.F("자동 실행(로그인)이 없는 파일을 가리킵니다: {0}", h.RunExe));
+            else if (h.Run && !h.RunIsMe) h.Problems.Add(I18n.F("자동 실행(로그인)이 다른 곳의 PlayNow 를 가리킵니다: {0}", h.RunExe));
+            if (h.Mode == "service" && !h.Run) h.Problems.Add(T("서비스 방식인데 로그인할 때 알림 영역의 PlayNow 가 켜지지 않습니다 (자동 실행 항목 없음)."));
+
+            // 알림만 (자동으로 고치지 않음): 다른 곳에 설치된 PlayNow
+            foreach (var other in OtherInstalls()) h.Notes.Add(I18n.F("다른 곳에도 PlayNow 가 설치되어 있습니다: {0} (v{1}). 쓰지 않으면 Windows 설정 › 앱에서 지우세요.", other.dir, other.ver));
+            _health = h;
+            return h;
+        }
+
+        /// <summary>제거 목록에 있는 PlayNow 중 지금 실행한 곳이 아닌 것</summary>
+        static List<(string dir, string ver)> OtherInstalls()
+        {
+            var l = new List<(string, string)>();
+            var me = Path.GetDirectoryName(UserExe);
+            foreach (var hive in new[] { RegistryHive.CurrentUser, RegistryHive.LocalMachine })
+                foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
+                    try
+                    {
+                        using (var b = RegistryKey.OpenBaseKey(hive, view))
+                        using (var k = b.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"))
+                            if (k != null)
+                                foreach (var n in k.GetSubKeyNames())
+                                    using (var s = k.OpenSubKey(n))
+                                    {
+                                        if (!string.Equals(s?.GetValue("DisplayName") as string, "PlayNow", StringComparison.OrdinalIgnoreCase)) continue;
+                                        var dir = (s.GetValue("InstallLocation") as string ?? "").Trim().Trim('"');
+                                        if (dir.Length == 0) { var ic = ExeIn(s.GetValue("DisplayIcon") as string); if (ic.Length > 0) dir = Path.GetDirectoryName(ic); }
+                                        if (dir.Length == 0 || Same(dir.TrimEnd('\\'), me.TrimEnd('\\')) || l.Any(x => Same(x.Item1, dir))) continue;
+                                        if (!File.Exists(Path.Combine(dir, "PlayNow.exe"))) continue;
+                                        l.Add((dir, s.GetValue("DisplayVersion") as string ?? "?"));
+                                    }
+                    }
+                    catch { }
+            return l;
+        }
+
+        /// <summary>복구: 지금 PlayNow 로 서비스 · 작업 · 자동 실행을 다시 등록 (방식은 그대로). 관리자가 필요하면 UAC. 오류 문자열 또는 null</summary>
+        public static string Repair()
+        {
+            var h = Check();
+            if (!h.Broken) return null;
+            bool needAdmin = h.SvcInstalled || h.Task;
+            if (needAdmin && !Kit.IsAdmin)
+            {
+                if (!Kit.RelaunchElevated("--repair-boot", true)) return T("관리자 권한을 허용해야 고칠 수 있습니다");
+                var after = Check(); Hub.Post(() => HealthChanged?.Invoke());
+                return after.Broken ? after.Problems[0] : null;
+            }
+            var err = RepairNow(h);
+            Check(); Hub.Post(() => HealthChanged?.Invoke());
+            return err;
+        }
+        /// <summary>관리자 프로세스: PlayNow.exe --repair-boot</summary>
+        public static int RepairElevated() { var err = RepairNow(Check()); if (err != null) Kit.Log("시작 설정 복구 실패: " + err); return err == null ? 0 : 1; }
+        static string RepairNow(Health h)
+        {
+            try
+            {
+                if (h.SvcInstalled) { if (!InstallService()) return T("서비스를 다시 등록하지 못했습니다"); RunKey = true; }
+                else if (h.Task) { if (!CreateTask()) return T("작업을 만들지 못했습니다"); if (h.Run) RunKey = false; }
+                else if (h.Run) RunKey = true;   // 지금 PlayNow 로 다시 씀
+                Kit.Log("시작 설정 복구 (" + h.Mode + ")");
+                return null;
+            }
+            catch (Exception ex) { Kit.Log("시작 설정 복구 오류: " + ex); return ex.Message; }
         }
 
         // ── HKCU Run ──

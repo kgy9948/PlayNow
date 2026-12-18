@@ -21,6 +21,8 @@ namespace PlayNow
         int _row, _col0, _col1, _libIdx, _setPane, _catIdx;
         float _scroll0, _scroll0To, _scroll1, _scroll1To, _libScroll, _libScrollTo;
         List<Game> _games = new List<Game>(), _lib = new List<Game>();
+        /// <summary>에뮬레이터 · 가상화 · 원격 (AppScan) · 홈 첫 줄 (고정 + 최근 게임)</summary>
+        List<Game> _tools = new List<Game>(), _recent = new List<Game>();
         string _filter = "all";
         readonly OptList _cats = new OptList { RowH = 80 }, _opts = new OptList { RowH = 88 };
         List<Menus.Category> _catList;
@@ -35,6 +37,8 @@ namespace PlayNow
             TopMost = false; BackColor = Color.Black;
             _clock.Tick += (s, e) => { if (Visible) Invalidate(); };
             _clock.Start();
+            AppScan.Changed += OnToolsChanged;
+            Boot.HealthChanged += OnStatusChanged; Upnp.Changed += OnStatusChanged;
             Deactivate += (s, e) => BeginInvoke(new Action(async () =>
             {
                 await System.Threading.Tasks.Task.Delay(250);
@@ -141,15 +145,36 @@ namespace PlayNow
         }
 
         /// <summary>개발용: 테마별 홈을 그림 파일로 (화면에 띄우지 않음) — PlayNow.exe --shot-home 폴더</summary>
-        public static void ShotKinds(string dir, int w, int h)
+        public static void ShotKinds(string dir, int w, int h, bool demo = false, bool en = false, bool dark = false)
         {
+            Library.Demo = demo;
+            if (en) I18n.Init("en");
+            if (dark) { Kit.ApplyTheme(); var t = NowKit.UI.Theme.All[1].Clone(); t.Accent = Kit.Mix(Kit.Meta.Brand, Color.White, 0.08); NowKit.UI.T.Cur = t; }
+            if (!demo) AppScan.ScanNow();   // 찾은 앱 탭까지 그리게 (이 스레드에서)
             foreach (var kind in new[] { "playnow", "cross", "metro", "hybrid", "compact", "spotlight" })
-                foreach (var tab in new[] { 0, 1, 2, 3 })
+                foreach (var tab in new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 })
                 {
                     Style.KindOverride = kind;
                     var f = new HomeForm { ClientSize = new Size(w, h) };
                     f.Restyle(h); f.Reload(); f._tab = Math.Min(tab, 2); f._shownTab = f._tab;
-                    if (tab >= 2)
+                    if (tab >= 8)
+                    {   // 8 = 설정 › 원격 (잠금 화면 · UPnP), 9 = 설정 › 일반 (시작 상태) — 맨 아래까지
+                        f._tab = f._shownTab = 2;
+                        int ci = tab == 8 ? f._catList.FindIndex(c => c.Glyph == Style.IRemote) : f._catList.FindIndex(c => c.Name == T("일반"));
+                        f._cats.Index = ci; f._catIdx = ci; f.LoadOpts(); f._setPane = 1; f._opts.Index = Math.Max(0, f._opts.Items.Count - 1); f._opts.Fix();
+                    }
+                    else if (tab >= 4)
+                    {   // 4 · 5 · 6 = 라이브러리의 에뮬레이터 · 가상화 · 원격 탭 (크로스는 홈의 그 분류), 7 = 홈 (고정한 첫 칸 포함)
+                        if (tab == 7) { f._tab = f._shownTab = 0; var any = f._tools.FirstOrDefault(); if (any != null) f._recent.Insert(0, any); }
+                        else
+                        {
+                            var grp = AppScan.Groups[tab - 4];
+                            if (!f._tools.Any(t => t.Source == grp)) { f.Dispose(); continue; }
+                            if (kind == "cross") { f._tab = f._shownTab = 0; f._xCat = f._xKeys.IndexOf(grp); f._xCatA = f._xCat; f.XIdx = 1; }
+                            else { f._tab = f._shownTab = 1; f._filter = grp; f.ApplyFilter(); f._libIdx = 1; }
+                        }
+                    }
+                    else if (tab >= 2)
                     {   // 설정: 2 = 키보드 카테고리, 3 = 마지막 카테고리 (목록이 스크롤된 상태)
                         int ci = tab == 2 ? Math.Max(0, f._catList.FindIndex(c => c.Glyph == Style.IKeyboard)) : f._catList.Count - 1;
                         f._cats.Index = ci; f._catIdx = ci; f.LoadOpts(); f._setPane = 1;
@@ -157,7 +182,8 @@ namespace PlayNow
                     using (var bmp = new Bitmap(w, h))
                     using (var g = Graphics.FromImage(bmp))
                     {
-                        for (int i = 0; i < 30; i++) { f.AnimTick(); }
+                        f.OnPaint(new PaintEventArgs(g, new Rectangle(0, 0, w, h)));   // 한 번 그려야 스크롤 목표가 정해짐
+                        for (int i = 0; i < 60; i++) { f.AnimTick(); }
                         f.OnPaint(new PaintEventArgs(g, new Rectangle(0, 0, w, h)));
                         bmp.Save(System.IO.Path.Combine(dir, kind + "-" + tab + ".png"));
                         var sw = System.Diagnostics.Stopwatch.StartNew();
@@ -167,6 +193,7 @@ namespace PlayNow
                 }
             Style.KindOverride = null;
         }
+
 
         /// <summary>홈 배경 음악: 홈이 보이는 동안만</summary>
         protected override void OnVisibleChanged(EventArgs e)
@@ -210,7 +237,11 @@ namespace PlayNow
         {
             ForgetMemos();
             _games = Library.Visible(refresh);
+            _tools = AppScan.Items(); if (refresh) AppScan.Refresh();
+            RebuildRecent();
+            if (Array.IndexOf(Filters(), _filter) < 0) _filter = "all";
             ApplyFilter();
+            BuildXKeys();
             _quick.Clear();
             _quick.Add(("desktop", Style.IDesktop, T("바탕 화면")));
             _quick.Add(("windows", Style.ITask, T("열린 창")));
@@ -227,9 +258,33 @@ namespace PlayNow
             LoadOpts();
         }
         void LoadOpts() { _catIdx = Math.Max(0, Math.Min(_catList.Count - 1, _cats.Index)); _opts.Items = _catList[_catIdx].Build(this); _opts.Index = 0; _opts.Fix(); }
-        void ApplyFilter() => _lib = _games.Where(g => _filter == "all" || g.Source == _filter).ToList();
+        void ApplyFilter() => _lib = AppScan.IsGroup(_filter) ? _tools.Where(t => t.Source == _filter).ToList() : _games.Where(g => _filter == "all" || g.Source == _filter).ToList();
+        /// <summary>라이브러리 분류 탭: 모든 게임 · 스토어 · 직접 추가 + 찾은 것이 있는 에뮬레이터 · 가상화 · 원격</summary>
+        string[] Filters() => new[] { "all" }.Concat(Stores.All.Select(x => x.id).Where(id => _games.Any(x => x.Source == id))).Concat(new[] { "manual" })
+            .Concat(AppScan.Groups.Where(g => _tools.Any(t => t.Source == g))).ToArray();
+        void CycleFilter(int d)
+        {
+            var f = Filters(); _filter = f[(Array.IndexOf(f, _filter) + d + f.Length) % f.Length]; ApplyFilter(); _libIdx = 0;
+        }
+        void RebuildRecent()
+        {
+            var pins = AppScan.Pinned(_tools);
+            _recent = pins.Concat(_games.Take(12)).ToList();
+        }
+        /// <summary>뒤에서 앱을 다시 찾았거나 바로가기를 바꿨을 때: 앱 목록만 (설정 화면 위치 등은 그대로)</summary>
+        void OnToolsChanged() { if (!IsDisposed) ReloadTools(); }
+        void OnStatusChanged() { if (!IsDisposed && Visible) Invalidate(); }
+        void ReloadTools()
+        {
+            ForgetMemos();
+            _tools = AppScan.Items(); RebuildRecent();
+            if (Array.IndexOf(Filters(), _filter) < 0) { _filter = "all"; _libIdx = 0; }
+            ApplyFilter(); _libIdx = Math.Min(_libIdx, _lib.Count);
+            BuildXKeys();
+            Invalidate();
+        }
 
-        List<Game> Recent => _games.Take(12).ToList();
+        List<Game> Recent => _recent;
         int Row0Count => Recent.Count + 1;   // + 라이브러리 칸
 
         Game Selected
@@ -280,16 +335,14 @@ namespace PlayNow
                 case Pad.Right: if (_libIdx % c < c - 1 && _libIdx + 1 < n) _libIdx++; break;
                 case Pad.Up: if (_libIdx - c >= 0) _libIdx -= c; break;
                 case Pad.Down: _libIdx = Math.Min(n - 1, _libIdx + c); break;
-                case Pad.A: if (repeat) return; if (_libIdx == 0) Menus.Windows(this); else Play(_lib[_libIdx - 1]); break;
+                case Pad.A: if (repeat) return; if (_libIdx == 0) { if (AppScan.IsGroup(_filter)) AppMenus.Add(this, _filter, _tools, ReloadTools); else Menus.Windows(this); } else Play(_lib[_libIdx - 1]); break;
                 case Pad.X: if (!repeat && _libIdx > 0) GameMenu(_lib[_libIdx - 1]); break;
-                case Pad.Y:
-                    if (repeat) return;
-                    var f = new[] { "all" }.Concat(Stores.All.Select(x => x.id).Where(id => _games.Any(x => x.Source == id))).Concat(new[] { "manual" }).ToArray(); _filter = f[(Array.IndexOf(f, _filter) + 1) % f.Length]; ApplyFilter(); _libIdx = 0;
-                    Toast(FilterName(_filter)); break;
+                case Pad.Y: case Pad.RT: if (repeat) return; CycleFilter(1); break;
+                case Pad.LT: if (repeat) return; CycleFilter(-1); break;
                 case Pad.B: if (!repeat) _tab = 0; break;
             }
         }
-        static string FilterName(string f) => f == "all" ? T("모든 게임") : Stores.Name(f);
+        static string FilterName(string f) => f == "all" ? T("모든 게임") : AppScan.IsGroup(f) ? AppScan.GroupName(f) : Stores.Name(f);
 
         void PadSettings(Pad b, bool repeat)
         {
@@ -330,12 +383,13 @@ namespace PlayNow
             var err = Library.Launch(g);
             if (err != null) { Toast(err); return; }
             Ui.HideHome();
-            GameWatch.Started(g);
+            if (!g.IsTool || g.Source == "emu" && g.Kind != "web") GameWatch.Started(g);   // 가상 머신 · 원격 프로그램은 '게임이 끝나면' 감시 안 함
             Ui.Notify(I18n.F("{0} 실행 중… 가이드 버튼(또는 Back + Start)으로 메뉴", g.Name));
         }
 
         void GameMenu(Game g)
         {
+            if (g.IsTool) { AppMenus.Tool(this, g, () => Play(g), _tools, ReloadTools); return; }
             var s = new Sheet(g.Name, g.Source == "manual" ? g.Launch : Stores.Name(g.Source)) { W = 900 };
             s.Add(T("실행"), () => Play(g), Style.IPlay);
             s.Sub(T("키 맵핑"), () =>
@@ -404,7 +458,7 @@ namespace PlayNow
             var hr = new RectangleF(RailW + St.P(60), R.Height - St.P(84), R.Width - RailW - St.P(120), St.P(56));
             if (_tab == 0 && K != "playnow") KindHints(g, hr);
             else if (_tab == 0) St.Hints(g, hr, ("A", T("선택")), ("X", T("게임 옵션")), ("Y", T("새로 고침")), ("LB RB", T("탭")), ("B", T("메뉴")));
-            else if (_tab == 1) St.Hints(g, hr, ("A", T("실행")), ("X", T("게임 옵션")), ("Y", FilterName(_filter)), ("B", T("홈")));
+            else if (_tab == 1) St.Hints(g, hr, ("A", T("실행")), ("X", T("옵션")), ("Y", T("분류")), ("B", T("홈")));
             else St.Hints(g, hr, ("A", T("선택")), ("◀▶", T("바꾸기")), ("B", T("뒤로")));
             St.Str(g, T("가이드 버튼 · Back + Start = 메뉴    Back + Y = 키보드"), St.F(21), St.Sub, new RectangleF(hr.X, hr.Y, St.P(900), hr.Height));
         }
@@ -563,7 +617,7 @@ namespace PlayNow
             }
         }
 
-        static string SourceName(Game g) => g.IsApp ? "" : Stores.Name(g.Source);
+        static string SourceName(Game g) => g.IsApp ? "" : (g.IsTool ? AppScan.GroupName(g.Source) : Stores.Name(g.Source)) + (string.IsNullOrEmpty(g.Note) ? "" : "  ·  " + g.Note);
         string QuickSub(string id)
         {
             switch (id)
@@ -603,6 +657,12 @@ namespace PlayNow
                 var band = new RectangleF(r.X, r.Bottom - St.P(84), r.Width, St.P(84));
                 using (var b = new LinearGradientBrush(band, Color.FromArgb(0, 0, 0, 0), Color.FromArgb(200, 0, 0, 0), 90f)) g.FillRectangle(b, band);
                 bool small = r.Width < St.P(200);
+                if (gm.Note == AppScan.SteamOsNote)
+                {   // SteamOS 를 돌리는 가상 머신 · 배포판 표시
+                    var bf = St.F(small ? 15 : 18, true); var bw = St.Measure(g, "SteamOS", bf) + St.P(20);
+                    var br = new RectangleF(r.X + St.P(10), r.Y + St.P(10), bw, St.P(small ? 26 : 32));
+                    St.Fill(g, br, Color.FromArgb(230, 0x1A, 0x9F, 0xFF), 8); St.Str(g, "SteamOS", bf, Color.White, br, Style.Center);
+                }
                 St.Str(g, gm.Name, St.F(big ? 25 : small ? 17 : 21, true), Color.White, new RectangleF(r.X + St.P(small ? 10 : 16), r.Bottom - St.P(small ? 46 : 54), r.Width - St.P(small ? 20 : 32), St.P(small ? 38 : 44)));
                 g.Restore(stt);
             }
@@ -625,9 +685,11 @@ namespace PlayNow
         {
             float left = St.P(60), top = St.P(150), tw = St.P(220), th = St.P(330), gap = St.P(28);
             int c = Cols; int n = _lib.Count + 1;
-            var title = Selected?.Name ?? T("열린 창에서 추가");
-            St.Str(g, FilterName(_filter) + "  ·  " + (I18n.En ? _lib.Count.ToString() : _lib.Count + "개"), St.F(26, true), St.Sub, new RectangleF(left, top - St.P(30), R.Width / 2, St.P(40)));
-            St.Str(g, title, St.F(26, true), St.Text, new RectangleF(R.Width / 2, top - St.P(30), R.Width / 2 - left, St.P(40)), Style.Right);
+            bool grp = AppScan.IsGroup(_filter);
+            var title = Selected?.Name ?? (grp ? T("바로가기 추가") : T("열린 창에서 추가"));
+            float chipsW = DrawChips(g, new RectangleF(left, top - St.P(40), R.Width - left * 2, St.P(50)));
+            float titleX = left + chipsW + St.P(30);
+            if (R.Width - left - titleX > St.P(160)) St.Str(g, title, St.F(26, true), St.Text, new RectangleF(titleX, top - St.P(36), R.Width - left - titleX, St.P(44)), Style.Right);
             float areaTop = top + St.P(30), areaH = R.Height - areaTop - St.P(110);
             int row = _libIdx / c;
             // 줄 단위로 넘김: 맨 위 줄이 반쯤 잘려 보이지 않게
@@ -644,10 +706,44 @@ namespace PlayNow
                 var r = new RectangleF(x, y, tw, th);
                 bool f = i == _libIdx; int ii = i;
                 _hits.Add((r, () => { if (_libIdx == ii) PadLib(Pad.A, false); else _libIdx = ii; }));
-                if (i == 0) DrawIconTile(g, r, Style.IAdd, T("게임 추가"), f, T("열린 창에서"));
+                if (i == 0) DrawIconTile(g, r, Style.IAdd, grp ? T("바로가기 추가") : T("게임 추가"), f, grp ? T("VM · 파일 · 주소") : T("열린 창에서"));
                 else DrawTile(g, r, _lib[i - 1], f, false);
             }
             g.Restore(st);
+        }
+
+        /// <summary>라이브러리 분류 탭 줄 (LT RT · Y 로 바꿈, 눌러도 됨). 그린 너비를 돌려줌</summary>
+        float DrawChips(Graphics g, RectangleF area)
+        {
+            var fs = Filters();
+            var f = St.F(22, true);
+            var items = fs.Select(id =>
+            {
+                int cnt = id == "all" ? _games.Count : AppScan.IsGroup(id) ? _tools.Count(t => t.Source == id) : _games.Count(x => x.Source == id);
+                var label = FilterName(id) + "  " + cnt;
+                return (id, label, w: St.Measure(g, label, f) + St.P(34));
+            }).ToList();
+            float gap = St.P(10), total = items.Sum(x => x.w) + gap * (items.Count - 1);
+            // 다 안 들어가면 고른 탭이 보이게 앞쪽을 건너뜀
+            int first = 0; int sel = Math.Max(0, items.FindIndex(x => x.id == _filter));
+            while (first < sel && items.Skip(first).Take(sel - first + 1).Sum(x => x.w + gap) > area.Width - St.P(60)) first++;
+            float x0 = area.X, used = 0;
+            if (first > 0) { St.Str(g, "‹", St.F(26, true), St.Sub, new RectangleF(x0, area.Y, St.P(24), area.Height), Style.Center); x0 += St.P(28); }
+            x0 += St.Glyph(g, "LT", x0, area.Y + area.Height / 2, 30) + St.P(12);
+            for (int i = first; i < items.Count; i++)
+            {
+                var it = items[i];
+                if (x0 + it.w > area.Right - St.P(50)) { St.Str(g, "›", St.F(26, true), St.Sub, new RectangleF(x0, area.Y, St.P(24), area.Height), Style.Center); x0 += St.P(28); break; }
+                var r = new RectangleF(x0, area.Y, it.w, area.Height);
+                bool on = it.id == _filter; var id = it.id;
+                if (on) St.Fill(g, r, St.Accent, 25); else St.Fill(g, r, Color.FromArgb(St.Dark ? 60 : 30, St.Dark ? Color.White : Color.Black), 25);
+                St.Str(g, it.label, f, on ? Color.White : St.Text, r, Style.Center);
+                _hits.Add((r, () => { _filter = id; ApplyFilter(); _libIdx = 0; }));
+                x0 += it.w + gap;
+            }
+            x0 += St.Glyph(g, "RT", x0 + St.P(2), area.Y + area.Height / 2, 30);
+            used = x0 - area.X;
+            return used;
         }
 
         void DrawSettings(Graphics g, Rectangle R)
@@ -670,6 +766,6 @@ namespace PlayNow
             _hits.Add((or, () => { var p = PointToClient(Cursor.Position); _setPane = 1; _opts.Click(St, or, p); }));
         }
 
-        protected override void Dispose(bool disposing) { if (disposing) { _clock.Dispose(); foreach (var b in _blur.Values) b.Dispose(); } base.Dispose(disposing); }
+        protected override void Dispose(bool disposing) { if (disposing) { AppScan.Changed -= OnToolsChanged; Boot.HealthChanged -= OnStatusChanged; Upnp.Changed -= OnStatusChanged; _clock.Dispose(); foreach (var b in _blur.Values) b.Dispose(); } base.Dispose(disposing); }
     }
 }

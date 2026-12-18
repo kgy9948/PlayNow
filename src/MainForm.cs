@@ -325,6 +325,47 @@ namespace PlayNow
             var unhide = new TButton("숨긴 게임 모두 보이기", BtnKind.Normal, ""); unhide.Click += (s, e) => { Kit.Set("games.hidden", null); Library.All(true); RefreshPage(); };
             Full(a, L.Row(add, unhide));
             f.Controls.Add(a);
+            ToolsCard(f);
+        }
+
+        // ── 에뮬레이터 · 가상화 · 원격 (자동으로 찾은 것 + 바로가기) ──
+        void ToolsCard(FlowLayoutPanel f)
+        {
+            var items = _demo ? AppScan.DemoItems() : AppScan.Items();
+            var c = new TCard("에뮬레이터 · 가상화 · 원격", "설치된 에뮬레이터 · 가상 머신(SteamOS 포함) · WSL · 원격 프로그램을 저절로 찾아 홈 › 라이브러리에 분류 탭으로 보여 줍니다. 패드로는 항목에서 X = 옵션 (고정 · 바로가기 · 이름 · 지우기).");
+            foreach (var grp in AppScan.Groups)
+            {
+                var l = items.Where(x => x.Source == grp).ToList();
+                Row(c, AppScan.GroupName(grp), L.Text(l.Count == 0 ? I18n.T("찾은 것 없음") : string.Join(" · ", l.Take(14).Select(x => x.Name)) + (l.Count > 14 ? " …" : ""), l.Count == 0, 640));
+            }
+            foreach (var u in items.Where(x => x.Kind == "user"))
+            {
+                var uu = u;
+                var del = new TButton("지우기", BtnKind.Normal, "");
+                del.Click += (s, e) => { if (_demo) return; AppScan.RemoveUser(uu); RefreshPage(); };
+                Row(c, AppScan.GroupName(uu.Source), L.Row(L.Text(uu.Name + "  ·  " + uu.Launch, false, 520), del));
+            }
+            var rescan = new TButton(AppScan.Scanning ? "찾는 중…" : "다시 찾기", BtnKind.Normal, "");
+            rescan.Click += async (s, e) => { if (_demo) return; rescan.Enabled = false; await System.Threading.Tasks.Task.Run(() => AppScan.ScanNow()); RefreshPage(); };
+            var addB = new TButton("바로가기 추가…", BtnKind.Primary, "");
+            addB.Click += (s, e) =>
+            {
+                if (_demo) return;
+                using (var d = new OpenFileDialog { Filter = I18n.T("프로그램") + " (*.exe;*.lnk;*.bat;*.cmd;*.url)|*.exe;*.lnk;*.bat;*.cmd;*.url", Title = I18n.T("프로그램 고르기") })
+                {
+                    if (d.ShowDialog(this) != DialogResult.OK) return;
+                    int gi = Dialogs.Pick(this, I18n.T("어느 탭에 넣을까요?"), AppScan.Groups.Select(AppScan.GroupName).ToList());
+                    if (gi < 0) return;
+                    var args = Dialogs.Input(this, I18n.T("실행 인자 (없으면 비워 둠)"), "");
+                    if (args == null) return;
+                    var name = Dialogs.Input(this, I18n.T("홈에 보일 이름"), System.IO.Path.GetFileNameWithoutExtension(d.FileName));
+                    if (string.IsNullOrWhiteSpace(name)) return;
+                    AppScan.AddUser(AppScan.Groups[gi], name.Trim(), AppScan.Q(d.FileName) + (string.IsNullOrWhiteSpace(args) ? "" : " " + args.Trim()), d.FileName);
+                    RefreshPage();
+                }
+            };
+            Full(c, L.Row(addB, rescan));
+            f.Controls.Add(c);
         }
 
         // ── 키 맵핑 ──
@@ -557,6 +598,8 @@ namespace PlayNow
             }
             if (hosts.Count == 0) Full(sc, L.Text(I18n.T("Sunshine · Apollo 를 찾지 못했습니다. 설치한 뒤 이 페이지를 다시 여세요."), true));
             f.Controls.Add(sc);
+            LogonCard(f);
+            UpnpCard(f);
 
             var dc = new TCard("해상도", "원격 기기 화면과 같게 맞추면 글자가 선명하고 지연이 줄어듭니다.");
             var cur = Display.Current; var modes = _demo ? new List<Display.Mode> { cur } : Display.Modes().GroupBy(m => (m.W, m.H)).Select(g => g.OrderBy(m => Math.Abs(m.Hz - cur.Hz)).First()).ToList();
@@ -655,6 +698,105 @@ namespace PlayNow
         }
         static bool SafeOn(Tune.Item i) { try { return i.IsOn(); } catch { return false; } }
 
+        // ── 재부팅 후 잠금 화면에서도 원격 ──
+        void LogonCard(FlowLayoutPanel f)
+        {
+            var st = _demo ? new LogonRemote.State { HostInstalled = true, HostRunning = true, HostAuto = true, HostStart = "auto", BootMode = "service", BootRunning = true } : LogonRemote.Read(true);
+            var c = new TCard("재부팅 후 잠금 화면", "켜면 PC 를 다시 시작한 뒤 로그인하기 전 잠금 화면에서도 원격으로 연결하고(PlayNow Host 서비스 자동 시작) 패드로 PIN · 암호를 넣을 수 있습니다(PlayNow 실행 방식 '서비스'). 바꿀 것이 있을 때만 관리자 확인 창이 뜹니다. 짝지은 기기만 연결할 수 있는 것은 그대로입니다.");
+            var on = new TCheck("재부팅 후 잠금 화면에서도 원격 접속 켜기") { Checked = st.On };
+            bool busy = false;
+            on.CheckedChanged += async (s, e) =>
+            {
+                if (_demo || busy || on.Checked == st.On && !st.NeedsFix) return;
+                string q = on.Checked ? I18n.T("PlayNow Host 서비스를 자동 시작으로 두고, PlayNow 실행 방식을 '서비스' 로 바꿉니다. 관리자 확인 창이 뜹니다.") : I18n.T("PlayNow 실행 방식을 '로그인하면 자동 실행' 으로 돌립니다 (잠금 화면 패드 조작 꺼짐). PlayNow Host 서비스는 그대로 둡니다. 관리자 확인 창이 뜹니다.");
+                if (!Dialogs.Confirm(this, q, on.Checked ? "켜기" : "끄기")) { RefreshPage(); return; }
+                busy = true; bool want = on.Checked;
+                var err = await System.Threading.Tasks.Task.Run(() => LogonRemote.Set(want));
+                busy = false;
+                if (err != null) Dialogs.Error(this, err);
+                RefreshPage();
+            };
+            Full(c, on);
+            Row(c, "PlayNow Host 서비스", L.Text(LogonRemote.HostText(st), !st.HostInstalled));
+            Row(c, "PlayNow 실행 방식", L.Text(Boot.ModeName(st.BootMode)));
+            Row(c, "잠금 화면에서", L.Text(LogonRemote.LogonText(st), !(st.StreamAtLogon && st.PadAtLogon)));
+            if (st.NeedsFix)
+            {
+                var fix = new TButton("고치기", BtnKind.Primary, "");
+                fix.Click += async (s, e) => { if (_demo) return; var err = await System.Threading.Tasks.Task.Run(() => LogonRemote.Set(true)); if (err != null) Dialogs.Error(this, err); RefreshPage(); };
+                Row(c, "켜 두었지만 멈춘 것이 있습니다", fix);
+            }
+            f.Controls.Add(c);
+        }
+
+        // ── UPnP ──
+        void UpnpCard(FlowLayoutPanel f)
+        {
+            bool? cur = _demo ? false : Upnp.On;
+            var c = new TCard("밖에서 연결 (UPnP)", "PlayNow Host 가 공유기에 스트리밍 포트를 자동으로 열어 집 밖에서도 연결할 수 있게 합니다 (공유기가 UPnP 를 지원해야 함). 기본 꺼짐.");
+            if (cur == null) { Full(c, L.Text(I18n.T("PlayNow Host 를 설치하면 쓸 수 있습니다."), true)); f.Controls.Add(c); return; }
+            var on = new TCheck("UPnP 로 공유기 포트 자동 열기") { Checked = cur == true };
+            on.CheckedChanged += async (s, e) =>
+            {
+                if (_demo || on.Checked == (Upnp.On == true)) return;
+                bool ok = on.Checked ? Dialogs.Confirm(this, I18n.T(Upnp.Warning), "위험을 알고 켜기", "취소", true, I18n.T("⚠ UPnP 로 포트를 열까요?"))
+                                     : Dialogs.Confirm(this, I18n.T("PlayNow Host 를 다시 시작하며 공유기에 열어 둔 포트를 닫습니다 (지금 스트리밍이 끊김). 관리자 확인 창이 뜹니다."), "끄기");
+                if (!ok) { RefreshPage(); return; }
+                bool want = on.Checked;
+                var err = await System.Threading.Tasks.Task.Run(() => Upnp.Set(want));
+                if (err != null) Dialogs.Error(this, err);
+                Upnp.Refresh(); RefreshPage();
+            };
+            Full(c, on);
+            var st = _demo ? new Upnp.State { Supported = true, ExternalIp = "203.0.113.24" } : Upnp.Last;
+            var stat = L.Text(Upnp.StatusText(st), st == null || !st.Supported);
+            var re = new TButton("다시 확인", BtnKind.Normal, "");
+            re.Click += (s, e) => { if (_demo) return; stat.Text = I18n.T("공유기 확인 중…"); Upnp.Refresh(); };
+            Row(c, "공유기", L.Row(stat, re));
+            if (st != null && st.Ports.Count > 0) Row(c, "열린 포트", L.Text(string.Join("\n", st.Ports), true, 640));
+            if (!_demo && (st == null || (DateTime.Now - st.At).TotalMinutes > 2)) Upnp.Refresh();
+            Action upd = null; upd = () => { Upnp.Changed -= upd; if (!IsDisposed && !stat.IsDisposed) { stat.Text = Upnp.StatusText(Upnp.Last); } };
+            if (!_demo) Upnp.Changed += upd;
+            f.Controls.Add(c);
+        }
+
+        // ── 시작 상태 ──
+        void StartCard(FlowLayoutPanel f)
+        {
+            var c = new TCard("시작 상태", "Windows 가 켜질 때 PlayNow 를 띄우는 것들 (서비스 · 관리자 작업 · 자동 실행) 이 지금 PlayNow 를 제대로 가리키는지 봅니다.");
+            if (_demo)
+            {
+                Row(c, "실행 방식", L.Text(Boot.ModeName("logon")));
+                Row(c, "자동 실행 (로그인)", L.Text(@"C:\Users\me\AppData\Local\Programs\PlayNow\PlayNow.exe"));
+                Row(c, "상태", L.Text(I18n.T("정상")));
+                f.Controls.Add(c); return;
+            }
+            var h = Boot.LastHealth;
+            if (h == null || (DateTime.Now - h.At).TotalSeconds > 5) h = Boot.Check();
+            Row(c, "실행 방식", L.Text(Boot.ModeName(h.Mode)));
+            if (h.SvcInstalled) Row(c, "PlayNow 서비스", L.Text(h.SvcExe + "\n" + (h.SvcExeExists ? "v" + h.SvcVersion : I18n.T("파일 없음")) + " · " + (h.SvcRunning ? I18n.T("실행 중") : I18n.T("멈춤")) + " · " + LogonRemote.StartName(h.SvcStart), !h.SvcExeExists, 640));
+            if (h.Task) Row(c, "관리자 자동 실행 작업", L.Text(h.TaskExe + (h.TaskExeExists ? "" : "  · " + I18n.T("파일 없음")), !h.TaskExeExists, 640));
+            Row(c, "자동 실행 (로그인)", L.Text(h.Run ? h.RunExe + (h.RunExeExists ? "" : "  · " + I18n.T("파일 없음")) : I18n.T("없음"), h.Run && !h.RunIsMe, 640));
+            Row(c, "PlayNow Host 서비스", L.Text(LogonRemote.HostText(LogonRemote.Read(true))));
+            Row(c, "지금 PlayNow", L.Text(Kit.ExePath + " · v" + h.MyVersion, true, 640));
+            if (h.Broken)
+            {
+                Full(c, L.Text(string.Join("\n", h.Problems.Select(p => "⚠ " + p)), false, 760));
+                var fix = new TButton("복구 (관리자 확인)", BtnKind.Primary, "");
+                fix.Click += async (s, e) =>
+                {
+                    if (!Dialogs.Confirm(this, I18n.T("지금 실행한 PlayNow 로 서비스 · 관리자 작업 · 자동 실행을 다시 등록합니다 (방식은 그대로). 관리자 확인 창이 뜹니다."), "복구")) return;
+                    var err = await System.Threading.Tasks.Task.Run(() => Boot.Repair());
+                    if (err != null) Dialogs.Error(this, err); else Dialogs.Info(this, I18n.T("시작 설정을 복구했습니다"));
+                    RefreshPage();
+                };
+                Full(c, L.Row(fix));
+            }
+            else Row(c, "상태", L.Text(I18n.T("정상")));
+            foreach (var n in h.Notes) Full(c, L.Text("ⓘ " + n, true, 760));
+            f.Controls.Add(c);
+        }
+
         // ── 설정 ──
         void BuildExtraSettings(FlowLayoutPanel f)
         {
@@ -686,6 +828,7 @@ namespace PlayNow
             rum.CheckedChanged += (s, e) => { if (!_demo) Hub.RumbleOn = rum.Checked; };
             Full(c, rum);
             f.Controls.Add(c);
+            StartCard(f);
         }
     }
 }

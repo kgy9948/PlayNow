@@ -11,7 +11,8 @@ namespace PlayNow
     public static class Ui
     {
         static HomeForm _home; static GuideForm _guide; static OskForm _osk;
-        static NotifyIcon _tray;
+        static NotifyIcon _tray; static bool _bootWarned;
+        static string T(string s) => I18n.T(s);
         public static bool Quitting;
 
         public static HomeForm Home => _home ?? (_home = new HomeForm());
@@ -33,6 +34,9 @@ namespace PlayNow
             var pace = new Control(); var _h = pace.Handle; Pacer.Start(pace);   // 화면 주사율 프레임
             AudioOut.Watch();   // 스트림이 끝나면 PC 소리 출력 장치를 원래대로
             _tray.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) ShowHome(0); };
+            // 시작 설정 점검 (서비스 · 작업 · 자동 실행이 없는 파일 · 다른 버전을 가리키면 알림 → 설정에서 '복구')
+            Boot.HealthChanged += () => { var h = Boot.LastHealth; if (h != null && h.Broken && !_bootWarned) { _bootWarned = true; Notify(T("시작 설정에 문제가 있습니다 — 홈 설정 › 일반 › 시작 상태 또는 설정 창에서 '복구'")); } };
+            var bootT = new Timer { Interval = 4000 }; bootT.Tick += (s, e) => { bootT.Stop(); bootT.Dispose(); Boot.CheckAsync(); }; bootT.Start();
             var keep = new Timer { Interval = 20000 };
             keep.Tick += (s, e) => KeepAwake();
             keep.Start();

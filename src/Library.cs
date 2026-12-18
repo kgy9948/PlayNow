@@ -12,7 +12,12 @@ namespace PlayNow
 {
     public sealed class Game
     {
-        public string Id, Name, Source, Launch, Exe, Art, Folder;   // Source: steam · epic · manual · app
+        public string Id, Name, Source, Launch, Exe, Art, Folder;   // Source: steam · epic · manual · app · emu · virt · remote (AppScan)
+        /// <summary>AppScan 항목: 설명(플랫폼 · SteamOS …) · 종류(app · vm · distro · user · retroarch …) · 주소 인자 · 파일 인자 · 아이콘 출처</summary>
+        public string Note, Kind, Addr, FileArg, IconSrc, BaseName;
+        /// <summary>관리자 권한으로 실행 (Hyper-V vmconnect 등)</summary>
+        public bool Admin;
+        public bool IsTool => AppScan.IsGroup(Source);
         public DateTime Played;
         public bool IsApp => Source == "app";
         Image _img; bool _tried;
@@ -25,12 +30,14 @@ namespace PlayNow
                 try
                 {
                     if (!string.IsNullOrEmpty(Art) && File.Exists(Art)) using (var s = new MemoryStream(File.ReadAllBytes(Art))) _img = new Bitmap(Image.FromStream(s));
-                    else if (!string.IsNullOrEmpty(Exe) && File.Exists(Exe)) using (var ic = Icon.ExtractAssociatedIcon(Exe)) _img = ic?.ToBitmap();
+                    else if (!string.IsNullOrEmpty(IconSrc)) _img = ShellIcon.Get(IconSrc);   // 큰 아이콘 (Store 앱은 shell:AppsFolder\…)
+                    if (_img == null && string.IsNullOrEmpty(Art) && !string.IsNullOrEmpty(Exe) && File.Exists(Exe)) _img = ShellIcon.Get(Exe) ?? IconOf(Exe);
                 }
                 catch { }
                 return _img;
             }
         }
+        static Image IconOf(string exe) { using (var ic = Icon.ExtractAssociatedIcon(exe)) return ic?.ToBitmap(); }
         public bool Portrait => _img != null && _img.Height > _img.Width * 1.2;
         /// <summary>가로 큰 그림 (Steam library_hero). 넓은 칸 · 배경에 씀</summary>
         public string HeroArt;
@@ -117,6 +124,7 @@ namespace PlayNow
                 if (cmd.StartsWith("\"")) { int q = cmd.IndexOf('"', 1); if (q > 0) { args = cmd.Substring(q + 1).Trim(); cmd = cmd.Substring(1, q - 1); } }   // "exe" 인자
                 var psi = new System.Diagnostics.ProcessStartInfo(cmd, args) { UseShellExecute = true };
                 if (!string.IsNullOrEmpty(g.Folder) && Directory.Exists(g.Folder)) psi.WorkingDirectory = g.Folder;
+                if (g.Admin) psi.Verb = "runas";   // 확인 창 (UAC) — 취소하면 오류 문구
                 System.Diagnostics.Process.Start(psi);
                 Kit.Log("실행: " + g.Name);
                 return null;

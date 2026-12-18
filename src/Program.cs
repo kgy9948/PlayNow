@@ -14,7 +14,8 @@ namespace PlayNow
     static class Program
     {
         public static bool StartHidden;
-        const string PipeName = "NAMU.LABS.PlayNow";
+        // 세션마다 따로: 다른 세션(다른 사용자 · 잠금 화면 쪽 프로세스)의 PlayNow 에 넘기고 조용히 끝나는 일이 없게
+        static readonly string PipeName = "NAMU.LABS.PlayNow." + System.Diagnostics.Process.GetCurrentProcess().SessionId;
 
         [STAThread]
         static int Main(string[] args)
@@ -32,7 +33,18 @@ namespace PlayNow
             if (args.Length >= 3 && args[0] == "--tune") return Tune.Elevated(args[1], args[2]);
             if (args.Length >= 2 && args[0] == "--tune-extreme") return Extreme.Elevated(args[1] == "on");
             if (args.Length >= 1 && args[0] == "--update-host") return HostUpdate.RunElevated(args.Contains("--force"));
-            if (args.Length >= 2 && args[0] == "--shot-home") { HomeForm.ShotKinds(args[1], args.Length >= 4 ? int.Parse(args[2]) : 1920, args.Length >= 4 ? int.Parse(args[3]) : 1080); return 0; }
+            if (args.Length >= 2 && args[0] == "--shot-home") { HomeForm.ShotKinds(args[1], args.Length >= 4 ? int.Parse(args[2]) : 1920, args.Length >= 4 ? int.Parse(args[3]) : 1080, args.Contains("demo"), args.Contains("en"), args.Contains("dark")); return 0; }
+            if (args.Length >= 2 && args[0] == "--scan-apps")
+            {   // 개발용: 에뮬레이터 · 가상화 · 원격 찾기 결과 (화면 없음, 읽기만)
+                var sw = System.Diagnostics.Stopwatch.StartNew(); var items = AppScan.ScanNow(); var ms = sw.ElapsedMilliseconds;
+                var st = LogonRemote.Read(true);
+                System.IO.File.WriteAllLines(args[1], new[] { "scan " + ms + " ms, " + items.Count + " items", "logon: host=" + LogonRemote.HostText(st) + " boot=" + st.BootMode + " stream=" + st.StreamAtLogon + " pad=" + st.PadAtLogon + " on=" + st.On + " fix=" + st.NeedsFix }
+                    .Concat(new[] { Boot.Check() }.SelectMany(bh => new[] { "boot: mode=" + bh.Mode + " svc=" + bh.SvcExe + " exists=" + bh.SvcExeExists + " v=" + bh.SvcVersion + " run=" + bh.RunExe + " me=" + bh.RunIsMe }.Concat(bh.Problems.Select(x => "  ! " + x)).Concat(bh.Notes.Select(x => "  i " + x))))
+                    .Concat(new[] { "upnp: " + Upnp.On })
+                    .Concat(items.Select(g => g.Source + "\t" + g.Kind + "\t" + g.Name + "\t" + g.Note + "\t" + g.Launch + "\t" + g.IconSrc)), System.Text.Encoding.UTF8);
+                return 0;
+            }
+            if (args.Length >= 2 && args[0] == "--logon-remote") return LogonRemote.Elevated(args[1] == "on");
             if (args.Length >= 1 && args[0] == "--bench-home")
             {
                 int bw = args.Length >= 3 ? int.Parse(args[1]) : 1920, bh = args.Length >= 3 ? int.Parse(args[2]) : 1080;
@@ -46,12 +58,16 @@ namespace PlayNow
             if (args.Length >= 1 && args[0] == "--lockwatch") return Boot.LockWatch();
             if (args.Length >= 1 && args[0] == "--lockui") return Boot.LockUi();
             if (args.Length >= 2 && args[0] == "--startup") return Boot.Apply(args[1]) == null ? 0 : 1;
+            if (args.Length >= 1 && args[0] == "--repair-boot") return Boot.RepairElevated();
+            if (args.Length >= 2 && args[0] == "--host-upnp") return Upnp.Elevated(args[1] == "on");
             if (args.Length > 0 && !args[0].StartsWith("--") || args.Length > 0 && (args[0] == "--help" || args[0] == "-h")) return CliMain(args);
 
             // 이미 켜져 있으면 그쪽에 넘기고 끝
             string cmd = args.Contains("--home") ? "home" : args.Contains("--guide") ? "guide" : args.Contains("--keyboard") ? "keyboard" : args.Contains("--tray") ? null : "show";
-            if (SendToRunning(cmd ?? "")) return 0;
-            if (!Kit.SingleInstance()) return 0;
+            // 알림 영역 시작(--tray · 자동 실행)은 서비스 상태와 상관없이 그대로 켜짐 — 이 세션에 켜진 PlayNow 가 있을 때만 넘기고 끝
+            if (SendToRunning(cmd ?? "")) { Kit.Log("시작 (" + string.Join(" ", args) + "): 이미 켜진 PlayNow 에 넘김"); return 0; }
+            if (!Kit.SingleInstance()) { Kit.Log("시작 (" + string.Join(" ", args) + "): 이미 켜져 있음"); return 0; }
+            Kit.Log("시작 v" + Kit.Version + " (" + string.Join(" ", args) + ") " + Kit.ExePath + (Kit.IsAdmin ? " · 관리자" : ""));
 
             StartHidden = args.Contains("--tray") || args.Contains("--home") || args.Contains("--guide") || args.Contains("--keyboard");
             Control root = null;

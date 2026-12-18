@@ -699,3 +699,162 @@ PlayNow 홈 · Steam 전체 화면 · Windows 전체 화면 게임 모드로 돌
 실험실이 바꿔 둔 Windows 설정을 원래 값으로 돌리고, 시스템을 건드리는 실험 기능을 끔	Puts the Windows settings Labs changed back to their saved values and turns off the labs that change the system
 실험실이 바꿔 둔 Windows 설정을 원래 값으로 돌리고, 시스템을 건드리는 실험 기능을 끕니다.	Puts the Windows settings Labs changed back to their saved values and turns off the labs that change the system.
 되돌리기	Restore
+PlayNow 서비스가 없는 파일을 가리킵니다: {0} — 부팅 때마다 시작에 실패해 잠금 화면 패드 조작이 되지 않습니다.	The PlayNow service points to a missing file: {0} — it fails at every boot, so gamepad control on the lock screen does not work.
+PlayNow 서비스가 다른 버전입니다 ({0}, 지금 {1}).	The PlayNow service is a different version ({0}, running {1}).
+PlayNow 서비스가 자동 시작인데 멈춰 있습니다.	The PlayNow service is set to start automatically but is stopped.
+서비스의 등록 정보(owner.txt)가 없습니다.	The service's registration file (owner.txt) is missing.
+관리자 자동 실행 작업이 없는 파일을 가리킵니다: {0}	The admin startup task points to a missing file: {0}
+관리자 자동 실행 작업이 다른 곳의 PlayNow 를 가리킵니다: {0}	The admin startup task points to another PlayNow: {0}
+자동 실행(로그인)이 없는 파일을 가리킵니다: {0}	Start at sign-in points to a missing file: {0}
+자동 실행(로그인)이 다른 곳의 PlayNow 를 가리킵니다: {0}	Start at sign-in points to another PlayNow: {0}
+서비스 방식인데 로그인할 때 알림 영역의 PlayNow 가 켜지지 않습니다 (자동 실행 항목 없음).	Service mode is on, but the tray PlayNow does not start at sign-in (no startup entry).
+다른 곳에도 PlayNow 가 설치되어 있습니다: {0} (v{1}). 쓰지 않으면 Windows 설정 › 앱에서 지우세요.	PlayNow is also installed elsewhere: {0} (v{1}). If you don't use it, remove it in Windows Settings › Apps.
+관리자 권한을 허용해야 고칠 수 있습니다	Allow administrator rights to fix this
+서비스를 다시 등록하지 못했습니다	Could not register the service again
+에뮬레이터 · 가상화 · 원격	Emulators · Virtualization · Remote
+설치된 에뮬레이터 · 가상 머신(SteamOS 포함) · WSL · 원격 프로그램을 저절로 찾아 홈 › 라이브러리에 분류 탭으로 보여 줍니다. 패드로는 항목에서 X = 옵션 (고정 · 바로가기 · 이름 · 지우기).	Installed emulators, virtual machines (SteamOS too), WSL and remote apps are found automatically and shown as category tabs in Home › Library. With a gamepad, X on an item = options (pin, shortcuts, rename, remove).
+찾은 것 없음	Nothing found
+찾는 중…	Searching…
+다시 찾기	Search again
+바로가기 추가…	Add shortcut…
+프로그램 고르기	Choose a program
+어느 탭에 넣을까요?	Which tab should it go in?
+실행 인자 (없으면 비워 둠)	Arguments (leave empty if none)
+재부팅 후 잠금 화면	After a restart · lock screen
+켜면 PC 를 다시 시작한 뒤 로그인하기 전 잠금 화면에서도 원격으로 연결하고(PlayNow Host 서비스 자동 시작) 패드로 PIN · 암호를 넣을 수 있습니다(PlayNow 실행 방식 '서비스'). 바꿀 것이 있을 때만 관리자 확인 창이 뜹니다. 짝지은 기기만 연결할 수 있는 것은 그대로입니다.	When on, after the PC restarts you can connect remotely already at the lock screen, before signing in (PlayNow Host service starts automatically), and type the PIN or password with the gamepad (PlayNow start mode "service"). The administrator prompt appears only when something has to change. Only paired devices can connect, as before.
+재부팅 후 잠금 화면에서도 원격 접속 켜기	Remote access at the lock screen after a restart
+PlayNow Host 서비스를 자동 시작으로 두고, PlayNow 실행 방식을 '서비스' 로 바꿉니다. 관리자 확인 창이 뜹니다.	Sets the PlayNow Host service to start automatically and switches PlayNow's start mode to "service". An administrator prompt appears.
+PlayNow 실행 방식을 '로그인하면 자동 실행' 으로 돌립니다 (잠금 화면 패드 조작 꺼짐). PlayNow Host 서비스는 그대로 둡니다. 관리자 확인 창이 뜹니다.	Switches PlayNow's start mode back to "start at sign-in" (no gamepad control on the lock screen). The PlayNow Host service is left as it is. An administrator prompt appears.
+PlayNow Host 서비스	PlayNow Host service
+PlayNow 실행 방식	PlayNow start mode
+잠금 화면에서	At the lock screen
+고치기	Fix
+켜 두었지만 멈춘 것이 있습니다	It is on, but something is stopped
+밖에서 연결 (UPnP)	Connect from outside (UPnP)
+PlayNow Host 가 공유기에 스트리밍 포트를 자동으로 열어 집 밖에서도 연결할 수 있게 합니다 (공유기가 UPnP 를 지원해야 함). 기본 꺼짐.	PlayNow Host opens its streaming ports on your router automatically so you can connect from outside your home (the router must support UPnP). Off by default.
+PlayNow Host 를 설치하면 쓸 수 있습니다.	Available once PlayNow Host is installed.
+UPnP 로 공유기 포트 자동 열기	Open router ports automatically with UPnP
+위험을 알고 켜기	I understand, turn on
+⚠ UPnP 로 포트를 열까요?	⚠ Open ports with UPnP?
+PlayNow Host 를 다시 시작하며 공유기에 열어 둔 포트를 닫습니다 (지금 스트리밍이 끊김). 관리자 확인 창이 뜹니다.	PlayNow Host restarts and closes the ports it opened on the router (a stream in progress ends). An administrator prompt appears.
+다시 확인	Check again
+공유기 확인 중…	Checking the router…
+공유기	Router
+열린 포트	Open ports
+시작 상태	Startup status
+Windows 가 켜질 때 PlayNow 를 띄우는 것들 (서비스 · 관리자 작업 · 자동 실행) 이 지금 PlayNow 를 제대로 가리키는지 봅니다.	Checks that what starts PlayNow with Windows (service, admin task, startup entry) points to this PlayNow.
+실행 방식	Start mode
+자동 실행 (로그인)	Start at sign-in
+정상	OK
+PlayNow 서비스	PlayNow service
+파일 없음	file missing
+실행 중	running
+멈춤	stopped
+관리자 자동 실행 작업	Admin startup task
+지금 PlayNow	This PlayNow
+복구 (관리자 확인)	Repair (administrator)
+지금 실행한 PlayNow 로 서비스 · 관리자 작업 · 자동 실행을 다시 등록합니다 (방식은 그대로). 관리자 확인 창이 뜹니다.	Registers the service, admin task and startup entry again with the PlayNow you are running now (the mode stays the same). An administrator prompt appears.
+복구	Repair
+시작 설정을 복구했습니다	Startup settings repaired
+바로가기 추가	Add shortcut
+VM · 파일 · 주소	VM · file · address
+재부팅 후 · 잠금 화면	After a restart · lock screen
+PlayNow Host 서비스 자동 시작 + PlayNow 서비스(잠금 화면 패드 조작). 바꿀 것이 있을 때만 관리자 확인 창	PlayNow Host service starts automatically + PlayNow service (gamepad on the lock screen). Administrator prompt only when something changes
+켜짐 · 고칠 것 있음	On · needs a fix
+설치 · 시작 유형 · 실행	Installed · start type · running
+스트리밍 = Host 서비스 자동 시작 · 패드 조작 = PlayNow 실행 방식 '서비스'	Streaming = Host service starts automatically · gamepad = PlayNow start mode "service"
+재부팅 후 잠금 화면에서도 원격 접속: 켬	Remote access at the lock screen after a restart: on
+재부팅 후 잠금 화면 원격: 끔	Lock-screen remote after a restart: off
+잠금 화면 원격을 끌까요?	Turn off lock-screen remote?
+재부팅 후 잠금 화면에서도 원격 접속	Remote access at the lock screen after a restart
+PlayNow Host 서비스를 '자동' 시작으로 두고 켭니다 (부팅하면 로그인 전부터 스트리밍). 	Sets the PlayNow Host service to start automatically and starts it (streaming from boot, before sign-in). 
+PlayNow Host 가 없어 잠금 화면 스트리밍은 Host 를 설치한 뒤에 됩니다. 	PlayNow Host is not installed, so lock-screen streaming works only after you install it. 
+PlayNow 실행 방식을 '서비스' 로 바꿔 잠금 화면 · UAC 창에서도 패드로 마우스 · 화상 키보드를 씁니다. 짝지은 기기만 연결할 수 있는 것은 그대로입니다. 관리자 확인 창이 뜹니다.	Switches PlayNow's start mode to "service" so the gamepad works as a mouse with the on-screen keyboard on the lock screen and UAC prompts too. Only paired devices can connect, as before. An administrator prompt appears.
+PlayNow Host 가 공유기에 스트리밍 포트를 열어 밖에서도 연결 · 기본 꺼짐 · 켤 때 경고	PlayNow Host opens its streaming ports on the router for outside connections · off by default · warning when turning on
+공유기에 열린 Host 포트 · 바깥 IP (읽기만) · A = 다시 확인	Host ports open on the router · external IP (read only) · A = check again
+UPnP 켬 — PlayNow Host 를 다시 시작했습니다	UPnP on — PlayNow Host restarted
+UPnP 끔 — 열어 둔 포트를 닫습니다	UPnP off — the opened ports are closed
+UPnP 를 끌까요?	Turn off UPnP?
+공유기 (UPnP)	Router (UPnP)
+시작 설정 점검	Check startup settings
+서비스 · 관리자 작업 · 자동 실행이 지금 PlayNow 를 가리키는지	Whether the service, admin task and startup entry point to this PlayNow
+⚠ 문제 {0}개	⚠ {0} problem(s)
+시작 설정 복구	Repair startup settings
+지금 PlayNow 로 서비스 · 작업 · 자동 실행을 다시 등록 (관리자 확인 창)	Register the service, task and startup entry again with this PlayNow (administrator prompt)
+문제 없음	No problems
+복구 (관리자 확인 창)	Repair (administrator prompt)
+다시 점검	Check again
+시작 설정을 복구할까요?	Repair startup settings?
+시작 설정에 문제가 있습니다 — 홈 설정 › 일반 › 시작 상태 또는 설정 창에서 '복구'	Something is wrong with the startup settings — use Repair in home Settings › General › Startup status or in the settings window
+에뮬레이터	Emulators
+가상화 · SteamOS	Virtualization · SteamOS
+원격 데스크톱 연결	Remote Desktop Connection
+바로가기	Shortcut
+프런트엔드	Frontend
+{0} 웹 설정	{0} web settings
+서버 · 웹 관리	Server · web admin
+자동 (지연된 시작)	Automatic (delayed start)
+수동	Manual
+사용 안 함	Disabled
+스트리밍 + 패드 조작	Streaming + gamepad
+패드 조작만	Gamepad only
+스트리밍만	Streaming only
+안 됨 (로그인한 뒤부터)	No (only after sign-in)
+켜면 PlayNow Host 의 스트리밍 포트(47984 · 47989 · 47998~48000 · 48010)가 인터넷 쪽에 열립니다. 밖에서도 연결할 수 있지만, 누구나 이 PC 에 접속을 시도할 수 있게 됩니다. 연결하려면 여전히 PIN 으로 짝지어야 하고, 짝지은 기기만 들어올 수 있습니다. 설정을 바꾸면 PlayNow Host 가 다시 시작되어 지금 스트리밍이 끊깁니다.	When on, PlayNow Host's streaming ports (47984 · 47989 · 47998–48000 · 48010) are opened to the internet. You can connect from outside, but anyone can then try to connect to this PC. Connecting still needs pairing with a PIN, and only paired devices get in. Changing this restarts PlayNow Host, which ends a stream in progress.
+PlayNow Host 가 설치되어 있지 않습니다	PlayNow Host is not installed
+확인 안 함	Not checked
+공유기가 UPnP 를 지원하지 않거나 꺼져 있음	The router does not support UPnP or it is off
+바깥 IP {0}	External IP {0}
+바깥 IP 모름	External IP unknown
+열린 Host 포트 없음	No Host ports open
+열린 Host 포트 {0}개	{0} Host port(s) open
+가상 머신 켜기	Start the virtual machine
+홈 첫 줄에서 고정 풀기	Unpin from the home's first row
+홈 첫 줄에 고정	Pin to the home's first row
+고정을 풀었습니다	Unpinned
+홈 첫 줄에 고정했습니다	Pinned to the home's first row
+이름 바꾸기	Rename
+바로가기 지우기	Remove shortcut
+이 바로가기를 지울까요?	Remove this shortcut?
+숨겼습니다 — 설정 창 › 게임 › 숨긴 게임 모두 보이기로 되돌림	Hidden — undo with Settings window › Games › Show all hidden games
+찾은 프로그램 · 가상 머신 · 배포판은 이 탭에 저절로 보입니다. 여기서는 게임 파일 · 접속 주소 · 다른 프로그램을 바로가기로 더합니다.	Programs, virtual machines and distros that are found show up in this tab by themselves. Here you add game files, addresses and other programs as shortcuts.
+VM 이름 · 관리자 권한	VM name · administrator
+WSL 배포판	WSL distro
+WSL 배포판 이름	WSL distro name
+예: Ubuntu · archlinux	e.g. Ubuntu · archlinux
+웹 주소	Web address
+예: https://192.168.0.10:47990	e.g. https://192.168.0.10:47990
+http:// 또는 https:// 로 시작하는 주소를 넣으세요	Enter an address starting with http:// or https://
+웹 원격 · 서버 관리 화면	Web remote · server admin page
+프로그램 직접 고르기	Choose a program
+모든 파일	All files
+예: 게임 파일 경로 · --fullscreen	e.g. a game file path · --fullscreen
+실행 파일 + 인자	Program + arguments
+코어 + 게임 파일	Core + game file
+코어를 고르고 롬 · 이미지 파일	Pick a core, then a ROM or image file
+게임 파일만	Game file only
+게임 파일 고르기	Choose a game file
+코어는 RetroArch 가 고름	RetroArch picks the core
+VM 바로가기 (vmconnect)	VM shortcut (vmconnect)
+VM 이름으로 바로가기	Shortcut by VM name
+VirtualBox VM 이름	VirtualBox VM name
+등록된 VM 은 이 탭에 저절로 보입니다	Registered VMs show up in this tab by themselves
+VM 파일 (.vmx)	VM file (.vmx)
+VMware VM 고르기	Choose a VMware VM
+켜면서 열기	Open and power on
+게임 파일로 바로가기	Shortcut with a game file
+롬 · 이미지 · 디스크 파일	ROM, image or disc file
+접속 주소로 바로가기	Shortcut with an address
+{0} 접속 주소	{0} address
+PC 이름 · IP · ID	PC name · IP · ID
+이 PC 이름 · IP · ID 로 바로 연결	Connect straight to this PC name, IP or ID
+Hyper-V VM 이름	Hyper-V VM name
+Hyper-V 관리자에 보이는 이름 그대로	Exactly as shown in Hyper-V Manager
+설치된 코어가 없습니다 — RetroArch › 온라인 업데이터 › 코어 받기	No cores installed — RetroArch › Online Updater › Core Downloader
+코어 고르기	Choose a core
+{0}개	{0}
+'{0}' 바로가기를 {1} 탭에 넣었습니다	Added the '{0}' shortcut to the {1} tab
+창에서 고르기 (마우스)	Choose in a window (mouse)
+경로 입력 (화상 키보드)	Type the path (on-screen keyboard)
+예: 게임 파일의 전체 경로	e.g. the full path of the game file
+파일을 찾지 못했습니다	File not found

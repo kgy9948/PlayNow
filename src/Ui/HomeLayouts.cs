@@ -83,27 +83,49 @@ namespace PlayNow
         }
 
         // ═════════════ cross: 가로 아이콘 줄 + 세로 목록 ═════════════
-        int _xCat; readonly int[] _xIdxs = new int[4]; float _xCatA, _xListA;
+        // 분류: 게임 · [에뮬레이터 · 가상화 · 원격 — 찾은 것이 있을 때만] · PC · 설정 · 전원
+        const int XMax = 8;
+        int _xCat; readonly int[] _xIdxs = new int[XMax]; float _xCatA, _xListA;
+        List<string> _xKeys = new List<string> { "games", "pc", "settings", "power" };
+        int XN => _xKeys.Count;
         int XIdx { get => _xIdxs[_xCat]; set => _xIdxs[_xCat] = value; }
-        static readonly string[] XGlyph = { Style.IGame, Style.IDesktop, Style.ISettings, Style.IPower };
-        string XName(int c) => c == 0 ? T("게임") : c == 1 ? T("PC") : c == 2 ? T("설정") : T("전원");
+        string XKey(int c) => _xKeys[Math.Max(0, Math.Min(_xKeys.Count - 1, c))];
+        string XGlyphOf(int c) { var k = XKey(c); return k == "games" ? Style.IGame : k == "pc" ? Style.IDesktop : k == "settings" ? Style.ISettings : k == "power" ? Style.IPower : AppScan.GroupGlyph(k); }
+        string XName(int c) { var k = XKey(c); return k == "games" ? T("게임") : k == "pc" ? T("PC") : k == "settings" ? T("설정") : k == "power" ? T("전원") : AppScan.GroupName(k); }
+        void BuildXKeys()
+        {
+            var keys = new List<string> { "games" };
+            keys.AddRange(AppScan.Groups.Where(gr => _tools.Any(t => t.Source == gr)));
+            keys.AddRange(new[] { "pc", "settings", "power" });
+            if (keys.SequenceEqual(_xKeys)) return;
+            var cur = XKey(_xCat);
+            _xKeys = keys; Array.Clear(_xIdxs, 0, _xIdxs.Length);
+            _xCat = Math.Max(0, _xKeys.IndexOf(cur)); _xCatA = _xCat; _xListA = 0;
+        }
 
         sealed class XItem { public string label, sub, glyph; public Game game; public Action run; }
 
         List<XItem> XItems(int c)
         {
             var l = new List<XItem>();
-            switch (c)
+            switch (XKey(c))
             {
-                case 0:
+                case "emu": case "virt": case "remote":
+                    {
+                        var grp = XKey(c);
+                        foreach (var t in _tools.Where(x => x.Source == grp)) { var tt = t; l.Add(new XItem { label = tt.Name, sub = SourceName(tt), game = tt, run = () => Play(tt) }); }
+                        l.Add(new XItem { label = T("바로가기 추가"), sub = T("VM · 파일 · 주소"), glyph = Style.IAdd, run = () => AppMenus.Add(this, grp, _tools, ReloadTools) });
+                    }
+                    break;
+                case "games":
                     foreach (var gm in _games) l.Add(new XItem { label = gm.Name, sub = SourceName(gm), game = gm, run = () => Play(gm) });
                     l.Add(new XItem { label = T("게임 추가"), sub = T("열린 창에서"), glyph = Style.IAdd, run = () => Menus.Windows(this) });
                     break;
-                case 1:
+                case "pc":
                     foreach (var q in _quick.Where(q => q.id != "settings" && q.id != "power" && q.id != "exit"))
                     { var id = q.id; l.Add(new XItem { label = q.label, sub = QuickSubCached(id), glyph = q.glyph, run = () => Quick(id) }); }
                     break;
-                case 2:
+                case "settings":
                     for (int i = 0; i < _catList.Count; i++)
                     { int ci = i; l.Add(new XItem { label = _catList[i].Name, glyph = _catList[i].Glyph, run = () => { _tab = 2; _cats.Index = ci; _catIdx = ci; LoadOpts(); _setPane = 1; } }); }
                     break;
@@ -122,8 +144,8 @@ namespace PlayNow
             var it = XItemsCached(_xCat);
             switch (b)
             {
-                case Pad.Left: _xCat = (_xCat + 3) % 4; break;
-                case Pad.Right: _xCat = (_xCat + 1) % 4; break;
+                case Pad.Left: _xCat = (_xCat + XN - 1) % XN; break;
+                case Pad.Right: _xCat = (_xCat + 1) % XN; break;
                 case Pad.Up: XIdx = Math.Max(0, XIdx - 1); break;
                 case Pad.Down: XIdx = Math.Min(Math.Max(0, it.Count - 1), XIdx + 1); break;
                 case Pad.A: if (!repeat && XIdx < it.Count) it[XIdx].run?.Invoke(); break;
@@ -136,7 +158,7 @@ namespace PlayNow
         void DrawXmb(Graphics g, Rectangle R)
         {
             float rowY = R.Height * 0.25f, step = St.P(230), cx = R.Width * 0.24f;
-            for (int c = 0; c < 4; c++)
+            for (int c = 0; c < XN; c++)
             {
                 float x = cx + (c - _xCatA) * step;
                 bool sel = c == _xCat;
@@ -145,7 +167,7 @@ namespace PlayNow
                 if (r.X < St.P(40) || r.Right > R.Width - St.P(40)) continue;   // 화면 가장자리에 걸치는 아이콘은 그리지 않음
                 int cc = c;
                 _hits.Add((r, () => _xCat = cc));
-                St.Icon(g, XGlyph[c], sel ? 66 : 46, sel ? St.Text : Color.FromArgb(150, St.Text), r);
+                St.Icon(g, XGlyphOf(c), sel ? 66 : 46, sel ? St.Text : Color.FromArgb(150, St.Text), r);
                 if (sel) St.Str(g, XName(c), St.F(28, true), St.Text, new RectangleF(x - St.P(160), rowY + St.P(62), St.P(320), St.P(44)), Style.Center);
             }
             // 세로 목록: 고른 줄이 늘 같은 자리 (아이콘 아래), 앞의 것들은 아이콘 줄 위로
@@ -206,13 +228,13 @@ namespace PlayNow
             if (_subMemo.TryGetValue(id, out var m) && Environment.TickCount - m.at < 1000) return m.v;
             var v = QuickSub(id); _subMemo[id] = (v, Environment.TickCount); return v;
         }
-        readonly List<XItem>[] _xMemo = new List<XItem>[4]; readonly int[] _xMemoAt = new int[4];
+        readonly List<XItem>[] _xMemo = new List<XItem>[XMax]; readonly int[] _xMemoAt = new int[XMax];
         List<XItem> XItemsCached(int c)
         {
             if (_xMemo[c] != null && Environment.TickCount - _xMemoAt[c] < 1000 && _xMemo[c].Count > 0) return _xMemo[c];
             _xMemoAt[c] = Environment.TickCount; return _xMemo[c] = XItems(c);
         }
-        void ForgetMemos() { _subMemo.Clear(); for (int i = 0; i < 4; i++) _xMemo[i] = null; }
+        void ForgetMemos() { _subMemo.Clear(); for (int i = 0; i < XMax; i++) _xMemo[i] = null; }
 
         // ═════════════ metro: 크게 고정된 칸 + 정사각 칸 두 줄 ═════════════
         int _hubIdx; float _hubScroll, _hubScrollTo;
