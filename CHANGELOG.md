@@ -1,5 +1,10 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.9.1 (2026-12-18) — 음악 크기 기본값 · Music volume default
+- 홈 배경 음악 크기의 기본값을 35% 에서 20% 로 낮췄습니다 (직접 바꾼 값은 그대로).
+---
+- The home music volume now defaults to 20% instead of 35% (a value you set yourself is kept).
+
 ## 1.9.0 (2026-12-18) — 홈 배경 음악 · Home music
 - **홈 배경 음악** (홈 설정 › 일반, 기본 켜짐): 홈이 보이는 동안 잔잔한 음악이 반복해서 나옵니다. 곡 3가지(유리 정원 · 부드러운 패드 · 잔잔한 피아노)와 음악 크기를 고를 수 있습니다. 게임을 열거나 홈을 닫으면 천천히 줄어들며 멈추고, 다시 열면 이어서 나옵니다. 음악은 Pixabay 무료 음악입니다 (SOUNDS.md).
 ---

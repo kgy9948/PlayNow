@@ -16,7 +16,7 @@ namespace PlayNow
         public static readonly string[] Tracks = { "glass", "pads", "piano" };
         public static bool On { get => Kit.GetBool("music", true); set { Kit.Set("music", value); if (value) { if (_want) Start(); } else Stop(); } }
         public static string Track { get => Kit.Get("music.track", "glass"); set { Kit.Set("music.track", value); if (_open != null) { Close(); if (_want) Start(); } } }
-        public static int Volume { get => int.TryParse(Kit.Get("music.volume", "35"), out int v) ? v : 35; set { Kit.Set("music.volume", value.ToString()); _target = value * 10; Ramp(); } }
+        public static int Volume { get => int.TryParse(Kit.Get("music.volume", "20"), out int v) ? v : 20; set { Kit.Set("music.volume", value.ToString()); _target = value * 10; Ramp(); } }
 
         public static string Name(string t) => t == "pads" ? I18n.T("부드러운 패드") : t == "piano" ? I18n.T("잔잔한 피아노") : I18n.T("유리 정원 (잔잔한 반복)");
 
