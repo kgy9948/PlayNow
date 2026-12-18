@@ -1,5 +1,10 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.8.2 (2026-12-18) — 효과음이 나지 않던 문제 · Sounds fixed
+- 1.8.0 부터 효과음이 전혀 나지 않던 문제를 고쳤습니다. 새 효과음 파일 머리말에 정보 블록이 더 있었는데, 음량을 맞추는 과정이 그 머리말을 망가뜨렸습니다. 이제 음량은 소리 데이터 부분에만 적용하고, 효과음 파일도 기본 머리말로 다시 저장했습니다.
+---
+- Fixed: no UI sounds since 1.8.0. The new sound files had an extra header block, and applying the volume setting corrupted the header. The volume is now applied to the sound data only, and the files were re-saved with a plain header.
+
 ## 1.8.1 (2026-12-18) — 업데이트 확인 고침 · Update check fix
 - 1.8.0 의 업데이트 확인이 사이트 releases.json 의 생성 시각(숫자)을 읽지 못해 GitHub 로 바로 가던 문제를 고쳤습니다.
 ---

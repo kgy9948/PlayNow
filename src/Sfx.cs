@@ -112,7 +112,7 @@ namespace PlayNow
             }
         }
 
-        /// <summary>WAV 를 읽어 크기(Volume)를 반영 (16비트 PCM, 데이터는 44바이트 뒤)</summary>
+        /// <summary>WAV 를 읽어 크기(Volume)를 반영 (16비트 PCM, data 청크만)</summary>
         static byte[] Load(string name)
         {
             using (var s = typeof(Sfx).Assembly.GetManifestResourceStream(name))
@@ -121,7 +121,16 @@ namespace PlayNow
                 var ms = new MemoryStream(); s.CopyTo(ms);
                 var b = ms.ToArray();
                 float g = Math.Max(0, Math.Min(100, Volume)) / 100f;
-                for (int i = 44; i + 1 < b.Length; i += 2)
+                // data 청크를 찾아 그 안만 바꿈 (LIST 같은 다른 청크가 있으면 44바이트 뒤가 데이터가 아님)
+                int start = 44, end = b.Length, pos = 12;
+                while (pos + 8 <= b.Length)
+                {
+                    int len = BitConverter.ToInt32(b, pos + 4);
+                    if (b[pos] == 'd' && b[pos + 1] == 'a' && b[pos + 2] == 't' && b[pos + 3] == 'a') { start = pos + 8; end = (int)Math.Min((long)b.Length, (long)start + Math.Max(0, len)); break; }
+                    if (len < 0) break;
+                    pos += 8 + len + (len & 1);
+                }
+                for (int i = start; i + 1 < end; i += 2)
                 {
                     short v = (short)(b[i] | (b[i + 1] << 8));
                     v = (short)(v * g);
