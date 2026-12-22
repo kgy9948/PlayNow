@@ -36,7 +36,7 @@ namespace PlayNow
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
-            if (Program.StartHidden && !DevShot.On) { Program.StartHidden = false; BeginInvoke(new Action(Hide)); }
+            if (Program.StartHidden && !DevShot.On) { Program.StartHidden = false; NoFlicker.HideAtStart(this); }
         }
         protected override void OnFormClosing(FormClosingEventArgs e)
         {

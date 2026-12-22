@@ -24,8 +24,9 @@ namespace PlayNow
         {
             Hub.OnCommand = Command;
             Hub.Notice += s => { if (!Compat.Quiet) Notify(s); };
-            _tray = new NotifyIcon { Text = "PlayNow", Visible = true };
+            _tray = new NotifyIcon { Text = "PlayNow", Visible = false }; NoFlicker.KeepTrayIcon(_tray);
             try { _tray.Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { _tray.Icon = System.Drawing.SystemIcons.Application; }
+            _tray.Visible = true;   // 아이콘 그림을 정한 뒤에 띄움
             BuildTray();
             _tray.DoubleClick += (s, e) => ShowSettingsWindow();
             try { var h = Guide.Handle; } catch { }   // 가이드 창은 미리 만들어 둠: 누를 때 바로 뜨게

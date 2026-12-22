@@ -1,5 +1,19 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.13.1 (2026-12-22) — 깜빡임 · 끊김 고침 · Flicker fixes
+- **페이지를 바꿀 때 깜빡이던 것 고침**: 예전에는 덜 그려진 화면이 최대 0.1초 동안 조각조각 보였습니다. 이제 다 그린 뒤 한 번에 바뀝니다
+- **창이 사라졌다 나타나지 않음**: 테마 · 언어 · 모니터 배율이 바뀔 때 새 창을 다 그린 뒤 바꿔 끼웁니다. 알림 영역에 있거나 최소화한 창은 저절로 튀어나오지 않고, 다른 프로그램(게임)을 쓰는 중이면 포커스를 가져오지 않으며, 최대화한 창은 그대로 최대화됩니다
+- 게임 전체 화면 전환처럼 배율이 잠깐 바뀔 때 여러 번 다시 그리지 않음 · 같은 페이지를 다시 그려도 보던 자리 유지
+- **알림 영역 아이콘이 없어졌다 생기지 않음**: 탐색기가 다시 시작되거나 화면 배율이 바뀌어도 아이콘을 다시 넣고 (관리자 권한으로 켠 경우 포함), 끝낼 때 남는 유령 아이콘을 지웁니다
+- 알림 영역으로 시작할 때 창이 한순간 번쩍이던 것 고침
+
+---
+- **No more flicker when switching pages**: half-drawn pages used to show for up to 0.1 s; the new page now appears all at once
+- **The window no longer vanishes and comes back** when the theme, language or monitor scale changes. Hidden or minimized windows stay put, focus is not taken from the app or game you are using, and maximized windows stay maximized
+- Brief scale changes (a game going full screen) no longer redraw the window several times; refreshing a page keeps your scroll position
+- **The notification area icon stays**: it is put back when Explorer restarts or the scale changes (also when running as administrator), and no ghost icon is left after exit
+- No window flash when starting in the notification area
+
 ## 1.13.0 (2026-12-18) — 밖에서 연결 (자체 VPN · P2P) · Connect from outside (built-in VPN · P2P)
 - **밖에서 연결 (자체 VPN · P2P 터널)** (홈 설정 › 원격 › 자체 VPN (P2P) · 설정 창 › 원격 · 화면, 기본 꺼짐 · 켤 때 경고): 포트를 열지 않고 인터넷 너머의 PlayNow 앱(Android 0.8.0 이상)과 직접 연결합니다. 공개 MQTT 서버(broker.emqx.io, 안 되면 broker.hivemq.com)로 연결 코드의 키로 봉한 신호만 주고받고, STUN · 같은 망 · IPv6 후보로 양쪽 공유기에 구멍을 뚫어 PlayNow Host 의 스트리밍 포트를 AES-256-GCM 터널로 잇습니다. 영상 · 소리 · 조작(UDP)은 다시 보내지 않고 그대로(지연 최소), 짝짓기 · 정보 · RTSP(TCP)는 다시 보내기가 있는 흐름으로. Host 의 포트(기본 47984 · 47989 · 48010 · 47998~48000, sunshine.conf 의 port 를 따름)만 이어 주고, PIN 짝짓기 · 기기 권한은 그대로 필요합니다. PlayNow 가 켜져 있는 동안 동작합니다.
 - **연결 코드 · QR**: 24글자 코드와 QR 코드(playnow://p2p). 폰 카메라로 찍으면 PlayNow 앱이 열려 해당 PC 에 코드를 넣습니다. '새 연결 코드' 로 바꾸면 예전 코드는 더 이상 연결되지 않습니다.
