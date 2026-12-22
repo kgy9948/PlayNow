@@ -24,6 +24,8 @@ namespace PlayNow
             {
                 Name = "PlayNow", Repo = "kgy9948/PlayNow", Brand = Style.Brand,
                 DescKo = "원격 플레이 · 휴대용 게임기를 위한 PC 콘솔 홈 — 게임패드 메뉴 · 화상 키보드 · 키 맵핑", DescEn = "A console home for remote play and handhelds — gamepad menus, on-screen keyboard and key mapping",
+                UpdateKo = "플레이 중이거나 원격으로 접속해 있다면 끝낸 뒤 업데이트하세요. 화면과 게임패드 메뉴가 잠깐 꺼집니다.",
+                UpdateEn = "Finish your game or remote session first. The home screen and gamepad menus close for a moment.",
                 NeedsAdmin = false, ExtraThemes = false, Cli = true,
             };
             if (Updater.HandleApplyUpdate(args)) return 0;
