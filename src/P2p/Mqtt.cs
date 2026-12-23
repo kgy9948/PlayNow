@@ -32,6 +32,8 @@ namespace PlayNow.P2p
             throw last ?? new Exception("no broker");
         }
 
+        public static async Task<Mqtt> ConnectTo(string broker, CancellationToken ct) { var m = new Mqtt(); await m.Open(broker, ct); return m; }
+
         async Task Open(string url, CancellationToken ct)
         {
             Broker = url;

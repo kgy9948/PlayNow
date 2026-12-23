@@ -83,7 +83,7 @@ namespace PlayNow
                 using (var resp = Req("https://github.com/kgy9948/PlayNowHost/releases/latest/download/playnow-host-latest.json").GetResponse())
                 using (var rd = new StreamReader(resp.GetResponseStream(), Encoding.UTF8)) body = rd.ReadToEnd();
                 string n = Str(body, "name"), u = Str(body, "url"), d = Str(body, "sha256");
-                var nm = Regex.Match(n, @"^PlayNowHost-(\d+\.\d+\.\d+)(-preview)?-win64\.zip$");
+                var nm = Regex.Match(n, @"^PlayNowHost-(\d+\.\d+\.\d+)(-preview)?(?:-win64)?\.zip$");
                 var sm = Regex.Match(body, "\"size\"\\s*:\\s*(\\d+)");
                 if (nm.Success && sm.Success && d.Length == 64 && u.StartsWith("https://github.com/kgy9948/PlayNowHost/releases/download/") && u.EndsWith("/" + n))
                 { err = null; return new Release { Version = nm.Groups[1].Value, Url = u, Name = n, Sha = d.ToLowerInvariant(), Size = long.Parse(sm.Groups[1].Value) }; }
@@ -107,7 +107,7 @@ namespace PlayNow
                 int at = body.IndexOf("\"PlayNowHost\"");
                 if (at < 0) return null;
                 // 그 저장소 목록 안에서 가장 새 zip 이 든 릴리스의 manifest 주소
-                var zips = Regex.Matches(body.Substring(at), "https://github\\.com/kgy9948/PlayNowHost/releases/download/(v[^/\"]+)/PlayNowHost-(\\d+\\.\\d+\\.\\d+)(?:-preview)?-win64\\.zip");
+                var zips = Regex.Matches(body.Substring(at), "https://github\\.com/kgy9948/PlayNowHost/releases/download/(v[^/\"]+)/PlayNowHost-(\\d+\\.\\d+\\.\\d+)(?:-preview)?(?:-win64)?\\.zip");
                 string tag = null, ver = null;
                 foreach (Match z in zips) if (ver == null || Cmp(z.Groups[2].Value, ver) > 0) { ver = z.Groups[2].Value; tag = z.Groups[1].Value; }
                 if (tag == null) return null;
@@ -115,7 +115,7 @@ namespace PlayNow
                 using (var resp = Req("https://github.com/kgy9948/PlayNowHost/releases/download/" + tag + "/playnow-host-latest.json").GetResponse())
                 using (var rd = new StreamReader(resp.GetResponseStream(), Encoding.UTF8)) m = rd.ReadToEnd();
                 string n = Str(m, "name"), u = Str(m, "url"), d = Str(m, "sha256");
-                var nm = Regex.Match(n, @"^PlayNowHost-(\d+\.\d+\.\d+)(-preview)?-win64\.zip$");
+                var nm = Regex.Match(n, @"^PlayNowHost-(\d+\.\d+\.\d+)(-preview)?(?:-win64)?\.zip$");
                 var sm = Regex.Match(m, "\"size\"\\s*:\\s*(\\d+)");
                 if (!nm.Success || !sm.Success || d.Length != 64 || !u.StartsWith("https://github.com/kgy9948/PlayNowHost/releases/download/" + tag + "/") || !u.EndsWith("/" + n)) return null;
                 return new Release { Version = nm.Groups[1].Value, Url = u, Name = n, Sha = d.ToLowerInvariant(), Size = long.Parse(sm.Groups[1].Value) };
@@ -133,7 +133,7 @@ namespace PlayNow
                 using (var rd = new StreamReader(resp.GetResponseStream(), Encoding.UTF8)) body = rd.ReadToEnd();
                 Release best = null;
                 // 자산 이름마다 뒤따르는 size · digest · browser_download_url (같은 자산 안: 다음 자산 이름 전까지)
-                var names = Regex.Matches(body, "\"name\"\\s*:\\s*\"(PlayNowHost-(\\d+\\.\\d+\\.\\d+)(?:-preview)?-win64\\.zip)\"");
+                var names = Regex.Matches(body, "\"name\"\\s*:\\s*\"(PlayNowHost-(\\d+\\.\\d+\\.\\d+)(?:-preview)?(?:-win64)?\\.zip)\"");
                 foreach (Match nm in names)
                 {
                     int end = body.IndexOf("\"browser_download_url\"", nm.Index);

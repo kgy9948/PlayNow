@@ -1,5 +1,13 @@
 # PlayNow 변경 기록 · Changelog
 
+## 1.14.1 (2026-12-23) — 밖에서 연결 보강 · Outside connections
+- **밖에서 연결 (P2P)**: 연결을 도와주는 중계 서버 두 곳을 함께 씁니다. 한 곳이 막혀도 연결되고, 연결 코드로 PC 를 찾지 못하던 문제를 고쳤습니다
+- PlayNow Host 업데이트가 파일 이름이 다른 릴리스를 건너뛰던 문제를 고쳤습니다
+
+---
+- **Connect from outside (P2P)** now uses both signalling servers, so it still works when one is blocked, and finding a PC by its connection code works again
+- PlayNow Host updates no longer skip releases with a different file name
+
 ## 1.14.0 (2026-12-22) — 앱 안에서 업데이트 · In-app updates
 - **PlayNow 업데이트 창**: 새 버전 확인 → 달라진 점 → 받기 → 설치 → 다시 열기까지 브라우저를 열지 않고 앱 안에서 끝납니다. PlayNow 에 맞는 안내가 나오고, '끝낼 때 설치' 와 '이 버전 건너뛰기' 를 고를 수 있습니다
 - 설치 권한 요청을 취소하면 앱을 끄지 않고 지금 버전을 그대로 씁니다

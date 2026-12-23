@@ -138,38 +138,47 @@ namespace PlayNow.P2p
             Fire();
         }
 
-        static Mqtt _mq;
+        // 중계 두 곳에 모두 연결해 둠: 한쪽이 막히거나 양쪽 기기가 서로 다른 중계를 골라도 만날 수 있게
+        static readonly Dictionary<string, Mqtt> _mqs = new Dictionary<string, Mqtt>();
+        static List<Mqtt> Live { get { lock (_mqs) return _mqs.Values.Where(m => !m.Closed).ToList(); } }
         static readonly Dictionary<string, DateTime> _seen = new Dictionary<string, DateTime>();
 
         static async Task Listen(CancellationToken ct)
         {
+            await Task.Run(() => ProbeNat());
+            await Task.WhenAll(Mqtt.Brokers.Select(b => Listen(b, ct)));
+        }
+        static async Task Listen(string broker, CancellationToken ct)
+        {
             var secret = Code.Parse(CodeText); var topic = Code.Topic(secret); var key = Code.SealKey(secret);
-            ProbeNat();
+            bool first = broker == Mqtt.Brokers[0];
             while (!ct.IsCancellationRequested)
             {
                 try
                 {
-                    using (var mq = _mq = await Mqtt.Connect(ct))
+                    using (var mq = await Mqtt.ConnectTo(broker, ct))
                     {
-                        mq.Message += (tp, msg) => { if (tp == topic) { var _ = Task.Run(() => OnOffer(key, topic, msg, ct)); } };
+                        mq.Message += (tp, msg) => { if (tp == topic) { var _ = Task.Run(() => OnOffer(mq, key, topic, msg, ct)); } };
                         await mq.Subscribe(topic, ct);
-                        Broker = new Uri(mq.Broker).Host;
+                        lock (_mqs) _mqs[broker] = mq;
+                        Broker = string.Join(" · ", Live.Select(m => new Uri(m.Broker).Host));
                         State = T("기다리는 중"); Fire();
                         Log("P2P: 중계 " + mq.Broker + " · NAT " + Nat);
-                        await Publish(key, topic, ct);
+                        await Publish(mq, key, topic, ct);
                         long last = Environment.TickCount;
                         while (!ct.IsCancellationRequested && !mq.Closed)
                         {
                             await Task.Delay(1000, ct);
-                            if (Environment.TickCount - last > 300000) { last = Environment.TickCount; ProbeNat(); await Publish(key, topic, ct); }
+                            if (Environment.TickCount - last > 300000) { last = Environment.TickCount; if (first) await Task.Run(() => ProbeNat()); await Publish(mq, key, topic, ct); }
                         }
                     }
                 }
                 catch (OperationCanceledException) { break; }
-                catch (Exception ex) { State = T("중계에 연결하지 못함: ") + ex.Message; Fire(); Log("P2P 중계: " + ex.Message); }
-                _mq = null;
+                catch (Exception ex) { if (Live.Count == 0) { State = T("중계에 연결하지 못함: ") + ex.Message; Fire(); } Log("P2P 중계 " + new Uri(broker).Host + ": " + ex.Message); }
+                lock (_mqs) _mqs.Remove(broker);
                 try { await Task.Delay(5000, ct); } catch { break; }
             }
+            lock (_mqs) _mqs.Remove(broker);
         }
 
         /// <summary>NAT 종류 · 바깥 IP (STUN 두 곳)</summary>
@@ -222,18 +231,18 @@ namespace PlayNow.P2p
             return I18n.F("바깥 {0} 로 직접 연결 가능", st.ExternalIp);
         }
 
-        static async Task Publish(byte[] key, string topic, CancellationToken ct)
+        /// <summary>이 PC 알림: 중계에 남겨 두고 (보관하지 않는 중계도 있음), 'who' 로 물으면 바로 답함</summary>
+        static async Task Publish(Mqtt mq, byte[] key, string topic, CancellationToken ct, string replyId = null)
         {
-            if (_mq == null) return;
             try
             {
-                if (Upnp.On == true && (Upnp.Last == null || (DateTime.Now - Upnp.Last.At).TotalMinutes > 4)) { Upnp.Refresh(); await Task.Delay(4000, ct); }
+                if (replyId == null && Upnp.On == true && (Upnp.Last == null || (DateTime.Now - Upnp.Last.At).TotalMinutes > 4)) { Upnp.Refresh(); await Task.Delay(4000, ct); }
                 var st = Upnp.Last;
                 string ext = Upnp.On == true && st != null && st.Supported && st.Ports.Count > 0 && IsPublic(st.ExternalIp) ? st.ExternalIp : "";
                 var lan = Tunnel.LocalAddresses().Where(a => a.AddressFamily == AddressFamily.InterNetwork && !IsPublic(a.ToString()) && !a.ToString().StartsWith("100.")).Select(a => (object)a.ToString()).ToList();
                 var o = MiniJson.O("t", "pc", "name", HostName(), "uuid", HostUuid(), "v", Kit.Version, "port", BasePort, "lan", lan, "ts", TailscaleIp(),
                     "ext", ext, "upnp", Upnp.On == true, "cgnat", st != null && st.ExternalIp.Length > 0 && !IsPublic(st.ExternalIp), "nat", Nat, "pub", PublicIp, "at", Unix());
-                await _mq.Publish(topic + "/pc", Code.Seal(key, MiniJson.Write(o)), ct, true);
+                await mq.Publish(topic + "/" + (replyId ?? "pc"), Code.Seal(key, MiniJson.Write(o)), ct, replyId == null);
             }
             catch (Exception ex) { Log("P2P 알림 실패: " + ex.Message); }
         }
@@ -244,28 +253,31 @@ namespace PlayNow.P2p
             {
                 var secret = Code.Parse(CodeText); if (secret == null) return;
                 var topic = Code.Topic(secret) + "/pc";
-                if (_mq != null && !_mq.Closed) { _mq.Publish(topic, "", CancellationToken.None, true).Wait(3000); return; }
+                var live = Live;
+                if (live.Count > 0) { Task.WaitAll(live.Select(m => m.Publish(topic, "", CancellationToken.None, true)).ToArray(), 3000); return; }
                 using (var cts = new CancellationTokenSource(8000))
-                using (var mq = Mqtt.Connect(cts.Token).Result) mq.Publish(topic, "", cts.Token, true).Wait(3000);
+                    Task.WaitAll(Mqtt.Brokers.Select(b => Task.Run(async () => { try { using (var mq = await Mqtt.ConnectTo(b, cts.Token)) await mq.Publish(topic, "", cts.Token, true); } catch { } })).ToArray(), 8000);
             }
             catch { }
         }
         static long Unix() => (long)(DateTime.UtcNow - new DateTime(1970, 1, 1)).TotalSeconds;
 
-        static async Task OnOffer(byte[] key, string topic, string sealedMsg, CancellationToken ct)
+        static async Task OnOffer(Mqtt mq, byte[] key, string topic, string sealedMsg, CancellationToken ct)
         {
             var text = Code.Open(key, sealedMsg); if (text == null) return;   // 키가 다르거나 다른 글 → 무시
             object o; try { o = MiniJson.Parse(text); } catch { return; }
-            if (MiniJson.Str(o, "t") != "offer") return;
+            var kind = MiniJson.Str(o, "t"); if (kind != "offer" && kind != "who") return;
             var id = MiniJson.Str(o, "id"); if (string.IsNullOrEmpty(id) || id.Length > 40 || !Regex.IsMatch(id, "^[A-Za-z0-9_-]+$")) return;
             long at = (long)MiniJson.Num(o, 0, "at");
             if (Math.Abs(Unix() - at) > 120) return;   // 오래된 요청 (다시 보내기 공격) 무시
             lock (_seen)
             {
                 foreach (var k in _seen.Where(x => (DateTime.Now - x.Value).TotalMinutes > 5).Select(x => x.Key).ToList()) _seen.Remove(k);
-                if (_seen.ContainsKey(id)) return;
+                if (kind == "who" ? _seen.ContainsKey(id + mq.Broker) : _seen.ContainsKey(id)) return;
+                if (kind == "who") _seen[id + mq.Broker] = DateTime.Now;
                 _seen[id] = DateTime.Now;
             }
+            if (kind == "who") { await Publish(mq, key, topic, ct, id); return; }
             byte[] offerNonce; try { offerNonce = Code.UnB64(MiniJson.Str(o, "n") ?? ""); } catch { return; }
             if (offerNonce.Length != 16) return;
             var cands = (MiniJson.Arr(MiniJson.Get(o, "c")) ?? new List<object>()).OfType<string>().ToList();
@@ -288,7 +300,8 @@ namespace PlayNow.P2p
                 }
                 t.Closed += x => { Log("P2P " + x.Id + ": 닫힘 (받음 " + Kit.Size(x.BytesIn) + " · 보냄 " + Kit.Size(x.BytesOut) + ")"); Fire(); };
                 t.Start(Code.SessionKey(key, offerNonce, answerNonce), cands);
-                if (_mq != null) await _mq.Publish(topic + "/" + id, Code.Seal(key, MiniJson.Write(reply)), ct);
+                // 요청이 두 중계로 왔어도 처리는 한 번 (_seen) → 답은 모든 중계로
+                foreach (var m in Live.Concat(new[] { mq }).Distinct().ToList()) try { await m.Publish(topic + "/" + id, Code.Seal(key, MiniJson.Write(reply)), ct); } catch { }
                 Log("P2P: 답 보냄 " + id + " 후보 " + string.Join(" ", mine));
                 Fire();
             }
