@@ -253,7 +253,7 @@ namespace PlayNow
             _quick.Add(("disconnect", Style.IUnlink, T("연결 끊기")));
             _quick.Add(("settings", Style.ISettings, T("설정")));
             _quick.Add(("power", Style.IPower, T("전원")));
-            _quick.Add(("exit", Style.IClose, T("PlayNow 종료")));
+            _quick.Add(("exit", Style.IClose, T("CouchOn 종료")));
             _catList = Menus.Categories();
             _cats.Items = _catList.Select((c, i) => new Opt { Glyph = c.Glyph, Label = c.Name, Run = () => { _catIdx = _cats.Index; _setPane = 1; LoadOpts(); } }).ToList();
             LoadOpts();
@@ -530,8 +530,7 @@ namespace PlayNow
             float y = St.P(34), h = St.P(60);
             // 로고
             var lr = new RectangleF(St.P(60), y + St.P(6), St.P(48), St.P(48));
-            using (var p = Style.Round(lr, St.P(13))) using (var b = new LinearGradientBrush(lr, Color.FromArgb(0xFF, 0x5F, 0xA2), Color.FromArgb(0x7B, 0x3D, 0xFF), 45f)) g.FillPath(b, p);
-            St.Icon(g, Style.IPlay, 24, Color.White, lr);
+            g.DrawImage(Style.Logo, lr);
             float x = lr.Right + St.P(40);
             // 탭
             string[] tabs = { T("홈"), T("라이브러리"), T("설정") };
@@ -632,7 +631,7 @@ namespace PlayNow
                 case "disconnect": return Hub.RemoteNow.Active ? I18n.F("{0} 스트리밍 끝내기 · 게임은 그대로", Hub.RemoteNow.Host) : T("원격 연결 없음");
                 case "settings": return T("화면 · 소리 · 컨트롤러 · 키보드 · 원격 · 테마 · 언어");
                 case "power": return T("잠금 · 잠자기 · 다시 시작 · 끄기");
-                case "exit": return T("Windows 로 돌아가기 (해상도 복원 · PlayNow 끄기)");
+                case "exit": return T("Windows 로 돌아가기 (해상도 복원 · CouchOn 끄기)");
             }
             return "";
         }

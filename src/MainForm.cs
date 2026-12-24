@@ -87,11 +87,11 @@ namespace PlayNow
             var phone = HostUpdate.Phone();
             if (phone.name.Length > 0)
             {
-                string pt = phone.name + " · PlayNow for Android " + (phone.version.Length > 0 ? "v" + phone.version : "?");
+                string pt = phone.name + " · CouchOn for Android " + (phone.version.Length > 0 ? "v" + phone.version : "?");
                 bool old = phone.compat < HostUpdate.PhoneCompat;
                 if (old) pt += "\n" + I18n.T("폰 앱이 오래되었습니다. 다음 연결 때 업데이트를 묻게 할 수 있습니다.");
                 var ask = new TButton("폰에 업데이트 요청", old ? BtnKind.Primary : BtnKind.Normal, "");
-                ask.Click += (s, e) => Dialogs.Info(this, HostUpdate.AskPhoneUpdate(true) ? I18n.T("폰이 다음에 연결하면 업데이트를 묻습니다 (설치는 폰에서 확인)") : I18n.T("PlayNow Host 0.1.4 이상에서 쓸 수 있습니다"));
+                ask.Click += (s, e) => Dialogs.Info(this, HostUpdate.AskPhoneUpdate(true) ? I18n.T("폰이 다음에 연결하면 업데이트를 묻습니다 (설치는 폰에서 확인)") : I18n.T("StreamOn 0.1.4 이상에서 쓸 수 있습니다"));
                 Row(hc, "폰 앱", L.Row(L.Text(pt, true), ask));
             }
         }
@@ -123,7 +123,7 @@ namespace PlayNow
                         go.Enabled = chk.Enabled = true; go.Visible = last.state != "done";
                         return;
                     }
-                    if (j.Length == 0 || last.state == "installing") status.Text = I18n.T("PlayNow Host 를 바꿔 넣는 중… ") + last.message;
+                    if (j.Length == 0 || last.state == "installing") status.Text = I18n.T("StreamOn 을 바꿔 넣는 중… ") + last.message;
                     else if (st == "downloading") status.Text = I18n.F("받는 중… {0}%", HostUpdate.Progress(j));
                     else if (st == "failed") { t.Stop(); status.Text = I18n.T("업데이트 실패: ") + HostUpdate.Message(j); go.Enabled = chk.Enabled = true; }
                     else status.Text = I18n.T("업데이트 중… ") + HostUpdate.Message(j);
@@ -149,10 +149,10 @@ namespace PlayNow
         // ── PlayNow Host 관리: 설치 · 찾기 · 권한 · 삭제 ──
         void InstallHost(bool again)
         {
-            if (!Dialogs.Confirm(this, I18n.F("PlayNow Host 최신 버전을 받아 PlayNow 폴더 ({0}) 에 설치합니다. 압축 해제 · 서비스 · 방화벽 · 가상 패드 드라이버까지 자동이며, 관리자 권한을 한 번 묻습니다.", HostSetup.HomeDir) + (again ? "\n\n" + I18n.T("설정 · 앱 목록 · 짝지은 기기는 그대로 둡니다.") : ""), again ? "다시 설치" : "설치")) return;
+            if (!Dialogs.Confirm(this, I18n.F("StreamOn 최신 버전을 받아 CouchOn 폴더 ({0}) 에 설치합니다. 압축 해제 · 서비스 · 방화벽 · 가상 패드 드라이버까지 자동이며, 관리자 권한을 한 번 묻습니다.", HostSetup.HomeDir) + (again ? "\n\n" + I18n.T("설정 · 앱 목록 · 짝지은 기기는 그대로 둡니다.") : ""), again ? "다시 설치" : "설치")) return;
             HostSetup.Result("", "");
             bool ok = false;
-            Dialogs.Progress(this, I18n.T("PlayNow Host 설치"), async (report, ct) =>
+            Dialogs.Progress(this, I18n.T("StreamOn 설치"), async (report, ct) =>
             {
                 var t = System.Threading.Tasks.Task.Run(() => ok = Kit.RelaunchElevated("--install-host", true));
                 while (!t.IsCompleted)
@@ -164,7 +164,7 @@ namespace PlayNow
             }, false);
             var last = HostSetup.LastResult();
             HostSetup.Refresh();
-            if (last.state == "done") Dialogs.Info(this, I18n.T("PlayNow Host 를 설치했습니다. 이제 기기를 연결 (PIN) 하세요."));
+            if (last.state == "done") Dialogs.Info(this, I18n.T("StreamOn 을 설치했습니다. 이제 기기를 연결 (PIN) 하세요."));
             else Dialogs.Error(this, !ok && last.state == "" ? I18n.T("관리자 확인을 하지 않아 설치하지 않았습니다") : I18n.T("설치 실패: ") + last.message);
             RefreshPage();
         }
@@ -172,9 +172,9 @@ namespace PlayNow
         void ScanHost()
         {
             List<string> found = null;
-            Dialogs.Progress(this, I18n.T("PlayNow Host 찾는 중"), async (report, ct) => { report(-1, I18n.T("디스크를 살펴보는 중…")); found = await System.Threading.Tasks.Task.Run(() => HostSetup.Scan()); }, false);
+            Dialogs.Progress(this, I18n.T("StreamOn 찾는 중"), async (report, ct) => { report(-1, I18n.T("디스크를 살펴보는 중…")); found = await System.Threading.Tasks.Task.Run(() => HostSetup.Scan()); }, false);
             if (found == null || found.Count == 0) { Dialogs.Info(this, I18n.T("playnowhost.exe 를 찾지 못했습니다. '직접 지정' 으로 폴더를 고르거나 '받아서 설치' 하세요.")); return; }
-            int i = found.Count == 1 ? (Dialogs.Confirm(this, I18n.F("여기서 찾았습니다:\n{0}\n\n이 Host 를 쓸까요?", found[0]), "쓰기") ? 0 : -1) : Dialogs.Pick(this, I18n.T("쓸 PlayNow Host 를 고르세요"), found);
+            int i = found.Count == 1 ? (Dialogs.Confirm(this, I18n.F("여기서 찾았습니다:\n{0}\n\n이 Host 를 쓸까요?", found[0]), "쓰기") ? 0 : -1) : Dialogs.Pick(this, I18n.T("쓸 StreamOn 을 고르세요"), found);
             if (i < 0) return;
             HostSetup.SetManual(found[i]);
             OfferMove(found[i]);
@@ -183,10 +183,10 @@ namespace PlayNow
 
         void PickHost()
         {
-            using (var d = new OpenFileDialog { Title = I18n.T("playnowhost.exe 고르기"), Filter = "PlayNow Host|playnowhost.exe", CheckFileExists = true })
+            using (var d = new OpenFileDialog { Title = I18n.T("playnowhost.exe 고르기"), Filter = "StreamOn|playnowhost.exe", CheckFileExists = true })
             {
                 if (d.ShowDialog(this) != DialogResult.OK) return;
-                if (!HostSetup.SetManual(d.FileName)) { Dialogs.Error(this, I18n.T("PlayNow Host 가 아닙니다")); return; }
+                if (!HostSetup.SetManual(d.FileName)) { Dialogs.Error(this, I18n.T("StreamOn 이 아닙니다")); return; }
                 OfferMove(Path.GetDirectoryName(d.FileName));
             }
             RefreshPage();
@@ -196,23 +196,23 @@ namespace PlayNow
         void OfferMove(string dir)
         {
             if (HostSetup.InPlace(dir)) return;
-            if (Dialogs.Confirm(this, I18n.F("PlayNow Host 는 PlayNow 폴더 ({0}) 안에 있어야 업데이트 · 삭제 · 연결이 맞게 됩니다. 지금 옮길까요? (최신 버전으로 다시 설치하고 설정 · 짝지은 기기는 가져옵니다)", HostSetup.HomeDir), "옮기기", "나중에"))
+            if (Dialogs.Confirm(this, I18n.F("StreamOn 은 CouchOn 폴더 ({0}) 안에 있어야 업데이트 · 삭제 · 연결이 맞게 됩니다. 지금 옮길까요? (최신 버전으로 다시 설치하고 설정 · 짝지은 기기는 가져옵니다)", HostSetup.HomeDir), "옮기기", "나중에"))
                 InstallHost(true);
         }
 
         void RemoveHost()
         {
-            if (!Dialogs.Confirm(this, I18n.T("PlayNow Host 와 그 데이터 (설정 · 앱 목록 · 짝지은 기기 · 로그) 를 모두 지웁니다. 기기는 다시 연결해야 합니다. 관리자 권한을 한 번 묻습니다."), "삭제", "취소", true)) return;
+            if (!Dialogs.Confirm(this, I18n.T("StreamOn 과 그 데이터 (설정 · 앱 목록 · 짝지은 기기 · 로그) 를 모두 지웁니다. 기기는 다시 연결해야 합니다. 관리자 권한을 한 번 묻습니다."), "삭제", "취소", true)) return;
             bool ok = Kit.RelaunchElevated("--uninstall-host", true);
             HostSetup.Refresh();
-            Dialogs.Info(this, ok && HostSetup.Find(true).Length == 0 ? I18n.T("PlayNow Host 를 지웠습니다") : I18n.T("지우지 못했습니다"));
+            Dialogs.Info(this, ok && HostSetup.Find(true).Length == 0 ? I18n.T("StreamOn 을 지웠습니다") : I18n.T("지우지 못했습니다"));
             RefreshPage();
         }
 
         void DevicePerms()
         {
             var st = HostLink.Clients();
-            if (st == null) { Dialogs.Error(this, I18n.T("PlayNow Host 에 연결하지 못했습니다. Host 가 켜져 있는지 확인하세요.")); return; }
+            if (st == null) { Dialogs.Error(this, I18n.T("StreamOn 에 연결하지 못했습니다. Host 가 켜져 있는지 확인하세요.")); return; }
             Dialogs.Custom(this, I18n.T("기기 권한"), I18n.T("기기마다 할 수 있는 일을 고릅니다. 바꾸면 바로 저장됩니다."), new[] { "닫기" }, box =>
             {
                 var nf = new TCheck("새로 연결하는 기기에 모든 권한 주기") { Checked = st.NewFull };
@@ -262,9 +262,9 @@ namespace PlayNow
                 if (_demo) { pads.Text = I18n.T("1개 연결됨 · 배터리 보통"); remote.Text = I18n.F("{0} 연결됨", "Apollo · Artemis"); res.Text = "1920×1080 · 60Hz"; map.Text = I18n.T("데스크톱 프로필 (스틱 = 마우스)"); return; }
                 pads.Text = Hub.Pads == 0 ? I18n.T("연결된 컨트롤러가 없습니다") : I18n.F("{0}개 연결됨 · 배터리 {1}", Hub.Pads, Menus.BatteryText(Hub.Battery));
                 remote.Text = Hub.RemoteNow.Active ? I18n.F("{0} 연결됨", Hub.RemoteNow.Host) : I18n.T("원격 연결 없음");
-                res.Text = Display.Current + (Display.Changed ? "  ·  " + I18n.T("PlayNow 가 바꿈") : "");
+                res.Text = Display.Current + (Display.Changed ? "  ·  " + I18n.T("CouchOn 이 바꿈") : "");
                 var p = Hub.Map?.Profile;
-                map.Text = p == null ? I18n.T("쉼 (PlayNow 화면이 열려 있거나, 전체 화면 게임 · 꺼짐)") : p == Mapper.Desktop ? I18n.T("데스크톱 프로필 (스틱 = 마우스)") : I18n.F("게임 프로필: {0}", p);
+                map.Text = p == null ? I18n.T("쉼 (CouchOn 화면이 열려 있거나, 전체 화면 게임 · 꺼짐)") : p == Mapper.Desktop ? I18n.T("데스크톱 프로필 (스틱 = 마우스)") : I18n.F("게임 프로필: {0}", p);
             }
             _liveAction = Tick; _live.Start(); Tick();
 
@@ -274,9 +274,9 @@ namespace PlayNow
             var kb = new TButton("화상 키보드", BtnKind.Normal, ""); kb.Click += (s, e) => { if (!_demo) Ui.ShowKeyboard(); };
             Full(o, L.Row(home, guide, kb));
             f.Controls.Add(o);
-            if (!_demo && System.Diagnostics.Process.GetProcessesByName("ControlNow").Length > 0)
+            if (!_demo && System.Diagnostics.Process.GetProcessesByName("GripOn").Length + System.Diagnostics.Process.GetProcessesByName("ControlNow").Length > 0)
             {
-                var w = new TCard("ControlNow 가 켜져 있습니다", "둘 다 패드를 마우스로 바꾸면 커서가 두 배로 움직입니다. ControlNow 를 끄거나, 여기 '키 맵핑'에서 데스크톱 마우스 모드를 끄세요.");
+                var w = new TCard("GripOn 이 켜져 있습니다", "둘 다 패드를 마우스로 바꾸면 커서가 두 배로 움직입니다. GripOn 을 끄거나, 여기 '키 맵핑'에서 데스크톱 마우스 모드를 끄세요.");
                 f.Controls.Add(w);
             }
         }
@@ -285,7 +285,7 @@ namespace PlayNow
         void BuildGames(FlowLayoutPanel f)
         {
             Header(f, "게임", "켠 스토어의 게임은 저절로 보입니다 (기본은 Steam 만). 다른 게임 · 에뮬레이터 · 앱은 실행 파일을 추가하세요. 최근에 한 게임이 홈 앞쪽에 옵니다.");
-            var endc = new TCard("게임이 끝나면", "PlayNow 홈 · Steam 전체 화면 · Windows 전체 화면 게임 모드로 돌아가기, 스트리밍 연결 끊기, 아무것도 안 함. 기억하기 = 게임을 연 곳으로.");
+            var endc = new TCard("게임이 끝나면", "CouchOn 홈 · Steam 전체 화면 · Windows 전체 화면 게임 모드로 돌아가기, 스트리밍 연결 끊기, 아무것도 안 함. 기억하기 = 게임을 연 곳으로.");
             var endPick = new TCombo(360, GameWatch.Actions.Select(a => (object)GameWatch.Name(a)).ToArray()) { SelectedIndex = Array.IndexOf(GameWatch.Actions, GameWatch.Action) };
             endPick.SelectedIndexChanged += (s, e) => { if (!_demo) GameWatch.Action = GameWatch.Actions[Math.Max(0, endPick.SelectedIndex)]; };
             Row(endc, "할 일", endPick);
@@ -484,12 +484,12 @@ namespace PlayNow
             Full(c, awake);
             f.Controls.Add(c);
 
-            var hc = new TCard("PlayNow Host · PlayNow for Android", "PlayNow 짝꿍 스트리밍 (Apollo · Artemis 기반, 미리 보기). 부팅 때 서비스로 켜지고 연결을 PlayNow 에 바로 알립니다.");
+            var hc = new TCard("StreamOn · CouchOn for Android", "CouchOn 짝꿍 스트리밍 (Apollo · Artemis 기반, 미리 보기). 부팅 때 서비스로 켜지고 연결을 CouchOn 에 바로 알립니다.");
             var ph = _demo ? ("", false, "") : Remote.HostInfo();
             string hs = _demo ? I18n.T("설치 안 됨") : ph.Item1.Length == 0 ? I18n.T("설치 안 됨") : !ph.Item2 ? I18n.T("설치됨 · 꺼짐") : ph.Item3 == "streaming" ? I18n.T("스트리밍 중") : ph.Item3 == "connected" ? I18n.T("기기 연결됨") : I18n.T("켜짐 · 연결 기다리는 중");
             var getHost = new TButton(ph.Item1.Length == 0 ? "받아서 설치" : "다시 설치", ph.Item1.Length == 0 ? BtnKind.Primary : BtnKind.Normal, "");
             getHost.Click += (s, e) => { if (!_demo) InstallHost(ph.Item1.Length > 0); };
-            Row(hc, "PlayNow Host", L.Row(L.Text(hs, ph.Item1.Length == 0), getHost));
+            Row(hc, "StreamOn", L.Row(L.Text(hs, ph.Item1.Length == 0), getHost));
             // 감지 못 할 때: 새로 고침 · 스캔 · 직접 지정
             var refB = new TButton("새로 고침", BtnKind.Normal, "");
             refB.Click += (s, e) => { if (_demo) return; HostSetup.Refresh(); RefreshPage(); };
@@ -504,11 +504,11 @@ namespace PlayNow
             if (ph.Item1.Length > 0)
             {
                 bool home = HostSetup.InPlace(ph.Item1);
-                var where = L.Text(ph.Item1 + (home ? "" : "  · " + I18n.T("PlayNow 폴더 밖")), !home);
+                var where = L.Text(ph.Item1 + (home ? "" : "  · " + I18n.T("CouchOn 폴더 밖")), !home);
                 if (home) Row(hc, "위치", where);
                 else
                 {
-                    var mv = new TButton("PlayNow 폴더로 옮기기", BtnKind.Primary, "");
+                    var mv = new TButton("CouchOn 폴더로 옮기기", BtnKind.Primary, "");
                     mv.Click += (s, e) => { if (!_demo) InstallHost(true); };
                     Row(hc, "위치", L.Row(where, mv));
                 }
@@ -532,7 +532,7 @@ namespace PlayNow
                 Full(hc, pinAuto);
                 var aud = _demo || !ph.Item2 ? null : HostLink.GetAudio();
                 bool streamingNow = ph.Item3 == "streaming";
-                if (aud == null) Row(hc, "스트리밍 소리", L.Text(I18n.T(ph.Item2 ? "PlayNow Host 0.1.3 이상에서 쓸 수 있습니다" : "Host 가 켜져 있을 때 바꿀 수 있습니다"), true));
+                if (aud == null) Row(hc, "스트리밍 소리", L.Text(I18n.T(ph.Item2 ? "StreamOn 0.1.3 이상에서 쓸 수 있습니다" : "Host 가 켜져 있을 때 바꿀 수 있습니다"), true));
                 else
                 {
                     var mode = new TCombo(220, HostLink.AudioModes.Select(m => (object)HostLink.AudioModeName(m)).ToArray()) { SelectedIndex = Math.Max(0, Array.IndexOf(HostLink.AudioModes, aud.Mode)) };
@@ -549,7 +549,7 @@ namespace PlayNow
                         dev.Enabled = m == "pcdevice";
                         if (m == "pcdevice" && id.Length == 0) return;
                         var r = HostLink.SetAudio(m, m == "pcdevice" ? id : "");
-                        if (r == null) Dialogs.Info(this, I18n.T("PlayNow Host 에 적용하지 못했습니다"));
+                        if (r == null) Dialogs.Info(this, I18n.T("StreamOn 에 적용하지 못했습니다"));
                     }
                     mode.SelectedIndexChanged += (s, e) => Save();
                     dev.SelectedIndexChanged += (s, e) => Save();
@@ -576,12 +576,12 @@ namespace PlayNow
                 HostVersionRows(hc, ph.Item2);
             }
             var getApk = new TButton("Android 앱 받기", BtnKind.Normal, "");
-            getApk.Click += (s, e) => { if (!_demo) Kit.Open("https://github.com/kgy9948/PlayNowAndroid/releases"); };
-            Row(hc, "기기", L.Row(L.Text(I18n.T("PlayNow for Android — 홈 런처 · 스트리밍 · 듀얼 스크린"), true), getApk));
+            getApk.Click += (s, e) => { if (!_demo) Kit.Open("https://github.com/kgy9948/CouchOnAndroid/releases"); };
+            Row(hc, "기기", L.Row(L.Text(I18n.T("CouchOn for Android — 홈 런처 · 스트리밍 · 듀얼 스크린"), true), getApk));
             f.Controls.Add(hc);
 
-            var hosts = _demo ? new List<(string name, string dir)> { ("Apollo", @"C:\Program Files\Apollo") } : Remote.SunshineHosts().Where(x => x.name != "PlayNow Host").ToList();
-            var sc = new TCard("Sunshine · Apollo 에 PlayNow 앱 등록", "Moonlight · Artemis 앱 목록에 'PlayNow' 가 생깁니다. 그것으로 연결하면 기기 화면에 맞게 해상도를 바꾸고 바로 콘솔 홈, 끊으면 해상도를 되돌립니다.");
+            var hosts = _demo ? new List<(string name, string dir)> { ("Apollo", @"C:\Program Files\Apollo") } : Remote.SunshineHosts().Where(x => x.name != "StreamOn").ToList();
+            var sc = new TCard("Sunshine · Apollo 에 CouchOn 앱 등록", "Moonlight · Artemis 앱 목록에 'CouchOn' 이 생깁니다. 그것으로 연결하면 기기 화면에 맞게 해상도를 바꾸고 바로 콘솔 홈, 끊으면 해상도를 되돌립니다.");
             foreach (var h in hosts)
             {
                 var hh = h;
@@ -612,7 +612,7 @@ namespace PlayNow
             var ra = new TCheck("연결이 끊기면 해상도 원래대로") { Checked = Display.RestoreAfterRemote };
             ra.CheckedChanged += (s, e) => { if (!_demo) Display.RestoreAfterRemote = ra.Checked; };
             Full(dc, ra);
-            Full(dc, L.Text(I18n.T("명령줄: PlayNow res 1920x1080@60 · PlayNow res restore (Sunshine 의 준비 명령에 써도 됩니다)"), true, 900));
+            Full(dc, L.Text(I18n.T("명령줄: CouchOn res 1920x1080@60 · CouchOn res restore (Sunshine 의 준비 명령에 써도 됩니다)"), true, 900));
             f.Controls.Add(dc);
         }
 
@@ -621,13 +621,13 @@ namespace PlayNow
         {
             Header(f, "성능 · 호환", "원격 플레이가 끊기거나 늦을 때. 바꾸기 전 값을 저장해 두고, 끄면 그대로 되돌립니다. '관리자' 항목은 권한을 묻습니다.");
             var xc = new TCard(Extreme.On ? "극한 성능 · 켜져 있음" : "⚠ 극한 성능 프리셋",
-                Extreme.On ? "되돌리면 바꾸기 전 설정으로 돌아갑니다." : "지연 · 응답 · 화면 전환을 최우선으로 PC · Windows · PlayNow Host 설정을 모두 최대로. 전기 · 발열 · 화질 · 안정성을 희생합니다.");
+                Extreme.On ? "되돌리면 바꾸기 전 설정으로 돌아갑니다." : "지연 · 응답 · 화면 전환을 최우선으로 PC · Windows · StreamOn 설정을 모두 최대로. 전기 · 발열 · 화질 · 안정성을 희생합니다.");
             var xb = new TButton(Extreme.On ? "극한 성능 되돌리기" : "극한 성능 적용…", Extreme.On ? BtnKind.Normal : BtnKind.Danger, "");
             xb.Click += async (s, e) =>
             {
                 if (_demo) return;
                 bool on = Extreme.On;
-                if (on ? !Dialogs.Confirm(this, I18n.T("극한 성능으로 바꾸기 전 설정으로 돌아갈까요? 관리자 확인 창이 한 번 뜨고 PlayNow Host 가 다시 시작됩니다."), "되돌리기")
+                if (on ? !Dialogs.Confirm(this, I18n.T("극한 성능으로 바꾸기 전 설정으로 돌아갈까요? 관리자 확인 창이 한 번 뜨고 StreamOn 이 다시 시작됩니다."), "되돌리기")
                        : !Dialogs.Confirm(this, Extreme.Warning, "위험을 알고 적용", "취소", true, "⚠ 극한 성능 프리셋")) return;
                 xb.Enabled = false;
                 var err = await System.Threading.Tasks.Task.Run(() => on ? Extreme.Undo() : Extreme.Apply());
@@ -680,7 +680,7 @@ namespace PlayNow
             f.Controls.Add(c);
 
             var cc = new TCard("게임 호환 모드");
-            Full(cc, L.Text(I18n.T("일부 게임은 원격 환경(해상도가 바뀜 · 겹친 창 · 알림)에서 오작동합니다. 켜면 PlayNow 가 게임에 끼어드는 것을 줄입니다: 연결할 때 해상도를 바꾸지 않고, 홈을 저절로 열지 않으며, 게임 중 알림 · 진동을 끕니다."), true, 860));
+            Full(cc, L.Text(I18n.T("일부 게임은 원격 환경(해상도가 바뀜 · 겹친 창 · 알림)에서 오작동합니다. 켜면 CouchOn 이 게임에 끼어드는 것을 줄입니다: 연결할 때 해상도를 바꾸지 않고, 홈을 저절로 열지 않으며, 게임 중 알림 · 진동을 끕니다."), true, 860));
             var cm = new TCheck("게임 호환 모드") { Checked = Compat.On };
             cm.CheckedChanged += (s, e) =>
             {
@@ -688,7 +688,7 @@ namespace PlayNow
                 if (cm.Checked)
                 {
                     // 경고 두 번
-                    bool ok = Dialogs.Confirm(this, I18n.T("경고 1/2 — 이 모드는 PlayNow 의 동작만 줄입니다. 게임 · 안티치트가 원격 플레이를 감지하지 못하게 숨기지는 않으며, 그런 우회는 계정 제재 · 이용 약관 위반이 될 수 있어 넣지 않았습니다."), "계속", "취소", true, I18n.T("게임 호환 모드"))
+                    bool ok = Dialogs.Confirm(this, I18n.T("경고 1/2 — 이 모드는 CouchOn 의 동작만 줄입니다. 게임 · 안티치트가 원격 플레이를 감지하지 못하게 숨기지는 않으며, 그런 우회는 계정 제재 · 이용 약관 위반이 될 수 있어 넣지 않았습니다."), "계속", "취소", true, I18n.T("게임 호환 모드"))
                            && Dialogs.Confirm(this, I18n.T("경고 2/2 — 켜면 원격이 연결돼도 해상도가 바뀌지 않고 콘솔 홈이 저절로 열리지 않습니다. 게임 중 알림도 보이지 않습니다. 정말 켤까요?"), "켜기", "취소", true, I18n.T("게임 호환 모드"));
                     if (!ok) { cm.Checked = false; return; }
                 }
@@ -703,13 +703,13 @@ namespace PlayNow
         void LogonCard(FlowLayoutPanel f)
         {
             var st = _demo ? new LogonRemote.State { HostInstalled = true, HostRunning = true, HostAuto = true, HostStart = "auto", BootMode = "service", BootRunning = true } : LogonRemote.Read(true);
-            var c = new TCard("재부팅 후 잠금 화면", "켜면 PC 를 다시 시작한 뒤 로그인하기 전 잠금 화면에서도 원격으로 연결하고(PlayNow Host 서비스 자동 시작) 패드로 PIN · 암호를 넣을 수 있습니다(PlayNow 실행 방식 '서비스'). 바꿀 것이 있을 때만 관리자 확인 창이 뜹니다. 짝지은 기기만 연결할 수 있는 것은 그대로입니다.");
+            var c = new TCard("재부팅 후 잠금 화면", "켜면 PC 를 다시 시작한 뒤 로그인하기 전 잠금 화면에서도 원격으로 연결하고(StreamOn 서비스 자동 시작) 패드로 PIN · 암호를 넣을 수 있습니다(CouchOn 실행 방식 '서비스'). 바꿀 것이 있을 때만 관리자 확인 창이 뜹니다. 짝지은 기기만 연결할 수 있는 것은 그대로입니다.");
             var on = new TCheck("재부팅 후 잠금 화면에서도 원격 접속 켜기") { Checked = st.On };
             bool busy = false;
             on.CheckedChanged += async (s, e) =>
             {
                 if (_demo || busy || on.Checked == st.On && !st.NeedsFix) return;
-                string q = on.Checked ? I18n.T("PlayNow Host 서비스를 자동 시작으로 두고, PlayNow 실행 방식을 '서비스' 로 바꿉니다. 관리자 확인 창이 뜹니다.") : I18n.T("PlayNow 실행 방식을 '로그인하면 자동 실행' 으로 돌립니다 (잠금 화면 패드 조작 꺼짐). PlayNow Host 서비스는 그대로 둡니다. 관리자 확인 창이 뜹니다.");
+                string q = on.Checked ? I18n.T("StreamOn 서비스를 자동 시작으로 두고, CouchOn 실행 방식을 '서비스' 로 바꿉니다. 관리자 확인 창이 뜹니다.") : I18n.T("CouchOn 실행 방식을 '로그인하면 자동 실행' 으로 돌립니다 (잠금 화면 패드 조작 꺼짐). StreamOn 서비스는 그대로 둡니다. 관리자 확인 창이 뜹니다.");
                 if (!Dialogs.Confirm(this, q, on.Checked ? "켜기" : "끄기")) { RefreshPage(); return; }
                 busy = true; bool want = on.Checked;
                 var err = await System.Threading.Tasks.Task.Run(() => LogonRemote.Set(want));
@@ -718,8 +718,8 @@ namespace PlayNow
                 RefreshPage();
             };
             Full(c, on);
-            Row(c, "PlayNow Host 서비스", L.Text(LogonRemote.HostText(st), !st.HostInstalled));
-            Row(c, "PlayNow 실행 방식", L.Text(Boot.ModeName(st.BootMode)));
+            Row(c, "StreamOn 서비스", L.Text(LogonRemote.HostText(st), !st.HostInstalled));
+            Row(c, "CouchOn 실행 방식", L.Text(Boot.ModeName(st.BootMode)));
             Row(c, "잠금 화면에서", L.Text(LogonRemote.LogonText(st), !(st.StreamAtLogon && st.PadAtLogon)));
             if (st.NeedsFix)
             {
@@ -734,14 +734,14 @@ namespace PlayNow
         void UpnpCard(FlowLayoutPanel f)
         {
             bool? cur = _demo ? false : Upnp.On;
-            var c = new TCard("밖에서 연결 (UPnP)", "PlayNow Host 가 공유기에 스트리밍 포트를 자동으로 열어 집 밖에서도 연결할 수 있게 합니다 (공유기가 UPnP 를 지원해야 함). 기본 꺼짐.");
-            if (cur == null) { Full(c, L.Text(I18n.T("PlayNow Host 를 설치하면 쓸 수 있습니다."), true)); f.Controls.Add(c); return; }
+            var c = new TCard("밖에서 연결 (UPnP)", "StreamOn 이 공유기에 스트리밍 포트를 자동으로 열어 집 밖에서도 연결할 수 있게 합니다 (공유기가 UPnP 를 지원해야 함). 기본 꺼짐.");
+            if (cur == null) { Full(c, L.Text(I18n.T("StreamOn 을 설치하면 쓸 수 있습니다."), true)); f.Controls.Add(c); return; }
             var on = new TCheck("UPnP 로 공유기 포트 자동 열기") { Checked = cur == true };
             on.CheckedChanged += async (s, e) =>
             {
                 if (_demo || on.Checked == (Upnp.On == true)) return;
                 bool ok = on.Checked ? Dialogs.Confirm(this, I18n.T(Upnp.Warning), "위험을 알고 켜기", "취소", true, I18n.T("⚠ UPnP 로 포트를 열까요?"))
-                                     : Dialogs.Confirm(this, I18n.T("PlayNow Host 를 다시 시작하며 공유기에 열어 둔 포트를 닫습니다 (지금 스트리밍이 끊김). 관리자 확인 창이 뜹니다."), "끄기");
+                                     : Dialogs.Confirm(this, I18n.T("StreamOn 을 다시 시작하며 공유기에 열어 둔 포트를 닫습니다 (지금 스트리밍이 끊김). 관리자 확인 창이 뜹니다."), "끄기");
                 if (!ok) { RefreshPage(); return; }
                 bool want = on.Checked;
                 var err = await System.Threading.Tasks.Task.Run(() => Upnp.Set(want));
@@ -764,7 +764,7 @@ namespace PlayNow
         // ── 자체 VPN (P2P) ──
         void P2pCard(FlowLayoutPanel f)
         {
-            var c = new TCard("밖에서 연결 (자체 VPN · P2P)", "포트를 열지 않고 인터넷 너머의 폰과 직접 연결합니다: 공개 중계(MQTT)로 봉한 신호만 주고받고 양쪽 공유기에 구멍을 뚫어 PlayNow Host 의 스트리밍을 암호화한 터널로 나릅니다. PlayNow 가 켜져 있는 동안 동작. 기본 꺼짐.");
+            var c = new TCard("밖에서 연결 (자체 VPN · P2P)", "포트를 열지 않고 인터넷 너머의 폰과 직접 연결합니다: 공개 중계(MQTT)로 봉한 신호만 주고받고 양쪽 공유기에 구멍을 뚫어 StreamOn 의 스트리밍을 암호화한 터널로 나릅니다. CouchOn 이 켜져 있는 동안 동작. 기본 꺼짐.");
             var on = new TCheck("밖에서 연결 (P2P 터널) 켜기") { Checked = _demo || P2p.P2pHost.On };
             on.CheckedChanged += (s, e) =>
             {
@@ -785,7 +785,7 @@ namespace PlayNow
                 renew.Click += (s, e) => { if (_demo || !Dialogs.Confirm(this, I18n.T("지금 코드를 넣어 둔 폰은 새 코드를 다시 넣어야 밖에서 연결할 수 있습니다."), "새 코드")) return; P2p.P2pHost.NewCode(); RefreshPage(); };
                 Row(c, "연결 코드", L.Row(L.Text(code), copy, renew));
                 Row(c, "QR", pic);
-                Full(c, L.Text(I18n.T("폰의 PlayNow 앱: PC 길게 누르기 › 밖에서 연결 (P2P) › 연결 코드. 또는 폰 카메라로 QR 을 찍으면 PlayNow 가 열립니다. 코드는 짝지은 내 기기에만 주세요."), true, 900));
+                Full(c, L.Text(I18n.T("폰의 CouchOn 앱: PC 길게 누르기 › 밖에서 연결 (P2P) › 연결 코드. 또는 폰 카메라로 QR 을 찍으면 CouchOn 이 열립니다. 코드는 짝지은 내 기기에만 주세요."), true, 900));
                 var stat = L.Text(_demo ? I18n.T("기다리는 중") : P2p.P2pHost.StatusText());
                 Row(c, "상태", stat);
                 Row(c, "이 PC 의 NAT", L.Text(P2pUi.NatText(_demo ? "cone" : P2p.P2pHost.Nat)));
@@ -801,29 +801,29 @@ namespace PlayNow
         // ── 시작 상태 ──
         void StartCard(FlowLayoutPanel f)
         {
-            var c = new TCard("시작 상태", "Windows 가 켜질 때 PlayNow 를 띄우는 것들 (서비스 · 관리자 작업 · 자동 실행) 이 지금 PlayNow 를 제대로 가리키는지 봅니다.");
+            var c = new TCard("시작 상태", "Windows 가 켜질 때 CouchOn 을 띄우는 것들 (서비스 · 관리자 작업 · 자동 실행) 이 지금 CouchOn 을 제대로 가리키는지 봅니다.");
             if (_demo)
             {
                 Row(c, "실행 방식", L.Text(Boot.ModeName("logon")));
-                Row(c, "자동 실행 (로그인)", L.Text(@"C:\Users\me\AppData\Local\Programs\PlayNow\PlayNow.exe"));
+                Row(c, "자동 실행 (로그인)", L.Text(@"C:\Users\me\AppData\Local\Programs\CouchOn\CouchOn.exe"));
                 Row(c, "상태", L.Text(I18n.T("정상")));
                 f.Controls.Add(c); return;
             }
             var h = Boot.LastHealth;
             if (h == null || (DateTime.Now - h.At).TotalSeconds > 5) h = Boot.Check();
             Row(c, "실행 방식", L.Text(Boot.ModeName(h.Mode)));
-            if (h.SvcInstalled) Row(c, "PlayNow 서비스", L.Text(h.SvcExe + "\n" + (h.SvcExeExists ? "v" + h.SvcVersion : I18n.T("파일 없음")) + " · " + (h.SvcRunning ? I18n.T("실행 중") : I18n.T("멈춤")) + " · " + LogonRemote.StartName(h.SvcStart), !h.SvcExeExists, 640));
+            if (h.SvcInstalled) Row(c, "CouchOn 서비스", L.Text(h.SvcExe + "\n" + (h.SvcExeExists ? "v" + h.SvcVersion : I18n.T("파일 없음")) + " · " + (h.SvcRunning ? I18n.T("실행 중") : I18n.T("멈춤")) + " · " + LogonRemote.StartName(h.SvcStart), !h.SvcExeExists, 640));
             if (h.Task) Row(c, "관리자 자동 실행 작업", L.Text(h.TaskExe + (h.TaskExeExists ? "" : "  · " + I18n.T("파일 없음")), !h.TaskExeExists, 640));
             Row(c, "자동 실행 (로그인)", L.Text(h.Run ? h.RunExe + (h.RunExeExists ? "" : "  · " + I18n.T("파일 없음")) : I18n.T("없음"), h.Run && !h.RunIsMe, 640));
-            Row(c, "PlayNow Host 서비스", L.Text(LogonRemote.HostText(LogonRemote.Read(true))));
-            Row(c, "지금 PlayNow", L.Text(Kit.ExePath + " · v" + h.MyVersion, true, 640));
+            Row(c, "StreamOn 서비스", L.Text(LogonRemote.HostText(LogonRemote.Read(true))));
+            Row(c, "지금 CouchOn", L.Text(Kit.ExePath + " · v" + h.MyVersion, true, 640));
             if (h.Broken)
             {
                 Full(c, L.Text(string.Join("\n", h.Problems.Select(p => "⚠ " + p)), false, 760));
                 var fix = new TButton("복구 (관리자 확인)", BtnKind.Primary, "");
                 fix.Click += async (s, e) =>
                 {
-                    if (!Dialogs.Confirm(this, I18n.T("지금 실행한 PlayNow 로 서비스 · 관리자 작업 · 자동 실행을 다시 등록합니다 (방식은 그대로). 관리자 확인 창이 뜹니다."), "복구")) return;
+                    if (!Dialogs.Confirm(this, I18n.T("지금 실행한 CouchOn 으로 서비스 · 관리자 작업 · 자동 실행을 다시 등록합니다 (방식은 그대로). 관리자 확인 창이 뜹니다."), "복구")) return;
                     var err = await System.Threading.Tasks.Task.Run(() => Boot.Repair());
                     if (err != null) Dialogs.Error(this, err); else Dialogs.Info(this, I18n.T("시작 설정을 복구했습니다"));
                     RefreshPage();
@@ -838,7 +838,7 @@ namespace PlayNow
         // ── 설정 ──
         void BuildExtraSettings(FlowLayoutPanel f)
         {
-            var c = new TCard("PlayNow");
+            var c = new TCard("CouchOn");
             string mode = _demo ? "logon" : Boot.Mode;
             var modes = new TCombo(380, Boot.Modes.Select(m => (object)Boot.ModeName(m)).ToArray()) { SelectedIndex = Array.IndexOf(Boot.Modes, mode) };
             var mdesc = L.Text(Boot.ModeDesc(mode), true, 640);

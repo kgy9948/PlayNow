@@ -101,8 +101,8 @@ namespace PlayNow
             new Def { Id = "sandbox", Name = "Windows Sandbox", Group = "virt", Sys = @"%WINDIR%\System32\WindowsSandbox.exe" },
 
             // ── 원격 ──
-            new Def { Id = "remotenow", Name = "RemoteNow", Group = "remote", Match = @"^RemoteNow\b", Exe = "RemoteNow.exe", Note = "NAMU.LABS",
-                Paths = @"%LOCALAPPDATA%\Programs\RemoteNow\RemoteNow.exe|%ProgramFiles%\RemoteNow\RemoteNow.exe|%ProgramFiles%\NAMU.LABS\RemoteNow\RemoteNow.exe" },
+            new Def { Id = "remotenow", Name = "FarHand", Group = "remote", Match = @"^(FarHand|RemoteNow)\b", Exe = "FarHand.exe", Note = "NAMU.LABS",
+                Paths = @"%LOCALAPPDATA%\Programs\FarHand\FarHand.exe|%LOCALAPPDATA%\Programs\RemoteNow\FarHand.exe|%ProgramFiles%\FarHand\FarHand.exe|%LOCALAPPDATA%\Programs\RemoteNow\RemoteNow.exe|%ProgramFiles%\RemoteNow\RemoteNow.exe|%ProgramFiles%\NAMU.LABS\RemoteNow\RemoteNow.exe" },
             new Def { Id = "moonlight", Name = "Moonlight", Group = "remote", Match = @"^Moonlight", Exe = "Moonlight.exe", Addr = "stream \"{0}\" \"Desktop\"", Paths = @"%ProgramFiles%\Moonlight Game Streaming\Moonlight.exe" },
             new Def { Id = "parsec", Name = "Parsec", Group = "remote", Match = @"^Parsec\b", Exe = "parsecd.exe", Paths = @"%ProgramFiles%\Parsec\parsecd.exe|%APPDATA%\Parsec\parsecd.exe" },
             new Def { Id = "steamlink", Name = "Steam Link", Group = "remote", Match = @"^Steam Link", Exe = "SteamLink.exe|streaming_client.exe" },
@@ -471,7 +471,7 @@ namespace PlayNow
         // ── Sunshine · Apollo 웹 설정 ──
         static IEnumerable<Game> SunshineWeb()
         {
-            foreach (var h in Remote.SunshineHosts().Where(x => x.name != "PlayNow Host"))
+            foreach (var h in Remote.SunshineHosts().Where(x => x.name != "StreamOn"))
             {
                 var exe = Path.Combine(h.dir, "sunshine.exe");
                 yield return new Game { Id = "tool:web:" + h.name.ToLowerInvariant(), Source = "remote", Name = I18n.F("{0} 웹 설정", h.name), Launch = "https://localhost:47990", IconSrc = Has(exe) ? exe : null, Kind = "web", Note = T("서버 · 웹 관리") };
@@ -576,7 +576,7 @@ namespace PlayNow
             new Game { Id = "demo:vbox", Source = "virt", Name = "VirtualBox", Launch = "", Kind = "vbox" },
             new Game { Id = "demo:hyperv", Source = "virt", Name = "Hyper-V", Launch = "", Kind = "hyperv" },
             new Game { Id = "demo:ubuntu", Source = "virt", Name = "Ubuntu", Launch = "", Kind = "distro", Note = "WSL" },
-            new Game { Id = "demo:remotenow", Source = "remote", Name = "RemoteNow", Launch = "", Kind = "app", Note = "NAMU.LABS" },
+            new Game { Id = "demo:remotenow", Source = "remote", Name = "FarHand", Launch = "", Kind = "app", Note = "NAMU.LABS" },
             new Game { Id = "demo:moonlight", Source = "remote", Name = "Moonlight", Launch = "", Kind = "app", Addr = "{0}" },
             new Game { Id = "demo:parsec", Source = "remote", Name = "Parsec", Launch = "", Kind = "app" },
             new Game { Id = "demo:mstsc", Source = "remote", Name = T("원격 데스크톱 연결"), Launch = "", Kind = "app", Note = "RDP" },

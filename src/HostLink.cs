@@ -51,7 +51,7 @@ namespace PlayNow
             if (!Regex.IsMatch(pin, @"^\d{4}$")) return I18n.T("PIN 은 숫자 4자리입니다");
             string token;
             try { token = File.ReadAllText(Path.Combine(Dir, "config", "playnow-local.token")).Trim(); }
-            catch { return I18n.T("PlayNow Host 가 꺼져 있거나 오래된 버전입니다"); }
+            catch { return I18n.T("StreamOn 이 꺼져 있거나 오래된 버전입니다"); }
             try
             {
                 ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
@@ -158,15 +158,15 @@ namespace PlayNow
         {
             Action<string> send = pin =>
             {
-                var err = SendPin(pin, "PlayNow");
+                var err = SendPin(pin, "CouchOn");
                 if (Ui.HomeVisible) Ui.Home.Toast(err ?? I18n.T("기기를 연결했습니다"));
-                else if (err != null) Dialogs.Error(null, err, "PlayNow");
-                else Dialogs.Info(null, I18n.T("기기를 연결했습니다"), "PlayNow");
+                else if (err != null) Dialogs.Error(null, err, "CouchOn");
+                else Dialogs.Info(null, I18n.T("기기를 연결했습니다"), "CouchOn");
             };
             if (Ui.HomeVisible) Menus.Prompt(Ui.Home, I18n.T("기기 연결 — PIN"), I18n.T("휴대폰 · 태블릿에 보이는 4자리 숫자"), "", send);
             else
             {
-                var pin = Dialogs.Input(null, I18n.T("휴대폰 · 태블릿의 PlayNow 에 보이는 4자리 PIN 을 넣으세요."), "", I18n.T("PlayNow — 기기 연결"));
+                var pin = Dialogs.Input(null, I18n.T("휴대폰 · 태블릿의 CouchOn 에 보이는 4자리 PIN 을 넣으세요."), "", I18n.T("CouchOn — 기기 연결"));
                 if (!string.IsNullOrWhiteSpace(pin)) send(pin);
             }
         }

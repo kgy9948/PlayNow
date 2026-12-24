@@ -22,13 +22,15 @@ namespace PlayNow
         {
             Kit.Meta = new AppMeta
             {
-                Name = "PlayNow", Repo = "kgy9948/PlayNow", Brand = Style.Brand,
+                Name = "CouchOn", OldNames = new[] { "PlayNow" }, Repo = "kgy9948/CouchOn", Brand = Style.Brand, BrandDark = Style.Brand2,
                 DescKo = "원격 플레이 · 휴대용 게임기를 위한 PC 콘솔 홈 — 게임패드 메뉴 · 화상 키보드 · 키 맵핑", DescEn = "A console home for remote play and handhelds — gamepad menus, on-screen keyboard and key mapping",
                 UpdateKo = "플레이 중이거나 원격으로 접속해 있다면 끝낸 뒤 업데이트하세요. 화면과 게임패드 메뉴가 잠깐 꺼집니다.",
                 UpdateEn = "Finish your game or remote session first. The home screen and gamepad menus close for a moment.",
-                NeedsAdmin = false, ExtraThemes = false, Cli = true,
+                NeedsAdmin = false, ExtraThemes = false, Cli = true, TrayArg = "--tray",
             };
             if (Updater.HandleApplyUpdate(args)) return 0;
+            // 옛 이름(PlayNow.exe)으로 불렸으면 새 exe 로 (이미 설치된 Host · 예전에 등록한 작업이 부름). 서비스용 폴더에는 새 이름의 exe 가 없어 그대로 돈다
+            if (Renamed.Handover(args, Kit.Meta.Name, Kit.Meta.OldNames, out int rc0, args.Length > 0 && args[0] != "--tray" && args[0] != "--home" && args[0] != "--guide" && args[0] != "--keyboard")) return rc0;
             if (args.Length >= 2 && args[0] == "--shot") { DevShot.Run(args, () => { MainForm.Demo(); return new MainForm(); }); return 0; }
             if (args.Length >= 3 && args[0] == "--console-shot") return ConsoleShot(args);
             if (args.Length >= 2 && args[0] == "--register-sunshine") { var err = Remote.Register(args[1], true); if (err != null) Kit.Log("Sunshine 등록 실패: " + err); return err == null ? 0 : 1; }
@@ -67,10 +69,11 @@ namespace PlayNow
             // 이미 켜져 있으면 그쪽에 넘기고 끝
             string cmd = args.Contains("--home") ? "home" : args.Contains("--guide") ? "guide" : args.Contains("--keyboard") ? "keyboard" : args.Contains("--tray") ? null : "show";
             // 알림 영역 시작(--tray · 자동 실행)은 서비스 상태와 상관없이 그대로 켜짐 — 이 세션에 켜진 PlayNow 가 있을 때만 넘기고 끝
-            if (SendToRunning(cmd ?? "")) { Kit.Log("시작 (" + string.Join(" ", args) + "): 이미 켜진 PlayNow 에 넘김"); return 0; }
+            if (SendToRunning(cmd ?? "")) { Kit.Log("시작 (" + string.Join(" ", args) + "): 이미 켜진 CouchOn 에 넘김"); return 0; }
             if (!Kit.SingleInstance()) { Kit.Log("시작 (" + string.Join(" ", args) + "): 이미 켜져 있음"); return 0; }
             Kit.Log("시작 v" + Kit.Version + " (" + string.Join(" ", args) + ") " + Kit.ExePath + (Kit.IsAdmin ? " · 관리자" : ""));
 
+            Boot.FromOldName(); OldExe.KeepLater();
             StartHidden = args.Contains("--tray") || args.Contains("--home") || args.Contains("--guide") || args.Contains("--keyboard");
             Control root = null;
             // 컨트롤은 RunGui 가 화면 설정을 마친 뒤에 만들어야 함 (첫 창을 만들 때 한 번)
@@ -127,6 +130,18 @@ namespace PlayNow
         }
 
         // ── 명령줄 ──
+        /// <summary>창(또는 알림 영역의 앱)이 켜져 있는지</summary>
+        static bool IsOpen()
+        {
+            try { if (!System.Threading.Mutex.TryOpenExisting(@"Local\NAMU.LABS." + Kit.Meta.Name, System.Security.AccessControl.MutexRights.Synchronize, out var m)) return false; m.Dispose(); return true; }
+            catch (UnauthorizedAccessException) { return true; }   // 관리자 권한으로 켜져 있음
+        }
+        /// <summary>안 됨: --json 이면 {"ok":false,…}, 아니면 글</summary>
+        static int Fail(string code, string message, int exit = 1)
+        {
+            if (Cli.Json) Cli.JsonOut(MiniJson.O("ok", false, "error", code, "message", I18n.T(message))); else Cli.Err(message);
+            return exit;
+        }
         static int CliMain(string[] argv)
         {
             Cli.Begin();
@@ -149,7 +164,7 @@ namespace PlayNow
                             spec = Environment.GetEnvironmentVariable("SUNSHINE_CLIENT_WIDTH") + "x" + Environment.GetEnvironmentVariable("SUNSHINE_CLIENT_HEIGHT") + "@" + Environment.GetEnvironmentVariable("SUNSHINE_CLIENT_FPS");
                         if (!Display.Parse(spec, out int w, out int hh, out int hz))
                         {
-                            Cli.Err("PlayNow res <W>x<H>[@Hz] | auto | restore  (" + a[0] + ")");
+                            Cli.Err("CouchOn res <W>x<H>[@Hz] | auto | restore  (" + a[0] + ")");
                             return fromHost ? 0 : 2;   // never block a stream from starting
                         }
                         var best = Display.Best(w, hh, hz);
@@ -169,53 +184,62 @@ namespace PlayNow
                     case "disconnect":
                     {
                         var err = GameWatch.Disconnect();
-                        if (err != null) { Cli.Err(err); return 1; }
-                        Cli.Out(I18n.T("스트리밍 연결을 끊었습니다")); return 0;
+                        if (err != null) return Fail("failed", err);
+                        if (Cli.Json) Cli.JsonOut(MiniJson.O("ok", true)); else Cli.Out(I18n.T("스트리밍 연결을 끊었습니다")); return 0;
                     }
                     case "status":
                     {
                         int n = HidPad.ReadAll().Count(); for (int i = 0; i < 4; i++) if (XInput.Read(i).Connected) n++;
                         var r = Remote.Detect();
+                        if (Cli.Json)
+                        {
+                            Cli.JsonOut(MiniJson.O("ok", true, "version", Kit.Version, "running", IsOpen(), "controllers", (double)n, "remote", r.Active, "remoteBy", r.Active ? r.Host : null,
+                                "hosts", Remote.SunshineHosts().Select(h => { var own = h.name == "StreamOn"; var ph = own ? Remote.HostInfo() : default; return (object)MiniJson.O("name", h.name, "state", own ? (!ph.running ? "off" : string.IsNullOrEmpty(ph.state) ? "waiting" : ph.state) : null, "registered", own ? null : (object)Remote.IsRegistered(h.dir)); }).ToList(),
+                                "resolution", Display.Current.ToString(), "resolutionChanged", Display.Changed, "profiles", (double)Mapper.Profiles.Count, "games", (double)Library.Visible().Count));
+                            return 0;
+                        }
                         Cli.Out(I18n.F("컨트롤러: {0}개", n));
                         Cli.Out(I18n.T("원격: ") + (r.Active ? r.Host : I18n.T("없음")));
                         foreach (var h in Remote.SunshineHosts())
                         {
                             string s;
-                            if (h.name == "PlayNow Host")
+                            if (h.name == "StreamOn")
                             {
                                 var ph = Remote.HostInfo();
                                 s = !ph.running ? I18n.T("설치됨 · 꺼짐") : ph.state == "streaming" ? I18n.T("스트리밍 중") : ph.state == "connected" ? I18n.T("기기 연결됨") : I18n.T("켜짐 · 연결 기다리는 중");
                             }
-                            else s = Remote.IsRegistered(h.dir) ? I18n.T("PlayNow 앱 등록됨") : I18n.T("PlayNow 앱 등록 안 됨");
+                            else s = Remote.IsRegistered(h.dir) ? I18n.T("CouchOn 앱 등록됨") : I18n.T("CouchOn 앱 등록 안 됨");
                             Cli.Out(I18n.F("스트리밍 서버: {0} — {1}", h.name, s));
                         }
-                        Cli.Out(I18n.T("해상도: ") + Display.Current + (Display.Changed ? " (PlayNow)" : ""));
+                        Cli.Out(I18n.T("해상도: ") + Display.Current + (Display.Changed ? " (CouchOn)" : ""));
                         Cli.Out(I18n.T("게임 프로필: ") + (Mapper.Profiles.Count == 0 ? "-" : string.Join(", ", Mapper.Profiles)));
                         Cli.Out(I18n.F("게임 {0}개", Library.Visible().Count));
                         return 0;
                     }
-                    case "games": foreach (var g in Library.Visible(true)) Cli.Out($"{g.Source,-7} {g.Name}"); return 0;
+                    case "games": if (Cli.Json) { var gs = Library.Visible(true); Cli.JsonOut(MiniJson.O("ok", true, "count", (double)gs.Count, "list", gs.Select(g => (object)MiniJson.O("source", g.Source.ToString(), "name", g.Name)).ToList())); return 0; } foreach (var g in Library.Visible(true)) Cli.Out($"{g.Source,-7} {g.Name}"); return 0;
                     case "hide": case "quit":
-                        if (!SendToRunning(cmd)) Cli.Out(I18n.T("PlayNow 가 켜져 있지 않습니다"));
+                        if (!SendToRunning(cmd)) { if (Cli.Json) return Fail("not-running", "CouchOn 이 켜져 있지 않습니다", 3); Cli.Out(I18n.T("CouchOn 이 켜져 있지 않습니다")); }
+                        else if (Cli.Json) Cli.JsonOut(MiniJson.O("ok", true));
                         return 0;
                     case "home": case "guide": case "keyboard":
                         if (!SendToRunning(cmd)) { System.Diagnostics.Process.Start(Kit.ExePath, "--" + cmd); }
                         return 0;
                     case "selftest": return SelfTest();
-                    case "version": Cli.Out("PlayNow " + Kit.Version); return 0;
+                    case "update": return Updater.Command(a);
+                    case "version": if (Cli.Json) Cli.JsonOut(MiniJson.O("ok", true, "version", Kit.Version)); else Cli.Out("CouchOn " + Kit.Version); return 0;
                     case "help": case "-h": case "--help": case "/?": Help(); return 0;
-                    default: Cli.Err(I18n.F("알 수 없는 명령: {0}", cmd)); Help(); return 2;
+                    default: if (Cli.Json) return Fail("unknown-command", I18n.F("알 수 없는 명령: {0}", cmd), 2); Cli.Err(I18n.F("알 수 없는 명령: {0}", cmd)); Help(); return 2;
                 }
             }
-            catch (Exception ex) { Cli.Err(ex.GetBaseException().Message); return 1; }
+            catch (Exception ex) { return Fail("failed", ex.GetBaseException().Message); }
         }
 
         static void Help()
         {
-            Cli.Out("PlayNow " + Kit.Version + " — " + I18n.T("원격 플레이 · 휴대용 게임기를 위한 PC 콘솔 홈 — 게임패드 메뉴 · 화상 키보드 · 키 맵핑"));
+            Cli.Out("CouchOn " + Kit.Version + " — " + I18n.T("원격 플레이 · 휴대용 게임기를 위한 PC 콘솔 홈 — 게임패드 메뉴 · 화상 키보드 · 키 맵핑"));
             Cli.Out("");
             Cli.Out("  home | guide | keyboard        " + I18n.T("콘솔 홈 · 가이드 메뉴 · 화상 키보드 열기"));
-            Cli.Out("  hide | quit                    " + I18n.T("콘솔 화면 닫기 · PlayNow 끝내기"));
+            Cli.Out("  hide | quit                    " + I18n.T("콘솔 화면 닫기 · CouchOn 끝내기"));
             Cli.Out("  res [<W>x<H>[@Hz] | restore]   " + I18n.T("해상도 보기 · 바꾸기 · 원래대로 (Sunshine 준비 명령용)"));
             Cli.Out("  status                         " + I18n.T("컨트롤러 · 원격 · 해상도 · 프로필"));
             Cli.Out("  games                          " + I18n.T("찾은 게임 목록"));

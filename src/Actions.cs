@@ -28,7 +28,7 @@ namespace PlayNow
             ("bright", "화면 밝기", "", new[] { "up", "down" }),
             ("system", "Windows", "", new[] { "osk", "taskview", "desktop", "alttab", "lock", "monoff", "explorer", "settings", "screenshot" }),
             ("app", "프로그램 실행", "실행할 파일 · 주소", null),
-            ("play", "PlayNow", "", new[] { "guide", "home", "keyboard", "mapping" }),
+            ("play", "CouchOn", "", new[] { "guide", "home", "keyboard", "mapping" }),
         };
 
         public static string ValueLabel(string type, string v)

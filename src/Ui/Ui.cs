@@ -24,13 +24,13 @@ namespace PlayNow
         {
             Hub.OnCommand = Command;
             Hub.Notice += s => { if (!Compat.Quiet) Notify(s); };
-            _tray = new NotifyIcon { Text = "PlayNow", Visible = false }; NoFlicker.KeepTrayIcon(_tray);
+            _tray = new NotifyIcon { Text = "CouchOn", Visible = false }; NoFlicker.KeepTrayIcon(_tray);
             try { _tray.Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { _tray.Icon = System.Drawing.SystemIcons.Application; }
             _tray.Visible = true;   // 아이콘 그림을 정한 뒤에 띄움
             BuildTray();
             _tray.DoubleClick += (s, e) => ShowSettingsWindow();
             try { var h = Guide.Handle; } catch { }   // 가이드 창은 미리 만들어 둠: 누를 때 바로 뜨게
-            HostUpdate.NewVersion += r => Notify(I18n.F("PlayNow Host {0} 이 나왔습니다 — 설정 창 › PlayNow Host 에서 업데이트", r.Version));
+            HostUpdate.NewVersion += r => Notify(I18n.F("StreamOn {0} 이 나왔습니다 — 설정 창 › StreamOn 에서 업데이트", r.Version));
             HostUpdate.AutoCheck();
             var pace = new Control(); var _h = pace.Handle; Pacer.Start(pace);   // 화면 주사율 프레임
             AudioOut.Watch();   // 스트림이 끝나면 PC 소리 출력 장치를 원래대로
@@ -111,7 +111,7 @@ namespace PlayNow
             if (string.IsNullOrEmpty(s)) return;
             PadForm f = _home != null && _home.Visible ? (PadForm)_home : _guide != null && _guide.Visible ? _guide : null;
             if (f != null) { f.Toast(s); return; }
-            try { _tray?.ShowBalloonTip(3000, "PlayNow", s, ToolTipIcon.None); } catch { }
+            try { _tray?.ShowBalloonTip(3000, "CouchOn", s, ToolTipIcon.None); } catch { }
         }
 
         public static void ShowSettingsWindow()
@@ -124,7 +124,7 @@ namespace PlayNow
         public static void ExitToWindows(PadForm host)
         {
             Sfx.Play("back");
-            Menus.Confirm(host, I18n.T("PlayNow 를 종료하고 Windows 로 돌아갈까요?"), I18n.T("바꾼 해상도는 원래대로 돌아가고, 스트리밍 중이면 연결도 끊습니다. 다시 켜려면 시작 메뉴의 PlayNow."), I18n.T("종료"), QuitAll);
+            Menus.Confirm(host, I18n.T("CouchOn 을 종료하고 Windows 로 돌아갈까요?"), I18n.T("바꾼 해상도는 원래대로 돌아가고, 스트리밍 중이면 연결도 끊습니다. 다시 켜려면 시작 메뉴의 CouchOn."), I18n.T("종료"), QuitAll);
         }
 
         // ── 전원 메뉴: 런처(홈 · 가이드 화면) 와 프로그램(PlayNow) ──

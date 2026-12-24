@@ -1,5 +1,5 @@
 // 부팅 애니메이션: 홈을 처음 열 때 테마마다 다른 짧은 애니메이션 (약 2초, 클릭 · 키로 건너뜀)
-//   PlayNow — 점이 커지며 고리 두 개가 퍼지고 재생 표시 · 이름
+//   CouchOn — 앱 아이콘이 커지며 고리 두 개가 퍼지고 이름
 //   크로스 — 물결 띠가 화면을 가로질러 흐르고 이름 · 선
 //   메트로 — 네모 칸이 하나씩 떨어져 자리 잡고 이름이 옆으로
 //   하이브리드 — 두 조각이 양쪽에서 들어와 '딸깍' 맞물림
@@ -87,7 +87,7 @@ namespace PlayNow
             using (var f = new Font(St.Family, Math.Max(6, px), FontStyle.Bold, GraphicsUnit.Pixel))
             using (var b = new SolidBrush(A(c, a)))
             using (var sf = new StringFormat { Alignment = align, LineAlignment = StringAlignment.Center })
-                g.DrawString("PlayNow", f, b, new PointF(x, y), sf);
+                g.DrawString("CouchOn", f, b, new PointF(x, y), sf);
         }
 
         static void PlayMark(Graphics g, float cx, float cy, float s, Color c)
@@ -115,11 +115,8 @@ namespace PlayNow
             }
             if (grow > 0)
             {
-                float r = u * 1.1f * grow;
-                var rc = new RectangleF(cx - r, dy - r, r * 2, r * 2);
-                if (r > 1) using (var b = new LinearGradientBrush(rc, Color.FromArgb(0xFF, 0x5F, 0xA2), Style.Brand2, 45f)) g.FillEllipse(b, rc);
-                float m = Seg(0.3f, 0.5f);
-                if (m > 0) PlayMark(g, cx + u * 0.08f, dy, u * 0.9f * Back(m), Color.White);
+                float r = u * 1.3f * grow;
+                if (r > 1) g.DrawImage(Style.Logo, new RectangleF(cx - r, dy - r, r * 2, r * 2));
             }
             float a = Seg(0.45f, 0.75f);
             Word(g, cx, dy + u * 2.3f + (1 - a) * u * 0.5f, u * 0.85f, a, St.Text);

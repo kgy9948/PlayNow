@@ -140,9 +140,9 @@ namespace PlayNow
         {
             "화면 · 입력 지연을 줄이려고 PC 의 성능 관련 설정을 모두 최대로 바꿉니다.\n\n",
             "• 전원: 얼티밋 성능 (CPU 가 늘 최고 속도 → 전기 · 발열 · 소음 증가, 노트북 배터리 빨리 닳음)\n",
-            "• 화면: 지금 해상도의 최고 주사율, PlayNow 화면 프레임 최대\n",
+            "• 화면: 지금 해상도의 최고 주사율, CouchOn 화면 프레임 최대\n",
             "• Windows: 게임 녹화 끔, 게임 모드, 투명 효과 끔, 네트워크 · 멀티미디어 우선, 게임 작업 우선순위, 하드웨어 가속 GPU 예약 (다시 시작 후 적용)\n",
-            "• PlayNow Host: 인코더를 초저지연 · 속도 우선으로 (화질이 조금 떨어질 수 있음), 오류 정정을 줄여 대역폭 절약 (Wi-Fi 가 불안정하면 깨짐 · 끊김이 늘 수 있음), Host 다시 시작 (스트리밍 중이면 끊김)\n\n",
+            "• StreamOn: 인코더를 초저지연 · 속도 우선으로 (화질이 조금 떨어질 수 있음), 오류 정정을 줄여 대역폭 절약 (Wi-Fi 가 불안정하면 깨짐 · 끊김이 늘 수 있음), Host 다시 시작 (스트리밍 중이면 끊김)\n\n",
             "관리자 확인 창이 한 번 뜹니다. '극한 성능 되돌리기' 로 바꾸기 전으로 돌아갑니다.",
         }.Select(T));
 
@@ -181,7 +181,7 @@ namespace PlayNow
             }
             catch { }
             try { HostLink.ApiCall("/api/playnow/clients", "{\"tune\":{" + string.Join(",", HostTune.Select(t => "\"" + t.k + "\":\"" + t.v + "\"")) + "}}"); }
-            catch (Exception ex) { errs.Add("PlayNow Host: " + ex.Message); }
+            catch (Exception ex) { errs.Add("StreamOn: " + ex.Message); }
             // 관리자 항목 + Host 다시 시작: 확인 창 한 번
             if (!Kit.RelaunchElevated("--tune-extreme on", true)) errs.Add(T("관리자 권한을 허용하지 않아 일부 (네트워크 · 우선순위 · GPU 예약 · Host 다시 시작) 는 바뀌지 않았습니다"));
             Kit.Set("extreme.on", true);
@@ -208,7 +208,7 @@ namespace PlayNow
                 var prev = Kit.Get("extreme.prev.host", "").Split('\n').Select(l => l.Split(new[] { '=' }, 2)).Where(a => a.Length == 2).ToList();
                 if (prev.Count > 0) HostLink.ApiCall("/api/playnow/clients", "{\"tune\":{" + string.Join(",", prev.Select(a => "\"" + a[0] + "\":\"" + a[1].Replace("\"", "") + "\"")) + "}}");
             }
-            catch (Exception ex) { errs.Add("PlayNow Host: " + ex.Message); }
+            catch (Exception ex) { errs.Add("StreamOn: " + ex.Message); }
             if (!Kit.RelaunchElevated("--tune-extreme off", true)) errs.Add(T("관리자 권한을 허용하지 않아 일부는 되돌리지 못했습니다"));
             Kit.Set("extreme.on", false);
             Kit.Log("극한 성능 되돌림");

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    PlayNow : 원격 플레이 · 휴대용 게임기용 콘솔 홈 (게임패드 화상 키보드 · 키 맵핑 · 빠른 메뉴)
+    CouchOn : 원격 플레이 · 휴대용 게임기용 콘솔 홈 (게임패드 화상 키보드 · 키 맵핑 · 빠른 메뉴)
     .NET Framework 4.8 (Windows 10/11 기본 내장) → 런타임 설치 없이 실행.  빌드: dotnet build -c Release
   -->
   <PropertyGroup>
@@ -8,16 +8,16 @@
     <TargetFramework>net48</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
-    <AssemblyName>PlayNow</AssemblyName>
-    <RootNamespace>PlayNow</RootNamespace>
+    <AssemblyName>CouchOn</AssemblyName>
+    <RootNamespace>CouchOn</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <Prefer32Bit>false</Prefer32Bit>
-    <Version>1.14.1</Version>
-    <Product>PlayNow</Product>
+    <Version>1.15.0</Version>
+    <Product>CouchOn</Product>
     <Company>NAMU.LABS</Company>
-    <AssemblyTitle>PlayNow</AssemblyTitle>
+    <AssemblyTitle>CouchOn</AssemblyTitle>
     <Description>Console home for remote play: gamepad keyboard, key mapping, quick menu</Description>
     <DebugType>none</DebugType>
     <SatelliteResourceLanguages>ko</SatelliteResourceLanguages>
@@ -47,5 +47,8 @@
     <EmbeddedResource Include="sfx\*.wav" LogicalName="sfx.%(Filename).wav" />
     <EmbeddedResource Include="music\*.mp3" LogicalName="music.%(Filename).mp3" />
     <EmbeddedResource Include="src\Kit\kit.i18n_en.tsv" LogicalName="kit.i18n_en.tsv" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="app.ico" LogicalName="app.ico" />
   </ItemGroup>
 </Project>

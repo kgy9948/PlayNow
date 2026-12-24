@@ -66,7 +66,7 @@ namespace PlayNow
                 new Opt { Glyph = Style.IRemote, Label = T("스트리밍 연결 끊기"), Sub = T("게임은 PC 에서 그대로"), Show = () => Hub.RemoteNow.Active, Run = () => Menus.Disconnect(this) },
                 new Opt { Glyph = Style.IPower, Label = T("전원"), Run = () => Menus.Power(this) },
                 new Opt { Glyph = Style.ISettings, Label = T("설정"), Run = () => { HideGuide(false); Ui.ShowHome(2); } },
-                new Opt { Glyph = Style.IClose, Label = T("PlayNow 종료"), Sub = T("Windows 로 돌아가기"), Danger = true, Run = () => Ui.ExitToWindows(this) },
+                new Opt { Glyph = Style.IClose, Label = T("CouchOn 종료"), Sub = T("Windows 로 돌아가기"), Danger = true, Run = () => Ui.ExitToWindows(this) },
             };
             _list.Index = 0; _list.Fix();
         }
@@ -125,9 +125,8 @@ namespace PlayNow
             float pad = St.P(36);
             // 머리: 로고 · 시계 · 배터리
             var lr = new RectangleF(pad, St.P(36), St.P(46), St.P(46));
-            using (var p = Style.Round(lr, St.P(12))) using (var b = new LinearGradientBrush(lr, Color.FromArgb(0xFF, 0x5F, 0xA2), Color.FromArgb(0x7B, 0x3D, 0xFF), 45f)) g.FillPath(b, p);
-            St.Icon(g, Style.IPlay, 22, Color.White, lr);
-            St.Str(g, "PlayNow", St.F(30, true), St.Text, new RectangleF(lr.Right + St.P(16), lr.Y, St.P(260), lr.Height));
+            g.DrawImage(Style.Logo, lr);
+            St.Str(g, "CouchOn", St.F(30, true), St.Text, new RectangleF(lr.Right + St.P(16), lr.Y, St.P(260), lr.Height));
             var clock = DateTime.Now.ToString(I18n.En ? "h:mm tt" : "tt h:mm", System.Globalization.CultureInfo.GetCultureInfo(I18n.En ? "en-US" : "ko-KR"));
             St.Str(g, clock, St.F(28, true), St.Text, new RectangleF(R.Width - pad - St.P(220), lr.Y, St.P(220), lr.Height), Style.Right);
             // 상태 줄

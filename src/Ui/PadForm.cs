@@ -270,7 +270,7 @@ namespace PlayNow
         {
             FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; KeyPreview = true;
             SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
-            Text = "PlayNow";
+            Text = "CouchOn";
             try { Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
             // 화면 주사율에 맞춘 프레임 (Pacer): 움직이는 게 있을 때만 다시 그림
             _frame = () => { if (!Visible || IsDisposed) return; bool anim = AnimTick(); foreach (var l in _layers.ToList()) { if (l.Animating) { l.Tick(); anim = true; } } if (anim || _toast != null) { Invalidate(); Update(); Pacer.Count(); } if (_toast != null && DateTime.Now > _toastUntil) _toast = null; };

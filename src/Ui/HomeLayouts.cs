@@ -75,8 +75,7 @@ namespace PlayNow
         {
             float y = St.P(34), h = St.P(60);
             var lr = new RectangleF(RailW + St.P(60), y + St.P(6), St.P(48), St.P(48));
-            using (var p = Style.Round(lr, St.P(13))) using (var b = new System.Drawing.Drawing2D.LinearGradientBrush(lr, Color.FromArgb(0xFF, 0x5F, 0xA2), Color.FromArgb(0x7B, 0x3D, 0xFF), 45f)) g.FillPath(b, p);
-            St.Icon(g, Style.IPlay, 24, Color.White, lr);
+            g.DrawImage(Style.Logo, lr);
             var clock = DateTime.Now.ToString(I18n.En ? "h:mm tt" : "tt h:mm", I18n.En ? System.Globalization.CultureInfo.GetCultureInfo("en-US") : System.Globalization.CultureInfo.GetCultureInfo("ko-KR"));
             St.Str(g, clock, St.F(30, true), St.Text, new RectangleF(R.Width - St.P(360), y, St.P(300), h), Style.Right);
             if (Hub.RemoteNow.Active) St.Str(g, Hub.RemoteNow.Host, St.F(23), St.Sub, new RectangleF(R.Width - St.P(760), y, St.P(380), h), Style.Right);
@@ -133,7 +132,7 @@ namespace PlayNow
                     l.Add(new XItem { label = T("전원"), sub = QuickSubCached("power"), glyph = Style.IPower, run = () => Menus.Power(this) });
                     if (Hub.RemoteNow.Active) l.Add(new XItem { label = T("스트리밍 연결 끊기"), sub = QuickSubCached("disconnect"), glyph = Style.IRemote, run = () => Menus.Disconnect(this) });
                     l.Add(new XItem { label = T("데스크톱으로"), sub = T("홈을 숨김 · 가이드 버튼으로 다시 열기"), glyph = Style.IDesktop, run = Ui.HideHome });
-                    l.Add(new XItem { label = T("PlayNow 종료"), sub = QuickSubCached("exit"), glyph = Style.IClose, run = () => Ui.ExitToWindows(this) });
+                    l.Add(new XItem { label = T("CouchOn 종료"), sub = QuickSubCached("exit"), glyph = Style.IClose, run = () => Ui.ExitToWindows(this) });
                     break;
             }
             return l;

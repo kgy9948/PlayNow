@@ -68,7 +68,7 @@ namespace PlayNow
         {
             if (on && _req == IntPtr.Zero)
             {
-                var rc = new REASON_CONTEXT { Version = 0, Flags = 1 /* SIMPLE_STRING */, Reason = "PlayNow: game running" };
+                var rc = new REASON_CONTEXT { Version = 0, Flags = 1 /* SIMPLE_STRING */, Reason = "CouchOn: game running" };
                 _req = PowerCreateRequest(ref rc);
                 if (_req == IntPtr.Zero || _req == new IntPtr(-1)) { _req = IntPtr.Zero; return; }
                 PowerSetRequest(_req, 0 /* DisplayRequired */); PowerSetRequest(_req, 1 /* SystemRequired */);

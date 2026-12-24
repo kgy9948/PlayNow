@@ -27,7 +27,7 @@ namespace PlayNow
 {
     public static class Boot
     {
-        public const string ServiceName = "PlayNowService", TaskName = "PlayNow Admin";
+        public const string ServiceName = "PlayNowService", TaskName = "PlayNow Admin";   // 옛 이름 그대로 (이미 등록된 서비스 · 작업 · 관리자 전용 폴더)
         public static string ServiceDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "NAMU.LABS", "PlayNow");
         public static string ServiceExe => Path.Combine(ServiceDir, "bin", "PlayNow.exe");
         static string OwnerFile => Path.Combine(ServiceDir, "owner.txt");   // 등록한 앱 exe (지워지면 서비스가 스스로 해제)
@@ -148,7 +148,7 @@ namespace PlayNow
             {
                 using (var k = Registry.CurrentUser.OpenSubKey(RunPath))
                 {
-                    var v = k?.GetValue("PlayNow") as string;
+                    var v = k?.GetValue("CouchOn") as string;
                     if (v != null) { h.Run = true; h.RunExe = ExeIn(v); h.RunExeExists = File.Exists(h.RunExe); h.RunIsMe = Same(h.RunExe, UserExe); }
                 }
             }
@@ -156,19 +156,19 @@ namespace PlayNow
             h.Mode = h.SvcInstalled ? "service" : h.Task ? "admin" : h.Run ? "logon" : "off";
 
             // 문제 (복구로 고침)
-            if (h.SvcInstalled && !h.SvcExeExists) h.Problems.Add(I18n.F("PlayNow 서비스가 없는 파일을 가리킵니다: {0} — 부팅 때마다 시작에 실패해 잠금 화면 패드 조작이 되지 않습니다.", h.SvcExe));
+            if (h.SvcInstalled && !h.SvcExeExists) h.Problems.Add(I18n.F("CouchOn 서비스가 없는 파일을 가리킵니다: {0} — 부팅 때마다 시작에 실패해 잠금 화면 패드 조작이 되지 않습니다.", h.SvcExe));
             else if (h.SvcInstalled && h.SvcVersion.Length > 0 && h.MyVersion.Length > 0 && CmpVer(h.SvcVersion, h.MyVersion) != 0)
-                h.Problems.Add(I18n.F("PlayNow 서비스가 다른 버전입니다 ({0}, 지금 {1}).", h.SvcVersion, h.MyVersion));
-            else if (h.SvcInstalled && h.SvcStart == "auto" && !h.SvcRunning) h.Problems.Add(T("PlayNow 서비스가 자동 시작인데 멈춰 있습니다."));
+                h.Problems.Add(I18n.F("CouchOn 서비스가 다른 버전입니다 ({0}, 지금 {1}).", h.SvcVersion, h.MyVersion));
+            else if (h.SvcInstalled && h.SvcStart == "auto" && !h.SvcRunning) h.Problems.Add(T("CouchOn 서비스가 자동 시작인데 멈춰 있습니다."));
             if (h.SvcInstalled && h.SvcExeExists && !File.Exists(OwnerFile)) h.Problems.Add(T("서비스의 등록 정보(owner.txt)가 없습니다."));
             if (h.Task && h.TaskExe.Length > 0 && !h.TaskExeExists) h.Problems.Add(I18n.F("관리자 자동 실행 작업이 없는 파일을 가리킵니다: {0}", h.TaskExe));
-            else if (h.Task && h.TaskExeExists && !Same(h.TaskExe, Kit.ExePath)) h.Problems.Add(I18n.F("관리자 자동 실행 작업이 다른 곳의 PlayNow 를 가리킵니다: {0}", h.TaskExe));
+            else if (h.Task && h.TaskExeExists && !Same(h.TaskExe, Kit.ExePath) && !Same(h.TaskExe, OldExe.Path_)) h.Problems.Add(I18n.F("관리자 자동 실행 작업이 다른 곳의 CouchOn 을 가리킵니다: {0}", h.TaskExe));
             if (h.Run && !h.RunExeExists) h.Problems.Add(I18n.F("자동 실행(로그인)이 없는 파일을 가리킵니다: {0}", h.RunExe));
-            else if (h.Run && !h.RunIsMe) h.Problems.Add(I18n.F("자동 실행(로그인)이 다른 곳의 PlayNow 를 가리킵니다: {0}", h.RunExe));
-            if (h.Mode == "service" && !h.Run) h.Problems.Add(T("서비스 방식인데 로그인할 때 알림 영역의 PlayNow 가 켜지지 않습니다 (자동 실행 항목 없음)."));
+            else if (h.Run && !h.RunIsMe) h.Problems.Add(I18n.F("자동 실행(로그인)이 다른 곳의 CouchOn 을 가리킵니다: {0}", h.RunExe));
+            if (h.Mode == "service" && !h.Run) h.Problems.Add(T("서비스 방식인데 로그인할 때 알림 영역의 CouchOn 이 켜지지 않습니다 (자동 실행 항목 없음)."));
 
             // 알림만 (자동으로 고치지 않음): 다른 곳에 설치된 PlayNow
-            foreach (var other in OtherInstalls()) h.Notes.Add(I18n.F("다른 곳에도 PlayNow 가 설치되어 있습니다: {0} (v{1}). 쓰지 않으면 Windows 설정 › 앱에서 지우세요.", other.dir, other.ver));
+            foreach (var other in OtherInstalls()) h.Notes.Add(I18n.F("다른 곳에도 CouchOn 이 설치되어 있습니다: {0} (v{1}). 쓰지 않으면 Windows 설정 › 앱에서 지우세요.", other.dir, other.ver));
             _health = h;
             return h;
         }
@@ -188,11 +188,11 @@ namespace PlayNow
                                 foreach (var n in k.GetSubKeyNames())
                                     using (var s = k.OpenSubKey(n))
                                     {
-                                        if (!string.Equals(s?.GetValue("DisplayName") as string, "PlayNow", StringComparison.OrdinalIgnoreCase)) continue;
+                                        if (!string.Equals(s?.GetValue("DisplayName") as string, "CouchOn", StringComparison.OrdinalIgnoreCase)) continue;
                                         var dir = (s.GetValue("InstallLocation") as string ?? "").Trim().Trim('"');
                                         if (dir.Length == 0) { var ic = ExeIn(s.GetValue("DisplayIcon") as string); if (ic.Length > 0) dir = Path.GetDirectoryName(ic); }
                                         if (dir.Length == 0 || Same(dir.TrimEnd('\\'), me.TrimEnd('\\')) || l.Any(x => Same(x.Item1, dir))) continue;
-                                        if (!File.Exists(Path.Combine(dir, "PlayNow.exe"))) continue;
+                                        if (!File.Exists(Path.Combine(dir, "CouchOn.exe"))) continue;
                                         l.Add((dir, s.GetValue("DisplayVersion") as string ?? "?"));
                                     }
                     }
@@ -241,7 +241,7 @@ namespace PlayNow
                 try
                 {
                     using (var k = Registry.CurrentUser.CreateSubKey(RunPath))
-                        if (value) k.SetValue("PlayNow", "\"" + UserExe + "\" --tray"); else k.DeleteValue("PlayNow", false);
+                        if (value) k.SetValue("CouchOn", "\"" + UserExe + "\" --tray"); else k.DeleteValue("CouchOn", false);
                 }
                 catch (Exception ex) { Kit.Log("자동 실행 설정 실패: " + ex.Message); }
             }
@@ -269,7 +269,7 @@ namespace PlayNow
             string sd = sid == null ? "" : "<SecurityDescriptor>D:(A;;FA;;;BA)(A;;FA;;;SY)(A;;GRGX;;;" + sid + ")</SecurityDescriptor>";
             string exe = Kit.ExePath;
             string xml = "<?xml version=\"1.0\" encoding=\"UTF-16\"?>\n<Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">" +
-                "<RegistrationInfo><Description>PlayNow: 로그온하면 관리자 권한으로 실행 (UAC 창 없음)</Description>" + sd + "</RegistrationInfo>" +
+                "<RegistrationInfo><Description>CouchOn: 로그온하면 관리자 권한으로 실행 (UAC 창 없음)</Description>" + sd + "</RegistrationInfo>" +
                 "<Triggers><LogonTrigger><Enabled>true</Enabled><UserId>" + E(user) + "</UserId></LogonTrigger></Triggers>" +
                 "<Principals><Principal id=\"Author\"><UserId>" + E(user) + "</UserId><LogonType>InteractiveToken</LogonType><RunLevel>HighestAvailable</RunLevel></Principal></Principals>" +
                 "<Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><ExecutionTimeLimit>PT0S</ExecutionTimeLimit><Priority>4</Priority></Settings>" +
@@ -277,6 +277,15 @@ namespace PlayNow
             string f = Path.Combine(Path.GetTempPath(), "playnow_task_" + Guid.NewGuid().ToString("N") + ".xml");
             try { File.WriteAllText(f, xml, Encoding.Unicode); return Run("schtasks.exe", "/Create /F /TN \"" + TaskName + "\" /XML \"" + f + "\"") == 0; }
             finally { try { File.Delete(f); } catch { } }
+        }
+
+        /// <summary>서비스나 작업이 있음 (이름이 바뀌기 전에 등록했으면 옛 exe 를 가리킴)</summary>
+        public static bool UsesOldName => ServiceInstalled || TaskExists;
+        /// <summary>관리자로 켜졌을 때: 옛 exe 를 부르는 작업을 새 exe 로 고쳐 씀</summary>
+        public static void FromOldName()
+        {
+            try { if (Kit.IsAdmin && !ServiceInstalled && TaskExists && Kit.Run("schtasks.exe", "/Query /TN \"" + TaskName + "\" /XML", out var x, 15000) == 0 && (x ?? "").IndexOf(OldExe.Path_, StringComparison.OrdinalIgnoreCase) >= 0) { CreateTask(); Kit.Log("관리자 자동 실행 작업을 새 이름의 exe 로 고침"); } }
+            catch (Exception ex) { Kit.Log("옛 작업: " + ex.Message); }
         }
 
         // ── 서비스 ──
@@ -313,9 +322,9 @@ namespace PlayNow
             if (!copied) return false;
             File.WriteAllText(OwnerFile, Kit.ExePath);
             string bin = "binPath= \"\\\"" + ServiceExe + "\\\" --service\"";
-            if (!ServiceInstalled) Sc("create " + ServiceName + " " + bin + " start= auto DisplayName= \"PlayNow\"");
-            else Sc("config " + ServiceName + " " + bin + " start= auto");
-            Sc("description " + ServiceName + " \"PlayNow: 잠금 화면 · UAC 창에서도 게임패드로 마우스 · 화상 키보드\"");
+            if (!ServiceInstalled) Sc("create " + ServiceName + " " + bin + " start= auto DisplayName= \"CouchOn\"");
+            else Sc("config " + ServiceName + " " + bin + " start= auto DisplayName= \"CouchOn\"");
+            Sc("description " + ServiceName + " \"CouchOn: 잠금 화면 · UAC 창에서도 게임패드로 마우스 · 화상 키보드\"");
             Sc("failure " + ServiceName + " reset= 86400 actions= restart/2000/restart/5000/restart/10000");
             bool ok = Sc("start " + ServiceName) == 0;
             Kit.Log("서비스 등록" + (ok ? "" : " (시작 실패)"));
@@ -356,7 +365,7 @@ namespace PlayNow
                     try
                     {
                         var owner = File.Exists(OwnerFile) ? File.ReadAllText(OwnerFile).Trim() : "";
-                        if (owner.Length > 0 && !File.Exists(owner)) { if (++_missing > 120) { Kit.Log("앱이 지워져 서비스를 해제함"); _watch?.Kill(); Boot.Run("sc.exe", "delete " + ServiceName); Stop(); return; } }
+                        if (owner.Length > 0 && !File.Exists(owner) && !File.Exists(Path.Combine(Path.GetDirectoryName(owner), "CouchOn.exe"))) { if (++_missing > 120) { Kit.Log("앱이 지워져 서비스를 해제함"); _watch?.Kill(); Boot.Run("sc.exe", "delete " + ServiceName); Stop(); return; } }
                         else _missing = 0;
                     }
                     catch { }
@@ -437,7 +446,7 @@ namespace PlayNow
             }
             protected override bool ShowWithoutActivation => true;
             protected override CreateParams CreateParams { get { var cp = base.CreateParams; cp.ExStyle |= 0x08000000 | 0x80 | 0x8; return cp; } }   // NOACTIVATE · TOOLWINDOW · TOPMOST
-            string Msg => I18n.T("PlayNow  ·  스틱 = 마우스   A = 클릭   B = 오른쪽 클릭   Y 또는 Back + Y = 화상 키보드   RS = Enter");
+            string Msg => I18n.T("CouchOn  ·  스틱 = 마우스   A = 클릭   B = 오른쪽 클릭   Y 또는 Back + Y = 화상 키보드   RS = Enter");
             public void Flash(int ms = 5000)
             {
                 var scr = Screen.PrimaryScreen.Bounds;
@@ -465,7 +474,7 @@ namespace PlayNow
                 using (var b = new SolidBrush(Color.FromArgb(240, 240, 245)))
                 using (var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
                     e.Graphics.DrawString(Msg, f, b, ClientRectangle, sf);
-                using (var p = new Pen(Color.FromArgb(0xE8, 0x4A, 0x9A), 2)) e.Graphics.DrawPath(p, Rounded(new Rectangle(1, 1, Width - 3, Height - 3), Height / 2 - 1));
+                using (var p = new Pen(Style.Brand2, 2)) e.Graphics.DrawPath(p, Rounded(new Rectangle(1, 1, Width - 3, Height - 3), Height / 2 - 1));
             }
         }
 

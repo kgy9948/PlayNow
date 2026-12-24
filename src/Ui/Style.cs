@@ -26,14 +26,17 @@ namespace PlayNow
         readonly Dictionary<string, Font> _fonts = new Dictionary<string, Font>();
         public readonly string Family, IconFamily;
 
-        public static readonly Color Brand = Color.FromArgb(0xE8, 0x4A, 0x9A), Brand2 = Color.FromArgb(0x7B, 0x3D, 0xFF);
+        public static readonly Color Brand = Color.FromArgb(0xB6, 0x27, 0x79), Brand2 = Color.FromArgb(0xE0, 0x6D, 0xAF);
+        static Bitmap _logo;
+        /// <summary>앱 아이콘 (큰 그림)</summary>
+        public static Bitmap Logo { get { if (_logo == null) using (var s = typeof(Style).Assembly.GetManifestResourceStream("app.ico")) using (var i = new Icon(s, new Size(256, 256))) _logo = i.ToBitmap(); return _logo; } }
 
         public Style(float s)
         {
             S = Math.Max(0.5f, s);
             Dark = T.Cur?.Dark ?? true;
-            Accent = Dark ? Color.FromArgb(0xFF, 0x6A, 0xAE) : Color.FromArgb(0xC8, 0x2E, 0x7E); Accent2 = Brand2;
-            OnAccent = Color.White;
+            Accent = Dark ? Color.FromArgb(0xE0, 0x6D, 0xAF) : Color.FromArgb(0xB6, 0x27, 0x79); Accent2 = Brand2;
+            OnAccent = Dark ? Color.FromArgb(0x10, 0x11, 0x14) : Color.White;
             if (Dark)
             {
                 Bg1 = Color.FromArgb(0x0D, 0x0F, 0x14); Bg2 = Color.FromArgb(0x17, 0x1B, 0x24);

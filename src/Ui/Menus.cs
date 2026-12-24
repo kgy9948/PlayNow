@@ -39,10 +39,10 @@ namespace PlayNow
             host.PushLayer(sheet
                 .Add(T("잠금"), () => SystemCtl.Power("lock"), Style.ILock)
                 // 런처(전체 화면 홈) · 프로그램(트레이의 PlayNow): 모두 한 번 더 확인
-                .Add(T("런처만 닫기"), () => Confirm(host, T("런처만 닫을까요?"), T("PlayNow 는 계속 실행됩니다 (컨트롤러 · 가이드 버튼 · 트레이). 가이드 버튼이나 트레이로 다시 열 수 있습니다."), T("닫기"), Ui.CloseLauncher), Style.IClose, T("PlayNow 는 계속 실행"))
-                .Add(T("런처 + 프로그램 닫기"), () => Confirm(host, T("PlayNow 를 완전히 닫을까요?"), T("런처와 PlayNow 프로그램을 모두 닫습니다. 바꾼 해상도는 원래대로 돌아가고, 스트리밍 중이면 연결도 끊습니다. 다시 켜려면 시작 메뉴의 PlayNow."), T("모두 닫기"), Ui.QuitAll), Style.IClose, T("완전히 종료"))
+                .Add(T("런처만 닫기"), () => Confirm(host, T("런처만 닫을까요?"), T("CouchOn 은 계속 실행됩니다 (컨트롤러 · 가이드 버튼 · 트레이). 가이드 버튼이나 트레이로 다시 열 수 있습니다."), T("닫기"), Ui.CloseLauncher), Style.IClose, T("CouchOn 은 계속 실행"))
+                .Add(T("런처 + 프로그램 닫기"), () => Confirm(host, T("CouchOn 을 완전히 닫을까요?"), T("런처와 CouchOn 프로그램을 모두 닫습니다. 바꾼 해상도는 원래대로 돌아가고, 스트리밍 중이면 연결도 끊습니다. 다시 켜려면 시작 메뉴의 CouchOn."), T("모두 닫기"), Ui.QuitAll), Style.IClose, T("완전히 종료"))
                 .Add(T("런처 다시 시작"), () => Confirm(host, T("런처를 다시 시작할까요?"), T("홈 화면을 닫았다가 새로 엽니다."), T("다시 시작"), Ui.RestartLauncher), Style.IRestart)
-                .Add(T("런처 + 프로그램 다시 시작"), () => Confirm(host, T("PlayNow 를 다시 시작할까요?"), T("PlayNow 프로그램을 끝냈다가 다시 켜고 홈을 엽니다 (몇 초 걸림)."), T("다시 시작"), Ui.RestartAll), Style.IRestart)
+                .Add(T("런처 + 프로그램 다시 시작"), () => Confirm(host, T("CouchOn 을 다시 시작할까요?"), T("CouchOn 프로그램을 끝냈다가 다시 켜고 홈을 엽니다 (몇 초 걸림)."), T("다시 시작"), Ui.RestartAll), Style.IRestart)
                 .Add(T("잠자기"), () => Confirm(host, T("잠자기"), warn, T("잠자기"), () => SystemCtl.Power("sleep")), Style.ISleep)
                 .Add(T("로그아웃"), () => Confirm(host, T("로그아웃할까요?"), T("저장하지 않은 작업이 사라질 수 있습니다."), T("로그아웃"), () => SystemCtl.Power("signout")), Style.ISignOut)
                 .Add(T("PC 다시 시작"), () => Confirm(host, T("PC 를 다시 시작할까요?"), warn ?? T("저장하지 않은 작업이 사라질 수 있습니다."), T("다시 시작"), () => SystemCtl.Power("restart")), Style.IRestart)
@@ -223,7 +223,7 @@ namespace PlayNow
                 then?.Invoke();
                 return;
             }
-            var s = new Sheet(T("가이드 버튼 충돌"), T("아래 프로그램이 가이드 버튼이나 패드 단축키를 먼저 가져가서 PlayNow 메뉴가 안 열리거나 두 번 열릴 수 있습니다.")) { W = 1000 };
+            var s = new Sheet(T("가이드 버튼 충돌"), T("아래 프로그램이 가이드 버튼이나 패드 단축키를 먼저 가져가서 CouchOn 메뉴가 안 열리거나 두 번 열릴 수 있습니다.")) { W = 1000 };
             foreach (var c in list)
             {
                 var cc = c;
@@ -280,16 +280,16 @@ namespace PlayNow
                         Change = d => { var ch = new[] { "auto", "ko", "en" }; int k = Array.IndexOf(ch, Kit.Get("lang", "auto")); Kit.Set("lang", ch[(k + d + 3) % 3]); I18n.Init(Kit.Get("lang", "auto")); Ui.Restyle(); s.Close(); FirstRunStep(h, 0); } });
                     break;
                 case 1:
-                    desc = T("Windows 가 켜질 때 PlayNow 를 어떻게 띄울지. 관리자 권한이 필요한 방식은 고를 때 확인 창(UAC)이 뜹니다.");
+                    desc = T("Windows 가 켜질 때 CouchOn 을 어떻게 띄울지. 관리자 권한이 필요한 방식은 고를 때 확인 창(UAC)이 뜹니다.");
                     s.Keep(new Opt { Glyph = Style.IPower, Label = T("Windows 가 켜지면"), Sub = T("실행 안 함 · 자동 실행 · 관리자 권한 · 서비스(잠금 화면에서도)"), Value = () => Boot.ModeName(LogonRemote.Read().BootMode), Run = () => StartupModes(h) });
-                    s.Keep(new Opt { Glyph = Style.ILock, Label = T("재부팅 후 잠금 화면에서도 원격 접속"), Sub = T("PlayNow Host 서비스 자동 시작 + PlayNow 서비스. 바꿀 것이 있을 때만 확인 창"),
+                    s.Keep(new Opt { Glyph = Style.ILock, Label = T("재부팅 후 잠금 화면에서도 원격 접속"), Sub = T("StreamOn 서비스 자동 시작 + CouchOn 서비스. 바꿀 것이 있을 때만 확인 창"),
                         Value = () => { var st = LogonRemote.Read(); return st.NeedsFix ? T("켜짐 · 고칠 것 있음") : OnOff(st.On); }, Change = d => ToggleLogon(h), Run = () => ToggleLogon(h) });
                     s.Keep(new Opt { Glyph = Style.IInfo, Label = T("시작 설정 점검"), Value = () => { var x = Boot.LastHealth; return x == null ? T("확인 중…") : x.Broken ? I18n.F("⚠ 문제 {0}개", x.Problems.Count) : T("정상"); }, Run = () => BootHealth(h) });
                     Boot.CheckAsync();
                     break;
                 case 2:
                     desc = T("폰 · 태블릿에서 이 PC 를 스트리밍할 때. 새로 짝지은 기기는 '보기만' 권한으로 시작합니다.");
-                    s.Keep(new Opt { Glyph = Style.IPlay, Label = "PlayNow Host", Sub = T("PlayNow 와 짝을 이루는 스트리밍 서버 · 설치는 PC 설정 창에서"),
+                    s.Keep(new Opt { Glyph = Style.IPlay, Label = "StreamOn", Sub = T("CouchOn 과 짝을 이루는 스트리밍 서버 · 설치는 PC 설정 창에서"),
                         Value = () => { var ph = Remote.HostInfo(); return ph.dir.Length == 0 ? T("설치 안 됨") : !ph.running ? T("설치됨 · 꺼짐") : T("켜짐"); },
                         Run = () => { if (Remote.HostInfo().dir.Length == 0) { Ui.HideHome(); Ui.ShowSettingsWindow(); } } });
                     s.Keep(new Opt { Glyph = Style.IKeyboard, Label = T("기기 연결 (PIN)"), Show = () => Remote.HostInfo().dir.Length > 0, Run = HostLink.AskPin });
@@ -355,7 +355,7 @@ namespace PlayNow
         public static void DevicePerms(PadForm host)
         {
             var st = Clients(true);
-            if (st == null) { host.Toast(T("PlayNow Host 0.1.5 이상이 켜져 있어야 합니다")); return; }
+            if (st == null) { host.Toast(T("StreamOn 0.1.5 이상이 켜져 있어야 합니다")); return; }
             var s = new Sheet(T("기기 권한"), T("짝지은 기기를 골라 권한을 바꿉니다. 바꾸면 연결 중인 기기에도 바로 적용됩니다.")) { W = 940 };
             if (st.Clients.Count == 0) s.Add(T("짝지은 기기가 없습니다"), null, Style.IInfo);
             foreach (var c in st.Clients) { var cc = c; s.Sub(cc.Name, () => DevicePerm(host, cc.Uuid), Style.IRemote, PermSummary(cc.Perm, st.All)); }
@@ -388,7 +388,7 @@ namespace PlayNow
         public static void ToggleNewFull(PadForm host)
         {
             var st = Clients(true);
-            if (st == null) { host.Toast(T("PlayNow Host 0.1.5 이상이 켜져 있어야 합니다")); return; }
+            if (st == null) { host.Toast(T("StreamOn 0.1.5 이상이 켜져 있어야 합니다")); return; }
             if (st.NewFull) { _cl = HostLink.SetNewFull(false) ?? st; _clT = DateTime.Now; host.Toast(T("새 기기는 '보기만' 권한으로 시작합니다")); return; }
             string phrase = T("모든 권한에 동의합니다");
             Confirm(host, T("새 기기에 모든 권한을 줄까요?"),
@@ -454,11 +454,11 @@ namespace PlayNow
                     Value = () => Display.Current.Hz + " Hz",
                     Change = d => { var rs = Display.Rates(); var c = Display.Current; int i = rs.IndexOf(c.Hz); i = Math.Max(0, Math.Min(rs.Count - 1, (i < 0 ? 0 : i) - d)); if (rs[i] == c.Hz) return;
                         var err = Display.Set(new Display.Mode { W = c.W, H = c.H, Hz = rs[i] }); if (err != null) h.Toast(err); } },
-                new Opt { Glyph = Style.IDisplay, Label = T("화면 배율"), Sub = T("Windows 배율 · 바로 적용 · PlayNow 화면도 같이 커지고 작아짐"), Show = () => Display.Scale() != null,
+                new Opt { Glyph = Style.IDisplay, Label = T("화면 배율"), Sub = T("Windows 배율 · 바로 적용 · CouchOn 화면도 같이 커지고 작아짐"), Show = () => Display.Scale() != null,
                     Value = () => { var sc = Display.Scale(); return sc == null ? "" : sc.Value.cur + "%" + (sc.Value.cur == sc.Value.rec ? "  " + T("(권장)") : ""); },
                     Change = d => { var sc = Display.Scale(); if (sc == null) return; var st = sc.Value.steps; int i = Math.Max(0, Math.Min(st.Count - 1, st.IndexOf(sc.Value.cur) + d)); if (st[i] == sc.Value.cur) return;
                         var err = Display.SetScale(st[i]); if (err != null) h.Toast(err); else h.BeginInvoke(new Action(() => { System.Threading.Thread.Sleep(300); Ui.Restyle(); })); } },
-                new Opt { Label = T("PlayNow 화면 크기"), Sub = T("자동 = Windows 배율을 따라감"),
+                new Opt { Label = T("CouchOn 화면 크기"), Sub = T("자동 = Windows 배율을 따라감"),
                     Value = () => { int p = (int)Kit.GetNum("ui.scale", 0); return p == 0 ? I18n.F("자동 ({0}%)", (int)Math.Round(Display.UiScale() * 100)) : p + "%"; },
                     Change = d => { int[] ch = { 0, 70, 80, 90, 100, 110, 125, 150, 175, 200 }; int i = Array.IndexOf(ch, (int)Kit.GetNum("ui.scale", 0)); i = Math.Max(0, Math.Min(ch.Length - 1, (i < 0 ? 0 : i) + d));
                         if (ch[i] == 0) Kit.Set("ui.scale", (string)null); else Kit.Set("ui.scale", ch[i]); Ui.Restyle(); } },
@@ -493,7 +493,7 @@ namespace PlayNow
                 new Opt { Label = "Back + Y", Value = () => T("화상 키보드"), Run = () => { } },
             }},
             new Category { Name = T("게임 목록"), Glyph = Style.ILibrary, Build = h => new[] {
-                new Opt { Glyph = Style.IGame, Label = T("게임이 끝나면"), Sub = T("기억하기 = 게임을 연 곳 (PlayNow 홈 · Steam) 으로"),
+                new Opt { Glyph = Style.IGame, Label = T("게임이 끝나면"), Sub = T("기억하기 = 게임을 연 곳 (CouchOn 홈 · Steam) 으로"),
                     Value = () => GameWatch.Name(GameWatch.Action),
                     Change = d => { int i = Array.IndexOf(GameWatch.Actions, GameWatch.Action); GameWatch.Action = GameWatch.Actions[(i + d + GameWatch.Actions.Length) % GameWatch.Actions.Length]; } },
                 Opt.H(T("목록에 보일 스토어")) }.Concat(Stores.All.Select(st => new Opt
@@ -569,13 +569,13 @@ namespace PlayNow
                 new Opt { Glyph = Style.IPower, Label = T("Windows 가 켜지면"), Sub = T("실행 안 함 · 자동 실행 · 관리자 권한 · 서비스(잠금 화면에서도). 관리자 권한은 확인 창이 뜹니다"), Value = () => Boot.ModeName(Boot.Mode), Run = () => StartupModes(h) },
                 new Opt { Glyph = Style.IRestart, Label = T("처음 설정 다시"), Sub = T("모양 · 시작 · 원격 · 컨트롤러 · 홈 · 실험실을 차례로"), Run = () => FirstRun(h, true) },
                 new Opt { Glyph = Style.ISettings, Label = T("PC 설정 창 열기"), Sub = T("게임 추가 · 키 맵핑을 마우스로"), Run = () => { Ui.HideHome(); Ui.ShowSettingsWindow(); } },
-                new Opt { Glyph = Style.IClose, Label = T("PlayNow 끝내기"), Danger = true, Run = () => Confirm(h, T("PlayNow 를 끝낼까요?"), T("홈 · 가이드 · 화상 키보드 · 키 맵핑이 모두 멈춥니다."), T("끝내기"), Ui.Quit) },
+                new Opt { Glyph = Style.IClose, Label = T("CouchOn 끝내기"), Danger = true, Run = () => Confirm(h, T("CouchOn 을 끝낼까요?"), T("홈 · 가이드 · 화상 키보드 · 키 맵핑이 모두 멈춥니다."), T("끝내기"), Ui.Quit) },
             }.Concat(StartOpts(h)).ToList() },
             new Category { Name = T("정보"), Glyph = Style.IInfo, Build = h => new List<Opt>
             {
-                new Opt { Glyph = Style.IInfo, Label = "PlayNow", Value = () => "v" + Kit.Version, Run = () => { } },
+                new Opt { Glyph = Style.IInfo, Label = "CouchOn", Value = () => "v" + Kit.Version, Run = () => { } },
                 new Opt { Label = T("만든 곳"), Value = () => "NAMU.LABS · MIT", Run = () => { } },
-                new Opt { Glyph = Style.IGlobe, Label = T("웹사이트"), Value = () => "kgy9948.github.io/PlayNow", Run = () => { Ui.HideHome(); Kit.Open("https://kgy9948.github.io/PlayNow/"); } },
+                new Opt { Glyph = Style.IGlobe, Label = T("웹사이트"), Value = () => "kgy9948.github.io/CouchOn", Run = () => { Ui.HideHome(); Kit.Open("https://kgy9948.github.io/CouchOn/"); } },
             }},
         };
 
@@ -605,7 +605,7 @@ namespace PlayNow
                     Sub = Extreme.On ? T("극한 성능으로 바꾸기 전 설정으로") : T("지연 · 응답 · 화면 전환 최우선. 전기 · 발열 · 화질 · 안정성을 희생합니다"),
                     Run = () =>
                     {
-                        if (Extreme.On) Confirm(h, T("극한 성능을 되돌릴까요?"), T("바꾸기 전 설정으로 돌아갑니다. 관리자 확인 창이 한 번 뜨고, PlayNow Host 가 다시 시작됩니다."), T("되돌리기"),
+                        if (Extreme.On) Confirm(h, T("극한 성능을 되돌릴까요?"), T("바꾸기 전 설정으로 돌아갑니다. 관리자 확인 창이 한 번 뜨고, StreamOn 이 다시 시작됩니다."), T("되돌리기"),
                             () => System.Threading.Tasks.Task.Run(() => { var e = Extreme.Undo(); Hub.Post(() => h.Toast(e ?? T("되돌렸습니다"))); }), false);
                         else Confirm(h, T("⚠ 극한 성능 프리셋"), Extreme.Warning, T("위험을 알고 적용"),
                             () => System.Threading.Tasks.Task.Run(() => { var e = Extreme.Apply(); Hub.Post(() => h.Toast(e ?? T("극한 성능을 적용했습니다"))); }), true);
@@ -631,13 +631,13 @@ namespace PlayNow
             l.Add(Opt.H(T("게임 호환")));
             l.Add(new Opt
             {
-                Label = T("게임 호환 모드"), Sub = T("PlayNow 가 게임에 끼어드는 것을 줄임: 해상도 자동 변경 · 홈 자동 열기 · 게임 중 알림 · 진동 끔"),
+                Label = T("게임 호환 모드"), Sub = T("CouchOn 이 게임에 끼어드는 것을 줄임: 해상도 자동 변경 · 홈 자동 열기 · 게임 중 알림 · 진동 끔"),
                 Value = () => OnOff(Compat.On),
                 Change = d =>
                 {
                     if (Compat.On) { Compat.On = false; return; }
                     // 경고 두 번
-                    Confirm(h, T("경고 1/2"), T("이 모드는 PlayNow 의 동작만 줄입니다. 게임 · 안티치트가 원격 플레이를 감지하지 못하게 숨기지는 않으며, 그런 우회는 계정 제재 · 이용 약관 위반이 될 수 있어 넣지 않았습니다."), T("계속"),
+                    Confirm(h, T("경고 1/2"), T("이 모드는 CouchOn 의 동작만 줄입니다. 게임 · 안티치트가 원격 플레이를 감지하지 못하게 숨기지는 않으며, 그런 우회는 계정 제재 · 이용 약관 위반이 될 수 있어 넣지 않았습니다."), T("계속"),
                         () => Confirm(h, T("경고 2/2"), T("켜면 원격이 연결돼도 해상도가 바뀌지 않고 콘솔 홈이 저절로 열리지 않습니다. 게임 중 알림도 보이지 않습니다. 정말 켤까요?"), T("켜기"), () => Compat.On = true));
                 },
             });
@@ -662,12 +662,12 @@ namespace PlayNow
             {
                 new Opt { Glyph = Style.IRemote, Label = T("지금"), Value = () => Hub.RemoteNow.Active ? I18n.F("{0} 연결됨", Hub.RemoteNow.Host) : T("원격 연결 없음"), Run = () => { } },
                 new Opt { Glyph = Style.IClose, Label = T("스트리밍 연결 끊기"), Sub = T("연결된 기기의 스트리밍을 끝냄 · 게임은 PC 에서 그대로"), Show = () => Hub.RemoteNow.Active, Run = () => Disconnect(h) },
-                new Opt { Glyph = Style.IKeyboard, Label = T("기기 연결 (PIN)"), Sub = T("PlayNow for Android 에 보이는 4자리 숫자"), Show = () => Remote.HostInfo().dir.Length > 0, Run = HostLink.AskPin },
+                new Opt { Glyph = Style.IKeyboard, Label = T("기기 연결 (PIN)"), Sub = T("CouchOn for Android 에 보이는 4자리 숫자"), Show = () => Remote.HostInfo().dir.Length > 0, Run = HostLink.AskPin },
                 new Opt { Glyph = Style.ISettings, Label = T("기기 권한"), Sub = T("짝지은 기기마다 입력 · 클립보드 · 파일 · 실행 권한 (웹 관리 화면 대신)"), Show = () => Remote.HostInfo().running, Run = () => DevicePerms(h) },
                 new Opt { Label = T("새 기기에 모든 권한"), Sub = T("새로 짝지은 기기가 PC 를 바로 완전히 제어 · 켜기 전에 확인"), Show = () => Remote.HostInfo().running,
                     Value = () => { var c = Clients(); return c == null ? T("Host 0.1.5 이상 필요") : OnOff(c.NewFull); },
                     Change = d => ToggleNewFull(h) },
-                new Opt { Label = T("PlayNow Host 다시 시작"), Show = () => Remote.HostInfo().dir.Length > 0, Run = HostLink.Restart },
+                new Opt { Label = T("StreamOn 다시 시작"), Show = () => Remote.HostInfo().dir.Length > 0, Run = HostLink.Restart },
                 new Opt { Label = T("스트리밍 소리"), Sub = T("스트리밍할 때 소리가 나는 곳 · 스트리밍 중에도 바로 바뀜"), Show = () => Aud() != null,
                     Value = () => HostLink.AudioModeName(Aud()?.Mode ?? "phone"),
                     Change = d =>
@@ -689,19 +689,19 @@ namespace PlayNow
                         _aud = HostLink.SetAudio("pcdevice", a.Devices[i].id) ?? a; _audT = DateTime.Now;
                     } },
                 new Opt { Label = T("원격이 연결되면 홈 열기"), Sub = T("Sunshine · Apollo(Artemis) · Parsec 연결 + 컨트롤러가 있으면"), Value = () => OnOff(Hub.AutoHome), Change = d => Hub.AutoHome = !Hub.AutoHome },
-                new Opt { Glyph = Style.IPlay, Label = "PlayNow Host", Sub = T("PlayNow 와 짝을 이루는 스트리밍 서버 · 부팅 때 서비스로"), Value = () => { var ph = Remote.HostInfo(); return ph.dir.Length == 0 ? T("설치 안 됨") : !ph.running ? T("설치됨 · 꺼짐") : ph.state == "streaming" ? T("스트리밍 중") : ph.state == "connected" ? T("기기 연결됨") : T("켜짐 · 연결 기다리는 중"); }, Run = () => { } },
+                new Opt { Glyph = Style.IPlay, Label = "StreamOn", Sub = T("CouchOn 과 짝을 이루는 스트리밍 서버 · 부팅 때 서비스로"), Value = () => { var ph = Remote.HostInfo(); return ph.dir.Length == 0 ? T("설치 안 됨") : !ph.running ? T("설치됨 · 꺼짐") : ph.state == "streaming" ? T("스트리밍 중") : ph.state == "connected" ? T("기기 연결됨") : T("켜짐 · 연결 기다리는 중"); }, Run = () => { } },
             };
             l.AddRange(LogonOpts(h));
             l.AddRange(UpnpOpts(h));
             l.AddRange(P2pUi.Opts(h));
-            var hosts = Remote.SunshineHosts().Where(x => x.name != "PlayNow Host").ToList();   // Host 에는 처음부터 PlayNow 앱이 있음
+            var hosts = Remote.SunshineHosts().Where(x => x.name != "StreamOn").ToList();   // Host 에는 처음부터 PlayNow 앱이 있음
             foreach (var hh in hosts)
             {
                 var host = hh;
                 l.Add(new Opt
                 {
-                    Glyph = Style.IAdd, Label = I18n.F("{0} 에 PlayNow 앱 등록", host.name),
-                    Sub = T("Moonlight · Artemis 앱 목록에 'PlayNow' — 기기 화면에 맞게 해상도를 바꾸고 바로 홈"),
+                    Glyph = Style.IAdd, Label = I18n.F("{0} 에 CouchOn 앱 등록", host.name),
+                    Sub = T("Moonlight · Artemis 앱 목록에 'CouchOn' — 기기 화면에 맞게 해상도를 바꾸고 바로 홈"),
                     Value = () => Remote.IsRegistered(host.dir) ? T("등록됨") : "",
                     Run = () => Confirm(h, I18n.F("{0} 에 등록할까요?", host.name), T("관리자 권한을 묻습니다. 등록 뒤 서비스를 다시 시작하므로 지금 원격 연결이 잠깐 끊길 수 있습니다."), T("등록"), () =>
                     {
@@ -722,11 +722,11 @@ namespace PlayNow
             return new List<Opt>
             {
                 Opt.H(T("재부팅 후 · 잠금 화면")),
-                new Opt { Glyph = Style.ILock, Label = T("재부팅 후 잠금 화면에서도 원격 접속 켜기"), Sub = T("PlayNow Host 서비스 자동 시작 + PlayNow 서비스(잠금 화면 패드 조작). 바꿀 것이 있을 때만 관리자 확인 창"),
+                new Opt { Glyph = Style.ILock, Label = T("재부팅 후 잠금 화면에서도 원격 접속 켜기"), Sub = T("StreamOn 서비스 자동 시작 + CouchOn 서비스(잠금 화면 패드 조작). 바꿀 것이 있을 때만 관리자 확인 창"),
                     Value = () => { var st = LogonRemote.Read(); return st.NeedsFix ? T("켜짐 · 고칠 것 있음") : OnOff(st.On); }, Change = d => ToggleLogon(h) },
-                new Opt { Label = T("PlayNow Host 서비스"), Sub = T("설치 · 시작 유형 · 실행"), Value = () => LogonRemote.HostText(LogonRemote.Read()), Run = () => { } },
-                new Opt { Label = T("PlayNow 실행 방식"), Value = () => Boot.ModeName(LogonRemote.Read().BootMode), Run = () => StartupModes(h) },
-                new Opt { Label = T("잠금 화면에서"), Sub = T("스트리밍 = Host 서비스 자동 시작 · 패드 조작 = PlayNow 실행 방식 '서비스'"), Value = () => LogonRemote.LogonText(LogonRemote.Read()), Run = () => { } },
+                new Opt { Label = T("StreamOn 서비스"), Sub = T("설치 · 시작 유형 · 실행"), Value = () => LogonRemote.HostText(LogonRemote.Read()), Run = () => { } },
+                new Opt { Label = T("CouchOn 실행 방식"), Value = () => Boot.ModeName(LogonRemote.Read().BootMode), Run = () => StartupModes(h) },
+                new Opt { Label = T("잠금 화면에서"), Sub = T("스트리밍 = Host 서비스 자동 시작 · 패드 조작 = CouchOn 실행 방식 '서비스'"), Value = () => LogonRemote.LogonText(LogonRemote.Read()), Run = () => { } },
             };
         }
         static void ToggleLogon(PadForm h)
@@ -734,11 +734,11 @@ namespace PlayNow
             var st = LogonRemote.Read(true);
             void Go(bool on) => System.Threading.Tasks.Task.Run(() => { var e = LogonRemote.Set(on); Hub.Post(() => h.Toast(e ?? (on ? T("재부팅 후 잠금 화면에서도 원격 접속: 켬") : T("재부팅 후 잠금 화면 원격: 끔")))); });
             if (st.On && !st.NeedsFix)
-                Confirm(h, T("잠금 화면 원격을 끌까요?"), T("PlayNow 실행 방식을 '로그인하면 자동 실행' 으로 돌립니다 (잠금 화면 패드 조작 꺼짐). PlayNow Host 서비스는 그대로 둡니다. 관리자 확인 창이 뜹니다."), T("끄기"), () => Go(false), false);
+                Confirm(h, T("잠금 화면 원격을 끌까요?"), T("CouchOn 실행 방식을 '로그인하면 자동 실행' 으로 돌립니다 (잠금 화면 패드 조작 꺼짐). StreamOn 서비스는 그대로 둡니다. 관리자 확인 창이 뜹니다."), T("끄기"), () => Go(false), false);
             else
                 Confirm(h, T("재부팅 후 잠금 화면에서도 원격 접속"),
-                    (st.HostInstalled ? T("PlayNow Host 서비스를 '자동' 시작으로 두고 켭니다 (부팅하면 로그인 전부터 스트리밍). ") : T("PlayNow Host 가 없어 잠금 화면 스트리밍은 Host 를 설치한 뒤에 됩니다. "))
-                    + T("PlayNow 실행 방식을 '서비스' 로 바꿔 잠금 화면 · UAC 창에서도 패드로 마우스 · 화상 키보드를 씁니다. 짝지은 기기만 연결할 수 있는 것은 그대로입니다. 관리자 확인 창이 뜹니다."),
+                    (st.HostInstalled ? T("StreamOn 서비스를 '자동' 시작으로 두고 켭니다 (부팅하면 로그인 전부터 스트리밍). ") : T("StreamOn 이 없어 잠금 화면 스트리밍은 Host 를 설치한 뒤에 됩니다. "))
+                    + T("CouchOn 실행 방식을 '서비스' 로 바꿔 잠금 화면 · UAC 창에서도 패드로 마우스 · 화상 키보드를 씁니다. 짝지은 기기만 연결할 수 있는 것은 그대로입니다. 관리자 확인 창이 뜹니다."),
                     T("켜기"), () => Go(true), false);
         }
 
@@ -749,7 +749,7 @@ namespace PlayNow
             return new List<Opt>
             {
                 Opt.H(T("밖에서 연결 (UPnP)")),
-                new Opt { Glyph = Style.IGlobe, Label = T("UPnP 로 공유기 포트 자동 열기"), Sub = T("PlayNow Host 가 공유기에 스트리밍 포트를 열어 밖에서도 연결 · 기본 꺼짐 · 켤 때 경고"), Show = () => Upnp.On != null,
+                new Opt { Glyph = Style.IGlobe, Label = T("UPnP 로 공유기 포트 자동 열기"), Sub = T("StreamOn 이 공유기에 스트리밍 포트를 열어 밖에서도 연결 · 기본 꺼짐 · 켤 때 경고"), Show = () => Upnp.On != null,
                     Value = () => OnOff(Upnp.On == true), Change = d => ToggleUpnp(h) },
                 new Opt { Label = T("공유기"), Sub = T("공유기에 열린 Host 포트 · 바깥 IP (읽기만) · A = 다시 확인"), Value = () => Upnp.StatusText(Upnp.Last), Run = () => UpnpPorts(h) },
             };
@@ -757,9 +757,9 @@ namespace PlayNow
         static void ToggleUpnp(PadForm h)
         {
             bool on = Upnp.On != true;
-            void Go() => System.Threading.Tasks.Task.Run(() => { var e = Upnp.Set(on); Hub.Post(() => { h.Toast(e ?? (on ? T("UPnP 켬 — PlayNow Host 를 다시 시작했습니다") : T("UPnP 끔 — 열어 둔 포트를 닫습니다"))); Upnp.Refresh(); }); });
+            void Go() => System.Threading.Tasks.Task.Run(() => { var e = Upnp.Set(on); Hub.Post(() => { h.Toast(e ?? (on ? T("UPnP 켬 — StreamOn 을 다시 시작했습니다") : T("UPnP 끔 — 열어 둔 포트를 닫습니다"))); Upnp.Refresh(); }); });
             if (on) Confirm(h, T("⚠ UPnP 로 포트를 열까요?"), T(Upnp.Warning), T("위험을 알고 켜기"), Go, true);
-            else Confirm(h, T("UPnP 를 끌까요?"), T("PlayNow Host 를 다시 시작하며 공유기에 열어 둔 포트를 닫습니다 (지금 스트리밍이 끊김). 관리자 확인 창이 뜹니다."), T("끄기"), Go, false);
+            else Confirm(h, T("UPnP 를 끌까요?"), T("StreamOn 을 다시 시작하며 공유기에 열어 둔 포트를 닫습니다 (지금 스트리밍이 끊김). 관리자 확인 창이 뜹니다."), T("끄기"), Go, false);
         }
         static void UpnpPorts(PadForm h)
         {
@@ -777,9 +777,9 @@ namespace PlayNow
             return new List<Opt>
             {
                 Opt.H(T("시작 상태")),
-                new Opt { Glyph = Style.IInfo, Label = T("시작 설정 점검"), Sub = T("서비스 · 관리자 작업 · 자동 실행이 지금 PlayNow 를 가리키는지"),
+                new Opt { Glyph = Style.IInfo, Label = T("시작 설정 점검"), Sub = T("서비스 · 관리자 작업 · 자동 실행이 지금 CouchOn 을 가리키는지"),
                     Value = () => { var x = Boot.LastHealth; return x == null ? T("확인 중…") : x.Broken ? I18n.F("⚠ 문제 {0}개", x.Problems.Count) : T("정상"); }, Run = () => BootHealth(h) },
-                new Opt { Glyph = Style.IRefresh, Label = T("시작 설정 복구"), Sub = T("지금 PlayNow 로 서비스 · 작업 · 자동 실행을 다시 등록 (관리자 확인 창)"), Show = () => Boot.LastHealth?.Broken == true, Run = () => RepairBoot(h) },
+                new Opt { Glyph = Style.IRefresh, Label = T("시작 설정 복구"), Sub = T("지금 CouchOn 으로 서비스 · 작업 · 자동 실행을 다시 등록 (관리자 확인 창)"), Show = () => Boot.LastHealth?.Broken == true, Run = () => RepairBoot(h) },
             };
         }
         public static void BootHealth(PadForm h)
@@ -789,19 +789,19 @@ namespace PlayNow
             var desc = x.Broken ? string.Join("\n", x.Problems.Select(p => "⚠ " + p)) : T("문제 없음");
             if (x.Notes.Count > 0) desc += "\n" + string.Join("\n", x.Notes.Select(n => "ⓘ " + n));
             var s = new Sheet(T("시작 상태"), desc) { W = 1100 };
-            s.Add(T("PlayNow 실행 방식"), null, Style.IPower, Boot.ModeName(x.Mode));
-            if (x.SvcInstalled) s.Add(T("PlayNow 서비스"), null, Style.ILock, x.SvcExe + "  ·  " + (x.SvcExeExists ? "v" + x.SvcVersion : T("파일 없음")) + "  ·  " + (x.SvcRunning ? T("실행 중") : T("멈춤")));
+            s.Add(T("CouchOn 실행 방식"), null, Style.IPower, Boot.ModeName(x.Mode));
+            if (x.SvcInstalled) s.Add(T("CouchOn 서비스"), null, Style.ILock, x.SvcExe + "  ·  " + (x.SvcExeExists ? "v" + x.SvcVersion : T("파일 없음")) + "  ·  " + (x.SvcRunning ? T("실행 중") : T("멈춤")));
             if (x.Task) s.Add(T("관리자 자동 실행 작업"), null, Style.ISettings, x.TaskExe + (x.TaskExeExists ? "" : "  ·  " + T("파일 없음")));
             s.Add(T("자동 실행 (로그인)"), null, Style.IPlay, x.Run ? x.RunExe + (x.RunExeExists ? "" : "  ·  " + T("파일 없음")) : T("없음"));
-            s.Add(T("PlayNow Host 서비스"), null, Style.IRemote, LogonRemote.HostText(LogonRemote.Read()));
-            s.Add(T("지금 PlayNow"), null, Style.IInfo, Kit.ExePath + "  ·  v" + x.MyVersion);
+            s.Add(T("StreamOn 서비스"), null, Style.IRemote, LogonRemote.HostText(LogonRemote.Read()));
+            s.Add(T("지금 CouchOn"), null, Style.IInfo, Kit.ExePath + "  ·  v" + x.MyVersion);
             if (x.Broken) s.Add(T("복구 (관리자 확인 창)"), () => RepairBoot(h), Style.IRefresh);
             s.Add(T("다시 점검"), () => { Boot.CheckAsync(); h.Toast(T("확인 중…")); }, Style.IRefresh);
             h.PushLayer(s);
         }
         static void RepairBoot(PadForm h)
         {
-            Confirm(h, T("시작 설정을 복구할까요?"), T("지금 실행한 PlayNow 로 서비스 · 관리자 작업 · 자동 실행을 다시 등록합니다 (방식은 그대로). 관리자 확인 창이 뜹니다."), T("복구"),
+            Confirm(h, T("시작 설정을 복구할까요?"), T("지금 실행한 CouchOn 으로 서비스 · 관리자 작업 · 자동 실행을 다시 등록합니다 (방식은 그대로). 관리자 확인 창이 뜹니다."), T("복구"),
                 () => System.Threading.Tasks.Task.Run(() => { var e = Boot.Repair(); Hub.Post(() => h.Toast(e ?? T("시작 설정을 복구했습니다"))); }), false);
         }
 

@@ -165,7 +165,7 @@ namespace PlayNow
         {
             var running = new HashSet<string>(Process.GetProcesses().Select(p => { try { return p.ProcessName.ToLowerInvariant(); } catch { return ""; } }));
             void Add(string proc, string name, string what, string how) { if (running.Contains(proc)) list.Add(new Conflict { Name = name, What = T(what), How = T(how) }); }
-            Add("ds4windows", "DS4Windows", "PS 버튼 · 터치패드 단축키", "DS4Windows › Settings 에서 'Use Xinput Ports' 와 PS 버튼 단축키(특수 동작)를 끄거나, PlayNow 를 쓸 때 DS4Windows 를 끄세요.");
+            Add("ds4windows", "DS4Windows", "PS 버튼 · 터치패드 단축키", "DS4Windows › Settings 에서 'Use Xinput Ports' 와 PS 버튼 단축키(특수 동작)를 끄거나, CouchOn 을 쓸 때 DS4Windows 를 끄세요.");
             Add("playnite.fullscreenapp", "Playnite", "가이드 버튼으로 Playnite 전체 화면 열기", "Playnite › 설정 › 입력에서 '가이드 버튼으로 Playnite 열기'를 끄세요.");
             Add("playnite.desktopapp", "Playnite", "가이드 버튼으로 Playnite 전체 화면 열기", "Playnite › 설정 › 입력에서 '가이드 버튼으로 Playnite 열기'를 끄세요.");
             Add("armourycrate", "Armoury Crate", "컨트롤러 단축키 · 가이드 버튼", "Armoury Crate › 설정에서 컨트롤러 단축키(가이드 버튼 동작)를 끄세요.");

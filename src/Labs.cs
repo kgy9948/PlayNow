@@ -13,13 +13,13 @@ namespace PlayNow
 
         public static readonly Lab[] All =
         {
-            new Lab { Id = "gamepower", Name = "🧪 " + "게임 중 최고 성능 전원", Desc = "PlayNow 에서 연 게임이 켜져 있는 동안만 얼티밋 · 고성능 전원, 끝나면 원래대로" },
+            new Lab { Id = "gamepower", Name = "🧪 " + "게임 중 최고 성능 전원", Desc = "CouchOn 에서 연 게임이 켜져 있는 동안만 얼티밋 · 고성능 전원, 끝나면 원래대로" },
             new Lab { Id = "focus", Name = "🧪 " + "게임 중 알림 끄기", Desc = "게임이 켜져 있는 동안 Windows 알림 배너를 끄고, 끝나면 원래대로", Risky = true },
             new Lab { Id = "speak", Name = "🧪 " + "고른 항목 읽어 주기", Desc = "홈 · 메뉴에서 고른 게임 · 메뉴 이름을 소리 내어 읽음 (Windows 음성)" },
             new Lab { Id = "rumble", Name = "🧪 " + "움직일 때 짧은 진동", Desc = "홈 · 메뉴에서 위아래 · 좌우로 움직일 때마다 컨트롤러가 살짝 떨림" },
             // ── 2차: Windows 설정을 잠시 바꾸는 것 (켤 때 경고 · 원래 값 저장 · 끝나면 그대로 복원) ──
             new Lab { Id = "mouseaccel", Name = "🧪 " + "게임 중 마우스 가속 끄기", Desc = "게임이 켜져 있는 동안 '포인터 정확도 향상'(마우스 가속)을 꺼서 패드 · 마우스 조준이 일정하게, 끝나면 원래대로", Risky = true,
-                Warn = "바꾸는 것: Windows 마우스 설정의 '포인터 정확도 향상' (SPI_SETMOUSE · HKCU\\Control Panel\\Mouse 의 MouseSpeed · MouseThreshold1/2).\n생길 수 있는 문제: 게임이 켜져 있는 동안 바탕 화면에서도 마우스 느낌이 달라집니다. PlayNow 가 비정상 종료되면 다음 실행 때 원래대로 돌립니다.\n되돌리기: 끄면 저장해 둔 원래 값으로, 또는 실험실 › 모두 되돌리기." },
+                Warn = "바꾸는 것: Windows 마우스 설정의 '포인터 정확도 향상' (SPI_SETMOUSE · HKCU\\Control Panel\\Mouse 의 MouseSpeed · MouseThreshold1/2).\n생길 수 있는 문제: 게임이 켜져 있는 동안 바탕 화면에서도 마우스 느낌이 달라집니다. CouchOn 이 비정상 종료되면 다음 실행 때 원래대로 돌립니다.\n되돌리기: 끄면 저장해 둔 원래 값으로, 또는 실험실 › 모두 되돌리기." },
             new Lab { Id = "effects", Name = "🧪 " + "게임 중 투명 효과 · 창 애니메이션 끄기", Desc = "게임 동안 Windows 투명 효과와 창 애니메이션을 꺼서 GPU · 합성 부담을 줄임, 끝나면 원래대로", Risky = true,
                 Warn = "바꾸는 것: HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize 의 EnableTransparency 와 창 최소화 · 최대화 애니메이션 (SPI_SETANIMATION).\n생길 수 있는 문제: 게임 동안 작업 표시줄 · 시작 메뉴가 불투명해지고 창이 애니메이션 없이 열립니다.\n되돌리기: 끄면 저장해 둔 원래 값으로, 또는 실험실 › 모두 되돌리기." },
             new Lab { Id = "awake", Name = "🧪 " + "게임 중 절전 · 화면 꺼짐 막기", Desc = "패드로만 하는 게임이나 스트리밍 중에 PC 가 잠들거나 화면이 꺼지지 않게 (게임이 끝나면 원래대로)" },

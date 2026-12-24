@@ -1,4 +1,18 @@
-# PlayNow 변경 기록 · Changelog
+# CouchOn 변경 기록 · Changelog
+
+## 1.15.0 (2026-12-25) — 새 이름 CouchOn · New name: CouchOn
+- **이름이 CouchOn 으로 바뀌었습니다** (옛 이름 PlayNow). 설정과 기록은 그대로 이어집니다. 게임 목록, 키 맵핑, 자동 실행 · 서비스 방식, 연결한 기기도 그대로입니다.
+- **PlayNow Host 의 새 이름은 StreamOn 입니다**. 이미 설치한 Host 는 다시 설치하지 않아도 지금처럼 스트리밍됩니다. CouchOn 폴더에 남는 PlayNow.exe 는 그 Host 가 부르는 파일이니 지우지 마세요.
+- **새 아이콘 · 시작 화면 · 색**: 아이콘과 시작 애니메이션을 새로 그리고, 홈과 설정의 강조 색을 맞췄습니다.
+- **업데이트한 뒤 다시 켜기**: 업데이트가 끝나면 CouchOn 을 다시 열지 고를 수 있습니다.
+- **명령줄**: `CouchOn status`, `games`, `quit`, `hide`, `version` 에 `--json` 을 붙이면 다른 프로그램이 읽기 좋은 한 줄로 답합니다. 옛 명령 `PlayNow` 도 그대로 됩니다.
+
+---
+- **PlayNow is now called CouchOn.** Settings and history carry over, with your game list, key mapping, start-up or service mode and paired devices.
+- **PlayNow Host is now called StreamOn.** The Host you installed keeps streaming without a new installation. Leave the PlayNow.exe that stays in the CouchOn folder: that Host calls it.
+- **New icon, start animation and colours** in the home screen and settings.
+- **Reopen after updating**: choose whether CouchOn opens again when an update is finished.
+- **Command line**: add `--json` to `CouchOn status`, `games`, `quit`, `hide` or `version` for a one-line answer that other programs can read. The old command `PlayNow` still works.
 
 ## 1.14.1 (2026-12-23) — 밖에서 연결 보강 · Outside connections
 - **밖에서 연결 (P2P)**: 연결을 도와주는 중계 서버 두 곳을 함께 씁니다. 한 곳이 막혀도 연결되고, 연결 코드로 PC 를 찾지 못하던 문제를 고쳤습니다

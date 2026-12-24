@@ -37,7 +37,7 @@ namespace PlayNow
             if (_th != null) return;
             _ui = ui;
             try { timeBeginPeriod(1); } catch { }
-            _th = new Thread(Loop) { IsBackground = true, Name = "PlayNow frame pacer", Priority = ThreadPriority.AboveNormal };
+            _th = new Thread(Loop) { IsBackground = true, Name = "CouchOn frame pacer", Priority = ThreadPriority.AboveNormal };
             _th.Start();
         }
 

@@ -1,4 +1,4 @@
-# PlayNow 영어 표 (한국어 → English)
+# CouchOn 영어 표 (한국어 → English)
 없음	None
 마우스 버튼	Mouse button
 키 · 단축키	Key / shortcut
@@ -81,7 +81,7 @@ Steam 빅 픽처	Steam Big Picture
 키 맵핑	Key mapping
 원격 · 화면	Remote · Display
 성능 · 호환	Performance · Compat
-알림 영역에서 계속 동작합니다. 컨트롤러의 가이드 버튼(또는 Back + Start)으로 메뉴를 엽니다.	PlayNow keeps running in the notification area. Press the controller's Guide button (or Back + Start) to open the menu.
+알림 영역에서 계속 동작합니다. 컨트롤러의 가이드 버튼(또는 Back + Start)으로 메뉴를 엽니다.	CouchOn keeps running in the notification area. Press the controller's Guide button (or Back + Start) to open the menu.
 콘솔처럼, 게임패드로 PC 를	Your PC, like a console, with a gamepad
 원격 플레이(Sunshine · Apollo · Parsec)나 TV 앞에서 패드 하나로 게임 · 메뉴 · 글자 입력 · 설정까지. 원격이 연결되고 패드가 있으면 콘솔 홈이 저절로 열립니다.	Games, menus, typing and settings with just a gamepad, for remote play (Sunshine · Apollo · Parsec) or the TV. When a remote session connects with a gamepad, the console home opens by itself.
 원격 플레이	Remote play
@@ -90,14 +90,14 @@ Steam 빅 픽처	Steam Big Picture
 {0} 연결됨	{0} connected
 데스크톱 프로필 (스틱 = 마우스)	Desktop profile (stick = mouse)
 원격 연결 없음	No remote connection
-PlayNow 가 바꿈	changed by PlayNow
-쉼 (PlayNow 화면이 열려 있거나, 전체 화면 게임 · 꺼짐)	Idle (a PlayNow screen is open, a fullscreen game is in front, or mapping is off)
+CouchOn 이 바꿈	changed by CouchOn
+쉼 (CouchOn 화면이 열려 있거나, 전체 화면 게임 · 꺼짐)	Idle (a CouchOn screen is open, a fullscreen game is in front, or mapping is off)
 게임 프로필: {0}	Game profile: {0}
 패드: 가이드 버튼 짧게 = 가이드 메뉴 · 꾹 = 홈 · Back + Start = 가이드 메뉴 · Back + Y = 화상 키보드	Gamepad: Guide tap = guide menu · hold = home · Back + Start = guide menu · Back + Y = on-screen keyboard
 콘솔 홈 열기	Open console home
 가이드 메뉴	Guide menu
-ControlNow 가 켜져 있습니다	ControlNow is running
-둘 다 패드를 마우스로 바꾸면 커서가 두 배로 움직입니다. ControlNow 를 끄거나, 여기 '키 맵핑'에서 데스크톱 마우스 모드를 끄세요.	If both turn the gamepad into a mouse, the cursor moves twice as fast. Quit ControlNow, or turn off desktop mouse mode in 'Key mapping' here.
+GripOn 이 켜져 있습니다	GripOn is running
+둘 다 패드를 마우스로 바꾸면 커서가 두 배로 움직입니다. GripOn 을 끄거나, 여기 '키 맵핑'에서 데스크톱 마우스 모드를 끄세요.	If both turn the gamepad into a mouse, the cursor moves twice as fast. Quit GripOn, or turn off desktop mouse mode in 'Key mapping' here.
 Steam · Epic 게임은 저절로 보입니다. 다른 게임 · 에뮬레이터 · 앱은 실행 파일을 추가하세요. 최근에 한 게임이 홈 앞쪽에 옵니다.	Steam and Epic games show up automatically. Add other games, emulators and apps by their program file. Recently played games come first on the home screen.
 목록 ({0})	List ({0})
 숨기기	Hide
@@ -126,8 +126,8 @@ Steam · Epic 게임은 저절로 보입니다. 다른 게임 · 에뮬레이터
 UMPC · 레트로이드 · AYN · 앤버닉 같은 기기에서 이 PC 를 원격으로 할 때. PC 에는 Sunshine 이나 Apollo, 기기에는 Moonlight 나 Artemis 를 씁니다 (Parsec 도 감지).	For playing this PC remotely from a UMPC, Retroid, AYN or Anbernic device. Use Sunshine or Apollo on the PC and Moonlight or Artemis on the device (Parsec is detected too).
 원격이 연결되고 패드가 있으면 콘솔 홈 열기	Open the console home when a remote session connects with a gamepad
 원격 중에는 PC · 화면이 잠들지 않게	Keep the PC and screen awake during remote play
-Sunshine · Apollo 에 PlayNow 앱 등록	Add the PlayNow app to Sunshine · Apollo
-Moonlight · Artemis 앱 목록에 'PlayNow' 가 생깁니다. 그것으로 연결하면 기기 화면에 맞게 해상도를 바꾸고 바로 콘솔 홈, 끊으면 해상도를 되돌립니다.	'PlayNow' appears in the Moonlight · Artemis app list. Connecting with it matches the resolution to the device and opens the console home; disconnecting restores the resolution.
+Sunshine · Apollo 에 CouchOn 앱 등록	Add the CouchOn app to Sunshine · Apollo
+Moonlight · Artemis 앱 목록에 'CouchOn' 이 생깁니다. 그것으로 연결하면 기기 화면에 맞게 해상도를 바꾸고 바로 콘솔 홈, 끊으면 해상도를 되돌립니다.	'CouchOn' appears in the Moonlight · Artemis app list. Connecting with it matches the resolution to the device and opens the console home; disconnecting restores the resolution.
 다시 등록	Register again
 등록	Register
 관리자 권한을 묻습니다. 등록 뒤 서비스를 다시 시작하므로 지금 원격 연결이 잠깐 끊길 수 있습니다.	This asks for administrator rights. The service restarts afterwards, so a current remote connection may drop briefly.
@@ -140,15 +140,15 @@ Sunshine · Apollo 를 찾지 못했습니다. 설치한 뒤 이 페이지를 �
 바꾸기	Change
 원래대로	Restore
 원격이 끝나면 해상도 원래대로	Restore the resolution when remote play ends
-명령줄: PlayNow res 1920x1080@60 · PlayNow res restore (Sunshine 의 준비 명령에 써도 됩니다)	Command line: PlayNow res 1920x1080@60 · PlayNow res restore (works as a Sunshine prep command)
+명령줄: CouchOn res 1920x1080@60 · CouchOn res restore (Sunshine 의 준비 명령에 써도 됩니다)	Command line: CouchOn res 1920x1080@60 · CouchOn res restore (works as a Sunshine prep command)
 원격 플레이가 끊기거나 늦을 때. 바꾸기 전 값을 저장해 두고, 끄면 그대로 되돌립니다. '관리자' 항목은 권한을 묻습니다.	For stuttering or laggy remote play. The previous values are saved and restored when you turn an item off. 'Admin' items ask for permission.
 원격 플레이 최적화	Remote play tuning
 권장 항목 한 번에 켜기	Turn on recommended items
 최고 성능 전원 관리 · 게임 녹화 끄기 · 게임 모드 · 네트워크 우선 · 게임 작업 우선순위를 켤까요? 일부는 관리자 권한을 묻습니다.	Turn on the top performance power plan, game recording off, Game Mode, network priority and game task priority? Some ask for administrator rights.
 다시 시작 필요	restart needed
 게임 호환 모드	Game compatibility mode
-일부 게임은 원격 환경(해상도가 바뀜 · 겹친 창 · 알림)에서 오작동합니다. 켜면 PlayNow 가 게임에 끼어드는 것을 줄입니다: 연결할 때 해상도를 바꾸지 않고, 홈을 저절로 열지 않으며, 게임 중 알림 · 진동을 끕니다.	Some games misbehave in a remote setup (changed resolution, overlapping windows, notifications). When on, PlayNow stays out of the game's way: it doesn't change the resolution on connect, doesn't open the home by itself, and turns off notifications and rumble during games.
-경고 1/2 — 이 모드는 PlayNow 의 동작만 줄입니다. 게임 · 안티치트가 원격 플레이를 감지하지 못하게 숨기지는 않으며, 그런 우회는 계정 제재 · 이용 약관 위반이 될 수 있어 넣지 않았습니다.	Warning 1/2 — This mode only reduces what PlayNow does. It does not hide remote play from games or anti-cheat; that kind of bypass can lead to account bans and breaks terms of service, so it is not included.
+일부 게임은 원격 환경(해상도가 바뀜 · 겹친 창 · 알림)에서 오작동합니다. 켜면 CouchOn 이 게임에 끼어드는 것을 줄입니다: 연결할 때 해상도를 바꾸지 않고, 홈을 저절로 열지 않으며, 게임 중 알림 · 진동을 끕니다.	Some games misbehave in a remote setup (changed resolution, overlapping windows, notifications). When on, CouchOn stays out of the game's way: it doesn't change the resolution on connect, doesn't open the home by itself, and turns off notifications and rumble during games.
+경고 1/2 — 이 모드는 CouchOn 의 동작만 줄입니다. 게임 · 안티치트가 원격 플레이를 감지하지 못하게 숨기지는 않으며, 그런 우회는 계정 제재 · 이용 약관 위반이 될 수 있어 넣지 않았습니다.	Warning 1/2 — This mode only reduces what CouchOn does. It does not hide remote play from games or anti-cheat; that kind of bypass can lead to account bans and breaks terms of service, so it is not included.
 계속	Continue
 경고 2/2 — 켜면 원격이 연결돼도 해상도가 바뀌지 않고 콘솔 홈이 저절로 열리지 않습니다. 게임 중 알림도 보이지 않습니다. 정말 켤까요?	Warning 2/2 — When on, the resolution won't change and the console home won't open by itself when remote play connects. Notifications are hidden during games. Turn it on?
 가이드(Xbox) 버튼 쓰기 — Steam 이 가져가면 끄고 Back + Start 를 쓰세요	Use the Guide (Xbox) button — if Steam takes it, turn this off and use Back + Start
@@ -308,8 +308,8 @@ Windows 에 로그인하면 시작	Start when I sign in to Windows
 알림 영역에서 대기 · 원격이 연결되면 홈	Waits in the notification area · home on remote connect
 PC 설정 창 열기	Open the PC settings window
 게임 추가 · 키 맵핑을 마우스로	Add games and edit key mapping with a mouse
-PlayNow 끝내기	Quit PlayNow
-PlayNow 를 끝낼까요?	Quit PlayNow?
+CouchOn 끝내기	Quit CouchOn
+CouchOn 을 끝낼까요?	Quit CouchOn?
 홈 · 가이드 · 화상 키보드 · 키 맵핑이 모두 멈춥니다.	Home, guide, on-screen keyboard and key mapping all stop.
 만든 곳	Made by
 권장 최적화 한 번에 켜기	Turn on recommended tuning
@@ -319,15 +319,15 @@ PlayNow 를 끝낼까요?	Quit PlayNow?
 켰습니다	Turned on
 하나씩	One by one
 게임 호환	Game compatibility
-PlayNow 가 게임에 끼어드는 것을 줄임: 해상도 자동 변경 · 홈 자동 열기 · 게임 중 알림 · 진동 끔	PlayNow stays out of games: no automatic resolution change, no automatic home, no notifications or rumble during games
+CouchOn 이 게임에 끼어드는 것을 줄임: 해상도 자동 변경 · 홈 자동 열기 · 게임 중 알림 · 진동 끔	CouchOn stays out of games: no automatic resolution change, no automatic home, no notifications or rumble during games
 경고 1/2	Warning 1/2
-이 모드는 PlayNow 의 동작만 줄입니다. 게임 · 안티치트가 원격 플레이를 감지하지 못하게 숨기지는 않으며, 그런 우회는 계정 제재 · 이용 약관 위반이 될 수 있어 넣지 않았습니다.	This mode only reduces what PlayNow does. It does not hide remote play from games or anti-cheat; that kind of bypass can lead to account bans and breaks terms of service, so it is not included.
+이 모드는 CouchOn 의 동작만 줄입니다. 게임 · 안티치트가 원격 플레이를 감지하지 못하게 숨기지는 않으며, 그런 우회는 계정 제재 · 이용 약관 위반이 될 수 있어 넣지 않았습니다.	This mode only reduces what CouchOn does. It does not hide remote play from games or anti-cheat; that kind of bypass can lead to account bans and breaks terms of service, so it is not included.
 경고 2/2	Warning 2/2
 켜면 원격이 연결돼도 해상도가 바뀌지 않고 콘솔 홈이 저절로 열리지 않습니다. 게임 중 알림도 보이지 않습니다. 정말 켤까요?	When on, the resolution won't change and the console home won't open by itself when remote play connects. Notifications are hidden during games. Turn it on?
 원격이 연결되면 홈 열기	Open home on remote connect
 Sunshine · Apollo(Artemis) · Parsec 연결 + 컨트롤러가 있으면	When Sunshine · Apollo (Artemis) · Parsec connects with a controller
-{0} 에 PlayNow 앱 등록	Add the PlayNow app to {0}
-Moonlight · Artemis 앱 목록에 'PlayNow' — 기기 화면에 맞게 해상도를 바꾸고 바로 홈	'PlayNow' in the Moonlight · Artemis app list — matches the device resolution and opens home
+{0} 에 CouchOn 앱 등록	Add the CouchOn app to {0}
+Moonlight · Artemis 앱 목록에 'CouchOn' — 기기 화면에 맞게 해상도를 바꾸고 바로 홈	'CouchOn' in the Moonlight · Artemis app list — matches the device resolution and opens home
 등록됨	Registered
 {0} 에 등록할까요?	Register with {0}?
 Sunshine · Apollo 가 없습니다	Sunshine · Apollo not found
@@ -346,8 +346,8 @@ PC 에 Sunshine 또는 Apollo 를 설치하고, 기기에서 Moonlight · Artemi
 PC 설정 창	PC settings window
 키 맵핑 켜짐	Key mapping on
 키 맵핑 꺼짐 — 패드는 게임 · 앱에 그대로	Key mapping off — the gamepad goes straight to games and apps
-PlayNow 가 켜져 있지 않습니다	PlayNow is not running
-콘솔 화면 닫기 · PlayNow 끝내기	Close the console screen · quit PlayNow
+CouchOn 이 켜져 있지 않습니다	CouchOn is not running
+콘솔 화면 닫기 · CouchOn 끝내기	Close the console screen · quit CouchOn
 서비스 (부팅부터 · 잠금 화면에서도)	Service (from boot · on the lock screen too)
 관리자 권한으로 자동 실행	Start as administrator
 로그인하면 자동 실행	Start when I sign in
@@ -371,11 +371,11 @@ Windows 가 켜지면	When Windows starts
 {0}일 전	{0} days ago
 {0}개월 전	{0} months ago
 {0}년 전	{0} years ago
-PlayNow  ·  스틱 = 마우스   A = 클릭   B = 오른쪽 클릭   Y 또는 Back + Y = 화상 키보드   RS = Enter	PlayNow  ·  Stick = mouse   A = click   B = right-click   Y or Back + Y = on-screen keyboard   RS = Enter
+CouchOn  ·  스틱 = 마우스   A = 클릭   B = 오른쪽 클릭   Y 또는 Back + Y = 화상 키보드   RS = Enter	CouchOn  ·  Stick = mouse   A = click   B = right-click   Y or Back + Y = on-screen keyboard   RS = Enter
 게임 추가	Add game
 열린 창에서	from open windows
-PlayNow Host · PlayNow for Android	PlayNow Host · PlayNow for Android
-PlayNow 짝꿍 스트리밍 (Apollo · Artemis 기반, 미리 보기). 부팅 때 서비스로 켜지고 연결을 PlayNow 에 바로 알립니다.	PlayNow's companion streaming (based on Apollo and Artemis, preview). Starts at boot as a service and tells PlayNow the moment a device connects.
+StreamOn · CouchOn for Android	StreamOn · CouchOn for Android
+CouchOn 짝꿍 스트리밍 (Apollo · Artemis 기반, 미리 보기). 부팅 때 서비스로 켜지고 연결을 CouchOn 에 바로 알립니다.	CouchOn's companion streaming (based on Apollo and Artemis, preview). Starts at boot as a service and tells CouchOn the moment a device connects.
 설치 안 됨	Not installed
 설치됨 · 꺼짐	Installed · off
 스트리밍 중	Streaming
@@ -385,11 +385,11 @@ Host 받기	Get Host
 Host 폴더	Host folder
 Android 앱 받기	Get Android app
 기기	Device
-PlayNow for Android — 홈 런처 · 스트리밍 · 듀얼 스크린	PlayNow for Android — home launcher, streaming, dual screen
+CouchOn for Android — 홈 런처 · 스트리밍 · 듀얼 스크린	CouchOn for Android — home launcher, streaming, dual screen
 바꿀 해상도	Change to
-PlayNow 와 짝을 이루는 스트리밍 서버 · 부팅 때 서비스로	The streaming server made for PlayNow · starts at boot as a service
-PlayNow 앱 등록됨	PlayNow app added
-PlayNow 앱 등록 안 됨	PlayNow app not added
+CouchOn 과 짝을 이루는 스트리밍 서버 · 부팅 때 서비스로	The streaming server made for CouchOn · starts at boot as a service
+CouchOn 앱 등록됨	CouchOn app added
+CouchOn 앱 등록 안 됨	CouchOn app not added
 스트리밍 서버: {0} — {1}	Streaming server: {0} — {1}
 창 모드	Window mode
 전체 화면 · 보더리스 · 창 포커스 · 일반 창	Full screen · Borderless · Focused window · Normal window
@@ -425,7 +425,7 @@ Host 0.1.5 이상 필요	Needs Host 0.1.5+
 모든 권한	All permissions
 보기만	View only
 {0}개 허용	{0} allowed
-PlayNow Host 0.1.5 이상이 켜져 있어야 합니다	PlayNow Host 0.1.5 or later must be running
+StreamOn 0.1.5 이상이 켜져 있어야 합니다	StreamOn 0.1.5 or later must be running
 짝지은 기기를 골라 권한을 바꿉니다. 바꾸면 연결 중인 기기에도 바로 적용됩니다.	Pick a paired device to change its permissions. Changes apply at once, even while connected.
 짝지은 기기가 없습니다	No paired devices
 켜고 끌 권한을 고르세요 (좌우 · A)	Choose what to allow (Left/Right · A)
@@ -459,9 +459,9 @@ PC 명령 실행	Run PC commands
 주사율	Refresh rate
 지금 해상도에서 고를 수 있는 화면 주사율 (프레임)	Refresh rates (frame rate) available at this resolution
 화면 배율	Display scale
-Windows 배율 · 바로 적용 · PlayNow 화면도 같이 커지고 작아짐	Windows scaling · applies at once · PlayNow's screens follow it
+Windows 배율 · 바로 적용 · CouchOn 화면도 같이 커지고 작아짐	Windows scaling · applies at once · CouchOn's screens follow it
 (권장)	(recommended)
-PlayNow 화면 크기	PlayNow UI size
+CouchOn 화면 크기	CouchOn UI size
 자동 = Windows 배율을 따라감	Auto = follows Windows scaling
 자동 ({0}%)	Auto ({0}%)
 화면 정보를 읽지 못했습니다	Could not read the display
@@ -473,7 +473,7 @@ PlayNow 화면 크기	PlayNow UI size
 Steam · Xbox Game Bar 등 가이드 버튼 · 단축키를 가로채는 프로그램	Programs that grab the Guide button or pad shortcuts (Steam, Xbox Game Bar…)
 가이드 버튼을 가로채는 프로그램이 없습니다	Nothing is grabbing the Guide button
 가이드 버튼 충돌	Guide button conflicts
-아래 프로그램이 가이드 버튼이나 패드 단축키를 먼저 가져가서 PlayNow 메뉴가 안 열리거나 두 번 열릴 수 있습니다.	These programs take the Guide button or pad shortcuts first, so PlayNow's menu may not open, or open twice.
+아래 프로그램이 가이드 버튼이나 패드 단축키를 먼저 가져가서 CouchOn 메뉴가 안 열리거나 두 번 열릴 수 있습니다.	These programs take the Guide button or pad shortcuts first, so CouchOn's menu may not open, or open twice.
 비활성화 할까요?	Disable it?
 {0}: 비활성화 할까요?	{0}: disable it?
 비활성화	Disable
@@ -481,7 +481,7 @@ Steam · Xbox Game Bar 등 가이드 버튼 · 단축키를 가로채는 프로�
 {0}: 끄지 못했습니다	{0}: could not turn it off
 직접 꺼 주세요	Please turn it off yourself
 나중에 (설정 › 컨트롤러에서 다시 검사)	Later (check again in Settings › Controller)
-PlayNow 처음 설정	PlayNow first-time setup
+CouchOn 처음 설정	CouchOn first-time setup
 폰으로 스트리밍할 기기는 처음에 '보기만' 권한으로 짝지어집니다. 입력 · 클립보드 · 파일 · 실행 권한은 설정 › 원격 › 기기 권한에서 기기마다 바꿀 수 있고, '새 기기에 모든 권한'을 켜면 새로 짝지은 기기가 바로 PC 를 완전히 제어합니다 (켜기 전에 경고와 확인 문구 입력).	Devices you pair for streaming start with view-only rights. Change input, clipboard, file and launch rights per device in Settings › Remote › Device permissions. Turning on 'Full permissions for new devices' gives newly paired devices full control of this PC right away (with a warning and a typed confirmation first).
 기기 권한 열기	Open device permissions
 새 기기에 모든 권한 켜기…	Turn on full permissions for new devices…
@@ -494,7 +494,7 @@ Steam 이 꺼지지 않았습니다. Steam 을 끈 뒤 다시 해 보세요.	Ste
 Xbox 버튼으로 Game Bar 열기	Xbox button opens Game Bar
 Windows 설정 › 게임 › Game Bar 에서 '컨트롤러의 이 단추로 Xbox Game Bar 열기'를 끄세요.	In Windows Settings › Gaming › Game Bar, turn off 'Open Xbox Game Bar using this button on a controller'.
 PS 버튼 · 터치패드 단축키	PS button and touchpad shortcuts
-DS4Windows › Settings 에서 'Use Xinput Ports' 와 PS 버튼 단축키(특수 동작)를 끄거나, PlayNow 를 쓸 때 DS4Windows 를 끄세요.	In DS4Windows › Settings turn off the PS button special actions, or quit DS4Windows while using PlayNow.
+DS4Windows › Settings 에서 'Use Xinput Ports' 와 PS 버튼 단축키(특수 동작)를 끄거나, CouchOn 을 쓸 때 DS4Windows 를 끄세요.	In DS4Windows › Settings turn off the PS button special actions, or quit DS4Windows while using CouchOn.
 가이드 버튼으로 Playnite 전체 화면 열기	Guide button opens Playnite fullscreen
 Playnite › 설정 › 입력에서 '가이드 버튼으로 Playnite 열기'를 끄세요.	In Playnite › Settings › Input, turn off opening Playnite with the Guide button.
 컨트롤러 단축키 · 가이드 버튼	Controller shortcuts and Guide button
@@ -503,17 +503,17 @@ Armoury Crate › 설정에서 컨트롤러 단축키(가이드 버튼 동작)�
 HDR 켜기 · 끄기	HDR on / off
 Host 삭제	Remove Host
 PC 정보	About this PC
-PlayNow Host 가 아닙니다	This isn't PlayNow Host
-PlayNow Host 는 PlayNow 폴더 ({0}) 안에 있어야 업데이트 · 삭제 · 연결이 맞게 됩니다. 지금 옮길까요? (최신 버전으로 다시 설치하고 설정 · 짝지은 기기는 가져옵니다)	PlayNow Host must live in the PlayNow folder ({0}) for updates, removal and connections to work. Move it now? (It reinstalls the latest version and keeps settings and paired devices.)
-PlayNow Host 를 설치했습니다. 이제 기기를 연결 (PIN) 하세요.	PlayNow Host is installed. Now connect a device (PIN).
-PlayNow Host 를 지웠습니다	PlayNow Host removed
-PlayNow Host 설치	Install PlayNow Host
-PlayNow Host 에 연결하지 못했습니다. Host 가 켜져 있는지 확인하세요.	Couldn't reach PlayNow Host. Check that it's running.
-PlayNow Host 와 그 데이터 (설정 · 앱 목록 · 짝지은 기기 · 로그) 를 모두 지웁니다. 기기는 다시 연결해야 합니다. 관리자 권한을 한 번 묻습니다.	Removes PlayNow Host and its data (settings, app list, paired devices, logs). Devices will need to pair again. Asks for admin rights once.
-PlayNow Host 찾는 중	Looking for PlayNow Host
-PlayNow Host 최신 버전을 받아 PlayNow 폴더 ({0}) 에 설치합니다. 압축 해제 · 서비스 · 방화벽 · 가상 패드 드라이버까지 자동이며, 관리자 권한을 한 번 묻습니다.	Downloads the latest PlayNow Host and installs it in the PlayNow folder ({0}). Unpacking, the service, firewall and virtual gamepad driver are all automatic; asks for admin rights once.
-PlayNow 폴더 밖	outside the PlayNow folder
-PlayNow 폴더로 옮기기	Move into the PlayNow folder
+StreamOn 이 아닙니다	This isn't StreamOn
+StreamOn 은 CouchOn 폴더 ({0}) 안에 있어야 업데이트 · 삭제 · 연결이 맞게 됩니다. 지금 옮길까요? (최신 버전으로 다시 설치하고 설정 · 짝지은 기기는 가져옵니다)	StreamOn must live in the CouchOn folder ({0}) for updates, removal and connections to work. Move it now? (It reinstalls the latest version and keeps settings and paired devices.)
+StreamOn 을 설치했습니다. 이제 기기를 연결 (PIN) 하세요.	StreamOn is installed. Now connect a device (PIN).
+StreamOn 을 지웠습니다	StreamOn removed
+StreamOn 설치	Install StreamOn
+StreamOn 에 연결하지 못했습니다. Host 가 켜져 있는지 확인하세요.	Couldn't reach StreamOn. Check that it's running.
+StreamOn 과 그 데이터 (설정 · 앱 목록 · 짝지은 기기 · 로그) 를 모두 지웁니다. 기기는 다시 연결해야 합니다. 관리자 권한을 한 번 묻습니다.	Removes StreamOn and its data (settings, app list, paired devices, logs). Devices will need to pair again. Asks for admin rights once.
+StreamOn 찾는 중	Looking for StreamOn
+StreamOn 최신 버전을 받아 CouchOn 폴더 ({0}) 에 설치합니다. 압축 해제 · 서비스 · 방화벽 · 가상 패드 드라이버까지 자동이며, 관리자 권한을 한 번 묻습니다.	Downloads the latest StreamOn and installs it in the CouchOn folder ({0}). Unpacking, the service, firewall and virtual gamepad driver are all automatic; asks for admin rights once.
+CouchOn 폴더 밖	outside the CouchOn folder
+CouchOn 폴더로 옮기기	Move into the CouchOn folder
 Win + Alt + B · HDR 모니터에서	Win + Alt + B · on HDR displays
 Windows 업데이트	Windows Update
 Xbox 목록 오류: 	Xbox list error: 
@@ -552,7 +552,7 @@ playnowhost.exe 를 찾지 못했습니다. '직접 지정' 으로 폴더를 고
 스캔	Scan
 시스템	System
 쓰기	Use
-쓸 PlayNow Host 를 고르세요	Choose the PlayNow Host to use
+쓸 StreamOn 을 고르세요	Choose the StreamOn to use
 안 함	Never
 알림 배너	Notification banners
 애니메이션 줄이기	Reduce animations
@@ -591,14 +591,14 @@ playnowhost.exe 를 찾지 못했습니다. '직접 지정' 으로 폴더를 고
 확인	OK
 Windows	Windows
 관리자	Admin
-PlayNow 홈 · Steam 빅 픽처 · Xbox 모드로 돌아가기, 스트리밍 연결 끊기, 아무것도 안 함. 기억하기 = 게임을 연 곳으로.	Go back to the PlayNow home, Steam Big Picture or Xbox mode, end the streaming connection, or do nothing. Remember = where the game was started from.
-PlayNow 홈으로	To the PlayNow home
+CouchOn 홈 · Steam 빅 픽처 · Xbox 모드로 돌아가기, 스트리밍 연결 끊기, 아무것도 안 함. 기억하기 = 게임을 연 곳으로.	Go back to the CouchOn home, Steam Big Picture or Xbox mode, end the streaming connection, or do nothing. Remember = where the game was started from.
+CouchOn 홈으로	To the CouchOn home
 Steam 빅 픽처로	To Steam Big Picture
 Xbox 모드로	To Xbox mode
-• PlayNow Host: 인코더를 초저지연 · 속도 우선으로 (화질이 조금 떨어질 수 있음), 오류 정정을 줄여 대역폭 절약 (Wi-Fi 가 불안정하면 깨짐 · 끊김이 늘 수 있음), Host 다시 시작 (스트리밍 중이면 끊김)\n\n	• PlayNow Host: encoder set to ultra-low latency and speed (picture quality may drop a little), less error correction to save bandwidth (more break-up or drop-outs on unstable Wi-Fi), Host restarts (a running stream ends)\n\n
+• StreamOn: 인코더를 초저지연 · 속도 우선으로 (화질이 조금 떨어질 수 있음), 오류 정정을 줄여 대역폭 절약 (Wi-Fi 가 불안정하면 깨짐 · 끊김이 늘 수 있음), Host 다시 시작 (스트리밍 중이면 끊김)\n\n	• StreamOn: encoder set to ultra-low latency and speed (picture quality may drop a little), less error correction to save bandwidth (more break-up or drop-outs on unstable Wi-Fi), Host restarts (a running stream ends)\n\n
 • Windows: 게임 녹화 끔, 게임 모드, 투명 효과 끔, 네트워크 · 멀티미디어 우선, 게임 작업 우선순위, 하드웨어 가속 GPU 예약 (다시 시작 후 적용)\n	• Windows: game recording off, Game Mode, transparency off, network and multimedia first, game task priority, hardware-accelerated GPU scheduling (after a restart)\n
 • 전원: 얼티밋 성능 (CPU 가 늘 최고 속도 → 전기 · 발열 · 소음 증가, 노트북 배터리 빨리 닳음)\n	• Power: Ultimate Performance (the CPU always at full speed → more power use, heat and noise; laptop batteries drain fast)\n
-• 화면: 지금 해상도의 최고 주사율, PlayNow 화면 프레임 최대\n	• Display: the top refresh rate at the current resolution, PlayNow at its highest frame rate\n
+• 화면: 지금 해상도의 최고 주사율, CouchOn 화면 프레임 최대\n	• Display: the top refresh rate at the current resolution, CouchOn at its highest frame rate\n
 화면 · 입력 지연을 줄이려고 PC 의 성능 관련 설정을 모두 최대로 바꿉니다.\n\n	To cut screen and input delay, every performance setting on this PC goes to its maximum.\n\n
 관리자 확인 창이 한 번 뜹니다. '극한 성능 되돌리기' 로 바꾸기 전으로 돌아갑니다.	An admin prompt appears once. 'Undo extreme performance' brings back your earlier settings.
 ⚠ 극한 성능 프리셋	⚠ Extreme performance preset
@@ -611,19 +611,19 @@ Xbox 모드로	To Xbox mode
 극한 성능 되돌리기	Undo extreme performance
 극한 성능 적용…	Apply extreme performance…
 극한 성능 프리셋	Extreme performance preset
-극한 성능으로 바꾸기 전 설정으로 돌아갈까요? 관리자 확인 창이 한 번 뜨고 PlayNow Host 가 다시 시작됩니다.	Go back to the settings from before extreme performance? An admin prompt appears once and PlayNow Host restarts.
+극한 성능으로 바꾸기 전 설정으로 돌아갈까요? 관리자 확인 창이 한 번 뜨고 StreamOn 이 다시 시작됩니다.	Go back to the settings from before extreme performance? An admin prompt appears once and StreamOn restarts.
 극한 성능으로 바꾸기 전 설정으로	Back to the settings from before
 극한 성능을 되돌릴까요?	Undo extreme performance?
 극한 성능을 적용했습니다	Extreme performance applied
-기억하기 = 게임을 연 곳 (PlayNow 홈 · Steam) 으로	Remember = back where the game was started (PlayNow home or Steam)
+기억하기 = 게임을 연 곳 (CouchOn 홈 · Steam) 으로	Remember = back where the game was started (CouchOn home or Steam)
 되돌렸습니다	Restored
 되돌리면 바꾸기 전 설정으로 돌아갑니다.	Undo to go back to the earlier settings.
-바꾸기 전 설정으로 돌아갑니다. 관리자 확인 창이 한 번 뜨고, PlayNow Host 가 다시 시작됩니다.	Goes back to the earlier settings. An admin prompt appears once and PlayNow Host restarts.
+바꾸기 전 설정으로 돌아갑니다. 관리자 확인 창이 한 번 뜨고, StreamOn 이 다시 시작됩니다.	Goes back to the earlier settings. An admin prompt appears once and StreamOn restarts.
 아무것도 안 함	Do nothing
 연결 끊기 (스트리밍 중일 때)	End the connection (while streaming)
 위험을 알고 적용	I understand, apply
 지연 · 응답 · 화면 전환 최우선. 전기 · 발열 · 화질 · 안정성을 희생합니다	Delay, response and transitions first, at the cost of power, heat, picture quality and stability
-지연 · 응답 · 화면 전환을 최우선으로 PC · Windows · PlayNow Host 설정을 모두 최대로. 전기 · 발열 · 화질 · 안정성을 희생합니다.	Every PC, Windows and PlayNow Host setting to its maximum for delay, response and transitions, at the cost of power, heat, picture quality and stability.
+지연 · 응답 · 화면 전환을 최우선으로 PC · Windows · StreamOn 설정을 모두 최대로. 전기 · 발열 · 화질 · 안정성을 희생합니다.	Every PC, Windows and StreamOn setting to its maximum for delay, response and transitions, at the cost of power, heat, picture quality and stability.
 창 모드: {0}	Window mode: {0}
 할 일	Action
 메뉴	Menu
@@ -632,19 +632,19 @@ Xbox 모드로	To Xbox mode
 홈을 숨김 · 가이드 버튼으로 다시 열기	Hides the home · open it again with the guide button
 연결이 끊기면 해상도 원래대로	Restore the resolution when the connection drops
 기본 켜짐 · 다시 연결해서 이어 하면 스트리밍 해상도로 다시 맞춤	On by default · resuming after a reconnect sets the streaming resolution again
-PlayNow 를 완전히 닫을까요?	Close PlayNow completely?
-PlayNow 를 종료하고 Windows 로 돌아갈까요?	Quit PlayNow and go back to Windows?
-PlayNow 종료	Quit PlayNow
+CouchOn 을 완전히 닫을까요?	Close CouchOn completely?
+CouchOn 을 종료하고 Windows 로 돌아갈까요?	Quit CouchOn and go back to Windows?
+CouchOn 종료	Quit CouchOn
 {0} 스트리밍 끝내기 · 게임은 그대로	End {0} streaming · the game keeps running
 {0} 의 연결된 기기에서 스트리밍이 끝납니다. 게임 · 앱은 PC 에서 그대로 실행됩니다.	Streaming ends on the device connected to {0}. Games and apps keep running on the PC.
 게임은 PC 에서 그대로	The game keeps running on the PC
 게임을 찾지 못했습니다	No games found
 고르기	Choose
 런처 + 프로그램 닫기	Close launcher + program
-런처와 PlayNow 프로그램을 모두 닫습니다. 바꾼 해상도는 원래대로 돌아가고, 스트리밍 중이면 연결도 끊습니다. 다시 켜려면 시작 메뉴의 PlayNow.	Closes the launcher and the PlayNow program. A changed resolution goes back, and a streaming connection ends. To start again, use PlayNow in the Start menu.
+런처와 CouchOn 프로그램을 모두 닫습니다. 바꾼 해상도는 원래대로 돌아가고, 스트리밍 중이면 연결도 끊습니다. 다시 켜려면 시작 메뉴의 CouchOn.	Closes the launcher and the CouchOn program. A changed resolution goes back, and a streaming connection ends. To start again, use CouchOn in the Start menu.
 모두 닫기	Close all
 모든 게임 · {0}	All games · {0}
-바꾼 해상도는 원래대로 돌아가고, 스트리밍 중이면 연결도 끊습니다. 다시 켜려면 시작 메뉴의 PlayNow.	A changed resolution goes back, and a streaming connection ends. To start again, use PlayNow in the Start menu.
+바꾼 해상도는 원래대로 돌아가고, 스트리밍 중이면 연결도 끊습니다. 다시 켜려면 시작 메뉴의 CouchOn.	A changed resolution goes back, and a streaming connection ends. To start again, use CouchOn in the Start menu.
 분류	Category
 설정	Settings
 스트리밍 연결 끊기	End streaming connection
@@ -656,13 +656,13 @@ PlayNow 종료	Quit PlayNow
 완전히 종료	Quit completely
 종료	Quit
 최근	Recent
-연결을 끊지 못했습니다 (PlayNow Host 0.1.6 이상 필요)	Couldn't disconnect (needs PlayNow Host 0.1.6 or later)
+연결을 끊지 못했습니다 (StreamOn 0.1.6 이상 필요)	Couldn't disconnect (needs StreamOn 0.1.6 or later)
 PC	PC
 실험실	Labs
 ⚠ 주의	⚠ Note
 실험 기능은 불안정하거나 예고 없이 바뀌거나 빠질 수 있습니다. 문제가 생기면 끄세요.	Experimental features can be unstable and may change or disappear without notice. Turn them off if something goes wrong.
 🧪 게임 중 최고 성능 전원	🧪 Top performance power while gaming
-PlayNow 에서 연 게임이 켜져 있는 동안만 얼티밋 · 고성능 전원, 끝나면 원래대로	Ultimate / High performance power only while a game started from PlayNow runs, then back
+CouchOn 에서 연 게임이 켜져 있는 동안만 얼티밋 · 고성능 전원, 끝나면 원래대로	Ultimate / High performance power only while a game started from CouchOn runs, then back
 🧪 게임 중 알림 끄기	🧪 Notifications off while gaming
 게임이 켜져 있는 동안 Windows 알림 배너를 끄고, 끝나면 원래대로	Turns Windows notification banners off while a game runs, then back on
 🧪 고른 항목 읽어 주기	🧪 Read the focused item aloud
@@ -675,7 +675,7 @@ PlayNow 에서 연 게임이 켜져 있는 동안만 얼티밋 · 고성능 전�
 Steam 전체 화면	Steam full screen
 Steam 전체 화면으로	To Steam full screen
 Windows 전체 화면 게임 모드로	To Windows full-screen game mode
-PlayNow 홈 · Steam 전체 화면 · Windows 전체 화면 게임 모드로 돌아가기, 스트리밍 연결 끊기, 아무것도 안 함. 기억하기 = 게임을 연 곳으로.	Go back to the PlayNow home, Steam full screen or Windows full-screen game mode, end the streaming connection, or do nothing. Remember = where the game was started from.
+CouchOn 홈 · Steam 전체 화면 · Windows 전체 화면 게임 모드로 돌아가기, 스트리밍 연결 끊기, 아무것도 안 함. 기억하기 = 게임을 연 곳으로.	Go back to the CouchOn home, Steam full screen or Windows full-screen game mode, end the streaming connection, or do nothing. Remember = where the game was started from.
 가이드 버튼 쓰기	Use the guide button
 가이드 버튼 쓰기 — Steam 이 가져가면 끄고 Back + Start 를 쓰세요	Use the guide button — if Steam takes it, turn this off and use Back + Start
 다크 · 라이트 · 크로스 · 메트로 · 하이브리드 · 컴팩트 · 스포트라이트	Dark · Light · Cross · Metro · Hybrid · Compact · Spotlight
@@ -688,7 +688,7 @@ PlayNow 홈 · Steam 전체 화면 · Windows 전체 화면 게임 모드로 돌
 유리 정원 (잔잔한 반복)	Glass gardens (calm loop)
 🧪 게임 중 마우스 가속 끄기	🧪 Mouse acceleration off while gaming
 게임이 켜져 있는 동안 '포인터 정확도 향상'(마우스 가속)을 꺼서 패드 · 마우스 조준이 일정하게, 끝나면 원래대로	Turns "Enhance pointer precision" (mouse acceleration) off while a game runs so aiming stays consistent, and back afterwards
-바꾸는 것: Windows 마우스 설정의 '포인터 정확도 향상' (SPI_SETMOUSE · HKCU\\Control Panel\\Mouse 의 MouseSpeed · MouseThreshold1/2).\n생길 수 있는 문제: 게임이 켜져 있는 동안 바탕 화면에서도 마우스 느낌이 달라집니다. PlayNow 가 비정상 종료되면 다음 실행 때 원래대로 돌립니다.\n되돌리기: 끄면 저장해 둔 원래 값으로, 또는 실험실 › 모두 되돌리기.	Changes: Windows "Enhance pointer precision" (SPI_SETMOUSE · MouseSpeed and MouseThreshold1/2 in HKCU\\Control Panel\\Mouse).\nPossible problems: while a game runs the mouse feels different on the desktop too. If PlayNow closes unexpectedly, the next start puts it back.\nUndo: turning this off restores the saved values, or Labs › Restore all.
+바꾸는 것: Windows 마우스 설정의 '포인터 정확도 향상' (SPI_SETMOUSE · HKCU\\Control Panel\\Mouse 의 MouseSpeed · MouseThreshold1/2).\n생길 수 있는 문제: 게임이 켜져 있는 동안 바탕 화면에서도 마우스 느낌이 달라집니다. CouchOn 이 비정상 종료되면 다음 실행 때 원래대로 돌립니다.\n되돌리기: 끄면 저장해 둔 원래 값으로, 또는 실험실 › 모두 되돌리기.	Changes: Windows "Enhance pointer precision" (SPI_SETMOUSE · MouseSpeed and MouseThreshold1/2 in HKCU\\Control Panel\\Mouse).\nPossible problems: while a game runs the mouse feels different on the desktop too. If CouchOn closes unexpectedly, the next start puts it back.\nUndo: turning this off restores the saved values, or Labs › Restore all.
 🧪 게임 중 투명 효과 · 창 애니메이션 끄기	🧪 Transparency and window animations off while gaming
 게임 동안 Windows 투명 효과와 창 애니메이션을 꺼서 GPU · 합성 부담을 줄임, 끝나면 원래대로	Turns Windows transparency and window animations off while a game runs to lighten the GPU and compositor, and back afterwards
 바꾸는 것: HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize 의 EnableTransparency 와 창 최소화 · 최대화 애니메이션 (SPI_SETANIMATION).\n생길 수 있는 문제: 게임 동안 작업 표시줄 · 시작 메뉴가 불투명해지고 창이 애니메이션 없이 열립니다.\n되돌리기: 끄면 저장해 둔 원래 값으로, 또는 실험실 › 모두 되돌리기.	Changes: EnableTransparency in HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize and the minimize / maximize window animation (SPI_SETANIMATION).\nPossible problems: while a game runs the taskbar and Start are opaque and windows open without animation.\nUndo: turning this off restores the saved values, or Labs › Restore all.
@@ -699,16 +699,16 @@ PlayNow 홈 · Steam 전체 화면 · Windows 전체 화면 게임 모드로 돌
 실험실이 바꿔 둔 Windows 설정을 원래 값으로 돌리고, 시스템을 건드리는 실험 기능을 끔	Puts the Windows settings Labs changed back to their saved values and turns off the labs that change the system
 실험실이 바꿔 둔 Windows 설정을 원래 값으로 돌리고, 시스템을 건드리는 실험 기능을 끕니다.	Puts the Windows settings Labs changed back to their saved values and turns off the labs that change the system.
 되돌리기	Restore
-PlayNow 서비스가 없는 파일을 가리킵니다: {0} — 부팅 때마다 시작에 실패해 잠금 화면 패드 조작이 되지 않습니다.	The PlayNow service points to a missing file: {0} — it fails at every boot, so gamepad control on the lock screen does not work.
-PlayNow 서비스가 다른 버전입니다 ({0}, 지금 {1}).	The PlayNow service is a different version ({0}, running {1}).
-PlayNow 서비스가 자동 시작인데 멈춰 있습니다.	The PlayNow service is set to start automatically but is stopped.
+CouchOn 서비스가 없는 파일을 가리킵니다: {0} — 부팅 때마다 시작에 실패해 잠금 화면 패드 조작이 되지 않습니다.	The CouchOn service points to a missing file: {0} — it fails at every boot, so gamepad control on the lock screen does not work.
+CouchOn 서비스가 다른 버전입니다 ({0}, 지금 {1}).	The CouchOn service is a different version ({0}, running {1}).
+CouchOn 서비스가 자동 시작인데 멈춰 있습니다.	The CouchOn service is set to start automatically but is stopped.
 서비스의 등록 정보(owner.txt)가 없습니다.	The service's registration file (owner.txt) is missing.
 관리자 자동 실행 작업이 없는 파일을 가리킵니다: {0}	The admin startup task points to a missing file: {0}
-관리자 자동 실행 작업이 다른 곳의 PlayNow 를 가리킵니다: {0}	The admin startup task points to another PlayNow: {0}
+관리자 자동 실행 작업이 다른 곳의 CouchOn 을 가리킵니다: {0}	The admin startup task points to another CouchOn: {0}
 자동 실행(로그인)이 없는 파일을 가리킵니다: {0}	Start at sign-in points to a missing file: {0}
-자동 실행(로그인)이 다른 곳의 PlayNow 를 가리킵니다: {0}	Start at sign-in points to another PlayNow: {0}
-서비스 방식인데 로그인할 때 알림 영역의 PlayNow 가 켜지지 않습니다 (자동 실행 항목 없음).	Service mode is on, but the tray PlayNow does not start at sign-in (no startup entry).
-다른 곳에도 PlayNow 가 설치되어 있습니다: {0} (v{1}). 쓰지 않으면 Windows 설정 › 앱에서 지우세요.	PlayNow is also installed elsewhere: {0} (v{1}). If you don't use it, remove it in Windows Settings › Apps.
+자동 실행(로그인)이 다른 곳의 CouchOn 을 가리킵니다: {0}	Start at sign-in points to another CouchOn: {0}
+서비스 방식인데 로그인할 때 알림 영역의 CouchOn 이 켜지지 않습니다 (자동 실행 항목 없음).	Service mode is on, but the tray CouchOn does not start at sign-in (no startup entry).
+다른 곳에도 CouchOn 이 설치되어 있습니다: {0} (v{1}). 쓰지 않으면 Windows 설정 › 앱에서 지우세요.	CouchOn is also installed elsewhere: {0} (v{1}). If you don't use it, remove it in Windows Settings › Apps.
 관리자 권한을 허용해야 고칠 수 있습니다	Allow administrator rights to fix this
 서비스를 다시 등록하지 못했습니다	Could not register the service again
 에뮬레이터 · 가상화 · 원격	Emulators · Virtualization · Remote
@@ -721,66 +721,66 @@ PlayNow 서비스가 자동 시작인데 멈춰 있습니다.	The PlayNow servic
 어느 탭에 넣을까요?	Which tab should it go in?
 실행 인자 (없으면 비워 둠)	Arguments (leave empty if none)
 재부팅 후 잠금 화면	After a restart · lock screen
-켜면 PC 를 다시 시작한 뒤 로그인하기 전 잠금 화면에서도 원격으로 연결하고(PlayNow Host 서비스 자동 시작) 패드로 PIN · 암호를 넣을 수 있습니다(PlayNow 실행 방식 '서비스'). 바꿀 것이 있을 때만 관리자 확인 창이 뜹니다. 짝지은 기기만 연결할 수 있는 것은 그대로입니다.	When on, after the PC restarts you can connect remotely already at the lock screen, before signing in (PlayNow Host service starts automatically), and type the PIN or password with the gamepad (PlayNow start mode "service"). The administrator prompt appears only when something has to change. Only paired devices can connect, as before.
+켜면 PC 를 다시 시작한 뒤 로그인하기 전 잠금 화면에서도 원격으로 연결하고(StreamOn 서비스 자동 시작) 패드로 PIN · 암호를 넣을 수 있습니다(CouchOn 실행 방식 '서비스'). 바꿀 것이 있을 때만 관리자 확인 창이 뜹니다. 짝지은 기기만 연결할 수 있는 것은 그대로입니다.	When on, after the PC restarts you can connect remotely already at the lock screen, before signing in (StreamOn service starts automatically), and type the PIN or password with the gamepad (CouchOn start mode "service"). The administrator prompt appears only when something has to change. Only paired devices can connect, as before.
 재부팅 후 잠금 화면에서도 원격 접속 켜기	Remote access at the lock screen after a restart
-PlayNow Host 서비스를 자동 시작으로 두고, PlayNow 실행 방식을 '서비스' 로 바꿉니다. 관리자 확인 창이 뜹니다.	Sets the PlayNow Host service to start automatically and switches PlayNow's start mode to "service". An administrator prompt appears.
-PlayNow 실행 방식을 '로그인하면 자동 실행' 으로 돌립니다 (잠금 화면 패드 조작 꺼짐). PlayNow Host 서비스는 그대로 둡니다. 관리자 확인 창이 뜹니다.	Switches PlayNow's start mode back to "start at sign-in" (no gamepad control on the lock screen). The PlayNow Host service is left as it is. An administrator prompt appears.
-PlayNow Host 서비스	PlayNow Host service
-PlayNow 실행 방식	PlayNow start mode
+StreamOn 서비스를 자동 시작으로 두고, CouchOn 실행 방식을 '서비스' 로 바꿉니다. 관리자 확인 창이 뜹니다.	Sets the StreamOn service to start automatically and switches CouchOn's start mode to "service". An administrator prompt appears.
+CouchOn 실행 방식을 '로그인하면 자동 실행' 으로 돌립니다 (잠금 화면 패드 조작 꺼짐). StreamOn 서비스는 그대로 둡니다. 관리자 확인 창이 뜹니다.	Switches CouchOn's start mode back to "start at sign-in" (no gamepad control on the lock screen). The StreamOn service is left as it is. An administrator prompt appears.
+StreamOn 서비스	StreamOn service
+CouchOn 실행 방식	CouchOn start mode
 잠금 화면에서	At the lock screen
 고치기	Fix
 켜 두었지만 멈춘 것이 있습니다	It is on, but something is stopped
 밖에서 연결 (UPnP)	Connect from outside (UPnP)
-PlayNow Host 가 공유기에 스트리밍 포트를 자동으로 열어 집 밖에서도 연결할 수 있게 합니다 (공유기가 UPnP 를 지원해야 함). 기본 꺼짐.	PlayNow Host opens its streaming ports on your router automatically so you can connect from outside your home (the router must support UPnP). Off by default.
-PlayNow Host 를 설치하면 쓸 수 있습니다.	Available once PlayNow Host is installed.
+StreamOn 이 공유기에 스트리밍 포트를 자동으로 열어 집 밖에서도 연결할 수 있게 합니다 (공유기가 UPnP 를 지원해야 함). 기본 꺼짐.	StreamOn opens its streaming ports on your router automatically so you can connect from outside your home (the router must support UPnP). Off by default.
+StreamOn 을 설치하면 쓸 수 있습니다.	Available once StreamOn is installed.
 UPnP 로 공유기 포트 자동 열기	Open router ports automatically with UPnP
 위험을 알고 켜기	I understand, turn on
 ⚠ UPnP 로 포트를 열까요?	⚠ Open ports with UPnP?
-PlayNow Host 를 다시 시작하며 공유기에 열어 둔 포트를 닫습니다 (지금 스트리밍이 끊김). 관리자 확인 창이 뜹니다.	PlayNow Host restarts and closes the ports it opened on the router (a stream in progress ends). An administrator prompt appears.
+StreamOn 을 다시 시작하며 공유기에 열어 둔 포트를 닫습니다 (지금 스트리밍이 끊김). 관리자 확인 창이 뜹니다.	StreamOn restarts and closes the ports it opened on the router (a stream in progress ends). An administrator prompt appears.
 다시 확인	Check again
 공유기 확인 중…	Checking the router…
 공유기	Router
 열린 포트	Open ports
 시작 상태	Startup status
-Windows 가 켜질 때 PlayNow 를 띄우는 것들 (서비스 · 관리자 작업 · 자동 실행) 이 지금 PlayNow 를 제대로 가리키는지 봅니다.	Checks that what starts PlayNow with Windows (service, admin task, startup entry) points to this PlayNow.
+Windows 가 켜질 때 CouchOn 을 띄우는 것들 (서비스 · 관리자 작업 · 자동 실행) 이 지금 CouchOn 을 제대로 가리키는지 봅니다.	Checks that what starts CouchOn with Windows (service, admin task, startup entry) points to this CouchOn.
 실행 방식	Start mode
 자동 실행 (로그인)	Start at sign-in
 정상	OK
-PlayNow 서비스	PlayNow service
+CouchOn 서비스	CouchOn service
 파일 없음	file missing
 실행 중	running
 멈춤	stopped
 관리자 자동 실행 작업	Admin startup task
-지금 PlayNow	This PlayNow
+지금 CouchOn	This CouchOn
 복구 (관리자 확인)	Repair (administrator)
-지금 실행한 PlayNow 로 서비스 · 관리자 작업 · 자동 실행을 다시 등록합니다 (방식은 그대로). 관리자 확인 창이 뜹니다.	Registers the service, admin task and startup entry again with the PlayNow you are running now (the mode stays the same). An administrator prompt appears.
+지금 실행한 CouchOn 으로 서비스 · 관리자 작업 · 자동 실행을 다시 등록합니다 (방식은 그대로). 관리자 확인 창이 뜹니다.	Registers the service, admin task and startup entry again with the CouchOn you are running now (the mode stays the same). An administrator prompt appears.
 복구	Repair
 시작 설정을 복구했습니다	Startup settings repaired
 바로가기 추가	Add shortcut
 VM · 파일 · 주소	VM · file · address
 재부팅 후 · 잠금 화면	After a restart · lock screen
-PlayNow Host 서비스 자동 시작 + PlayNow 서비스(잠금 화면 패드 조작). 바꿀 것이 있을 때만 관리자 확인 창	PlayNow Host service starts automatically + PlayNow service (gamepad on the lock screen). Administrator prompt only when something changes
+StreamOn 서비스 자동 시작 + CouchOn 서비스(잠금 화면 패드 조작). 바꿀 것이 있을 때만 관리자 확인 창	StreamOn service starts automatically + CouchOn service (gamepad on the lock screen). Administrator prompt only when something changes
 켜짐 · 고칠 것 있음	On · needs a fix
 설치 · 시작 유형 · 실행	Installed · start type · running
-스트리밍 = Host 서비스 자동 시작 · 패드 조작 = PlayNow 실행 방식 '서비스'	Streaming = Host service starts automatically · gamepad = PlayNow start mode "service"
+스트리밍 = Host 서비스 자동 시작 · 패드 조작 = CouchOn 실행 방식 '서비스'	Streaming = Host service starts automatically · gamepad = CouchOn start mode "service"
 재부팅 후 잠금 화면에서도 원격 접속: 켬	Remote access at the lock screen after a restart: on
 재부팅 후 잠금 화면 원격: 끔	Lock-screen remote after a restart: off
 잠금 화면 원격을 끌까요?	Turn off lock-screen remote?
 재부팅 후 잠금 화면에서도 원격 접속	Remote access at the lock screen after a restart
-PlayNow Host 서비스를 '자동' 시작으로 두고 켭니다 (부팅하면 로그인 전부터 스트리밍). 	Sets the PlayNow Host service to start automatically and starts it (streaming from boot, before sign-in). 
-PlayNow Host 가 없어 잠금 화면 스트리밍은 Host 를 설치한 뒤에 됩니다. 	PlayNow Host is not installed, so lock-screen streaming works only after you install it. 
-PlayNow 실행 방식을 '서비스' 로 바꿔 잠금 화면 · UAC 창에서도 패드로 마우스 · 화상 키보드를 씁니다. 짝지은 기기만 연결할 수 있는 것은 그대로입니다. 관리자 확인 창이 뜹니다.	Switches PlayNow's start mode to "service" so the gamepad works as a mouse with the on-screen keyboard on the lock screen and UAC prompts too. Only paired devices can connect, as before. An administrator prompt appears.
-PlayNow Host 가 공유기에 스트리밍 포트를 열어 밖에서도 연결 · 기본 꺼짐 · 켤 때 경고	PlayNow Host opens its streaming ports on the router for outside connections · off by default · warning when turning on
+StreamOn 서비스를 '자동' 시작으로 두고 켭니다 (부팅하면 로그인 전부터 스트리밍). 	Sets the StreamOn service to start automatically and starts it (streaming from boot, before sign-in). 
+StreamOn 이 없어 잠금 화면 스트리밍은 Host 를 설치한 뒤에 됩니다. 	StreamOn is not installed, so lock-screen streaming works only after you install it. 
+CouchOn 실행 방식을 '서비스' 로 바꿔 잠금 화면 · UAC 창에서도 패드로 마우스 · 화상 키보드를 씁니다. 짝지은 기기만 연결할 수 있는 것은 그대로입니다. 관리자 확인 창이 뜹니다.	Switches CouchOn's start mode to "service" so the gamepad works as a mouse with the on-screen keyboard on the lock screen and UAC prompts too. Only paired devices can connect, as before. An administrator prompt appears.
+StreamOn 이 공유기에 스트리밍 포트를 열어 밖에서도 연결 · 기본 꺼짐 · 켤 때 경고	StreamOn opens its streaming ports on the router for outside connections · off by default · warning when turning on
 공유기에 열린 Host 포트 · 바깥 IP (읽기만) · A = 다시 확인	Host ports open on the router · external IP (read only) · A = check again
-UPnP 켬 — PlayNow Host 를 다시 시작했습니다	UPnP on — PlayNow Host restarted
+UPnP 켬 — StreamOn 을 다시 시작했습니다	UPnP on — StreamOn restarted
 UPnP 끔 — 열어 둔 포트를 닫습니다	UPnP off — the opened ports are closed
 UPnP 를 끌까요?	Turn off UPnP?
 공유기 (UPnP)	Router (UPnP)
 시작 설정 점검	Check startup settings
-서비스 · 관리자 작업 · 자동 실행이 지금 PlayNow 를 가리키는지	Whether the service, admin task and startup entry point to this PlayNow
+서비스 · 관리자 작업 · 자동 실행이 지금 CouchOn 을 가리키는지	Whether the service, admin task and startup entry point to this CouchOn
 ⚠ 문제 {0}개	⚠ {0} problem(s)
 시작 설정 복구	Repair startup settings
-지금 PlayNow 로 서비스 · 작업 · 자동 실행을 다시 등록 (관리자 확인 창)	Register the service, task and startup entry again with this PlayNow (administrator prompt)
+지금 CouchOn 으로 서비스 · 작업 · 자동 실행을 다시 등록 (관리자 확인 창)	Register the service, task and startup entry again with this CouchOn (administrator prompt)
 문제 없음	No problems
 복구 (관리자 확인 창)	Repair (administrator prompt)
 다시 점검	Check again
@@ -800,8 +800,8 @@ UPnP 를 끌까요?	Turn off UPnP?
 패드 조작만	Gamepad only
 스트리밍만	Streaming only
 안 됨 (로그인한 뒤부터)	No (only after sign-in)
-켜면 PlayNow Host 의 스트리밍 포트(47984 · 47989 · 47998~48000 · 48010)가 인터넷 쪽에 열립니다. 밖에서도 연결할 수 있지만, 누구나 이 PC 에 접속을 시도할 수 있게 됩니다. 연결하려면 여전히 PIN 으로 짝지어야 하고, 짝지은 기기만 들어올 수 있습니다. 설정을 바꾸면 PlayNow Host 가 다시 시작되어 지금 스트리밍이 끊깁니다.	When on, PlayNow Host's streaming ports (47984 · 47989 · 47998–48000 · 48010) are opened to the internet. You can connect from outside, but anyone can then try to connect to this PC. Connecting still needs pairing with a PIN, and only paired devices get in. Changing this restarts PlayNow Host, which ends a stream in progress.
-PlayNow Host 가 설치되어 있지 않습니다	PlayNow Host is not installed
+켜면 StreamOn 의 스트리밍 포트(47984 · 47989 · 47998~48000 · 48010)가 인터넷 쪽에 열립니다. 밖에서도 연결할 수 있지만, 누구나 이 PC 에 접속을 시도할 수 있게 됩니다. 연결하려면 여전히 PIN 으로 짝지어야 하고, 짝지은 기기만 들어올 수 있습니다. 설정을 바꾸면 StreamOn 이 다시 시작되어 지금 스트리밍이 끊깁니다.	When on, StreamOn's streaming ports (47984 · 47989 · 47998–48000 · 48010) are opened to the internet. You can connect from outside, but anyone can then try to connect to this PC. Connecting still needs pairing with a PIN, and only paired devices get in. Changing this restarts StreamOn, which ends a stream in progress.
+StreamOn 이 설치되어 있지 않습니다	StreamOn is not installed
 확인 안 함	Not checked
 공유기가 UPnP 를 지원하지 않거나 꺼져 있음	The router does not support UPnP or it is off
 바깥 IP {0}	External IP {0}
@@ -868,11 +868,11 @@ Hyper-V 관리자에 보이는 이름 그대로	Exactly as shown in Hyper-V Mana
 홈 스타일	Home style
 다크 · 라이트	Dark · light
 자동 = Windows 를 따라감 (심플 다크 · 심플 라이트)	Auto = follows Windows (Simple Dark · Simple Light)
-Windows 가 켜질 때 PlayNow 를 어떻게 띄울지. 관리자 권한이 필요한 방식은 고를 때 확인 창(UAC)이 뜹니다.	How PlayNow starts with Windows. Modes that need administrator rights show a prompt (UAC) when you pick them.
+Windows 가 켜질 때 CouchOn 을 어떻게 띄울지. 관리자 권한이 필요한 방식은 고를 때 확인 창(UAC)이 뜹니다.	How CouchOn starts with Windows. Modes that need administrator rights show a prompt (UAC) when you pick them.
 실행 안 함 · 자동 실행 · 관리자 권한 · 서비스(잠금 화면에서도)	Off · start at sign-in · as administrator · service (lock screen too)
-PlayNow Host 서비스 자동 시작 + PlayNow 서비스. 바꿀 것이 있을 때만 확인 창	PlayNow Host service starts automatically + PlayNow service. Prompt only when something changes
+StreamOn 서비스 자동 시작 + CouchOn 서비스. 바꿀 것이 있을 때만 확인 창	StreamOn service starts automatically + CouchOn service. Prompt only when something changes
 폰 · 태블릿에서 이 PC 를 스트리밍할 때. 새로 짝지은 기기는 '보기만' 권한으로 시작합니다.	For streaming this PC to a phone or tablet. Newly paired devices start with view-only permission.
-PlayNow 와 짝을 이루는 스트리밍 서버 · 설치는 PC 설정 창에서	PlayNow's companion streaming server · install it from the PC settings window
+CouchOn 과 짝을 이루는 스트리밍 서버 · 설치는 PC 설정 창에서	CouchOn's companion streaming server · install it from the PC settings window
 기기 연결 (PIN)	Pair a device (PIN)
 기기마다 입력 · 클립보드 · 파일 · 실행 권한	Input, clipboard, file and launch permission per device
 밖에서 연결 · 기본 꺼짐 · 켤 때 경고	Connect from outside · off by default · warning when turning on
@@ -892,12 +892,12 @@ PlayNow 와 짝을 이루는 스트리밍 서버 · 설치는 PC 설정 창에�
 지금까지 바꾼 것만 남고 나머지는 기본값	Only what you changed so far is kept; the rest stays default
 모양 · 시작 · 원격 · 컨트롤러 · 홈 · 실험실을 차례로	Look, startup, remote, controller, home and labs, step by step
 # 자체 VPN (P2P)
-켜면 이 PC 가 공개 중계 서버(MQTT)를 통해 연결 코드를 가진 기기의 접속 요청을 받고, 암호화된 P2P 터널로 PlayNow Host 의 스트리밍 포트(짝짓기 · 정보 · RTSP · 영상 · 소리 · 조작)를 인터넷 너머로 이어 줍니다. 공유기 포트는 열지 않지만, 연결 코드가 새면 누구나 Host 에 접속을 시도할 수 있게 됩니다 (짝짓기 PIN · 짝지은 기기만 들어오는 것은 그대로). 코드는 짝지은 내 기기에만 주고, 샜다면 '새 코드' 로 바꾸세요. 중계 서버는 봉한(암호화한) 신호만 전달하고 화면 · 입력은 보지 못합니다.	When on, this PC takes connection requests from devices that have the connection code through a public signalling server (MQTT) and carries PlayNow Host's streaming ports (pairing, info, RTSP, video, sound, controls) over the internet in an encrypted P2P tunnel. No router ports are opened, but if the code leaks anyone can try to reach the Host (pairing PIN and paired-devices-only still apply). Give the code only to your own paired devices; if it leaks, make a new code. The signalling server only passes sealed (encrypted) messages and never sees the screen or input.
-중계(TURN) 서버가 없어 양쪽 모두 대칭 NAT(일부 LTE · 회사 · 학교망)이면 연결되지 않습니다. 그럴 땐 Tailscale 이나 RemoteNow 를 쓰세요.	There is no relay (TURN) server, so it cannot connect when both sides are behind a symmetric NAT (some mobile, office and school networks). Use Tailscale or RemoteNow there.
+켜면 이 PC 가 공개 중계 서버(MQTT)를 통해 연결 코드를 가진 기기의 접속 요청을 받고, 암호화된 P2P 터널로 StreamOn 의 스트리밍 포트(짝짓기 · 정보 · RTSP · 영상 · 소리 · 조작)를 인터넷 너머로 이어 줍니다. 공유기 포트는 열지 않지만, 연결 코드가 새면 누구나 Host 에 접속을 시도할 수 있게 됩니다 (짝짓기 PIN · 짝지은 기기만 들어오는 것은 그대로). 코드는 짝지은 내 기기에만 주고, 샜다면 '새 코드' 로 바꾸세요. 중계 서버는 봉한(암호화한) 신호만 전달하고 화면 · 입력은 보지 못합니다.	When on, this PC takes connection requests from devices that have the connection code through a public signalling server (MQTT) and carries StreamOn's streaming ports (pairing, info, RTSP, video, sound, controls) over the internet in an encrypted P2P tunnel. No router ports are opened, but if the code leaks anyone can try to reach the Host (pairing PIN and paired-devices-only still apply). Give the code only to your own paired devices; if it leaks, make a new code. The signalling server only passes sealed (encrypted) messages and never sees the screen or input.
+중계(TURN) 서버가 없어 양쪽 모두 대칭 NAT(일부 LTE · 회사 · 학교망)이면 연결되지 않습니다. 그럴 땐 Tailscale 이나 FarHand 를 쓰세요.	There is no relay (TURN) server, so it cannot connect when both sides are behind a symmetric NAT (some mobile, office and school networks). Use Tailscale or FarHand there.
 시작하는 중…	Starting…
 기기 {0}대 연결됨	{0} device(s) connected
 대칭 NAT (연결이 어려울 수 있음)	symmetric NAT (may not connect)
-다른 PlayNow 가 이미 P2P 를 맡고 있음	Another PlayNow already runs P2P
+다른 CouchOn 이 이미 P2P 를 맡고 있음	Another CouchOn already runs P2P
 중계에 연결하는 중…	Connecting to the signalling server…
 기다리는 중	Waiting
 중계에 연결하지 못함: 	Could not reach the signalling server: 
@@ -913,12 +913,12 @@ UPnP 꺼짐	UPnP is off
 P2P 켬	P2P on
 P2P 끔	P2P off
 코드 없음 (먼저 켜기)	No code (turn it on first)
-P2P 가 꺼져 있습니다 (PlayNow p2p on)	P2P is off (PlayNow p2p on)
+P2P 가 꺼져 있습니다 (CouchOn p2p on)	P2P is off (CouchOn p2p on)
 자체 VPN (P2P)	Built-in VPN (P2P)
 밖에서 연결 (P2P 터널)	Connect from outside (P2P tunnel)
 포트를 열지 않고 인터넷 너머의 폰과 직접 연결 · 기본 꺼짐 · 켤 때 경고	Direct connection to your phone over the internet without opening ports · off by default · warns when turned on
 연결 코드 · QR	Connection code · QR
-폰 카메라로 찍거나 PlayNow 앱의 '밖에서 연결' 에 입력	Scan with the phone camera or type it in the PlayNow app's 'Connect from outside'
+폰 카메라로 찍거나 CouchOn 앱의 '밖에서 연결' 에 입력	Scan with the phone camera or type it in the CouchOn app's 'Connect from outside'
 P2P 상태	P2P status
 중계 · NAT · 연결된 기기 · A = 자세히	Signalling · NAT · connected devices · A = details
 새 연결 코드	New connection code
@@ -939,12 +939,12 @@ UPnP 직접 연결	Direct via UPnP
 모름	Unknown
 밖에서 연결 (P2P) 코드	Connect from outside (P2P) code
 코드 없음	No code
-폰의 PlayNow 앱: PC 길게 누르기 › 밖에서 연결 (P2P) › 연결 코드. 또는 폰 카메라로 QR 을 찍으면 PlayNow 가 열립니다.	In PlayNow on the phone: long-press the PC › Connect from outside (P2P) › Connection code. Or scan the QR code with the phone camera to open PlayNow.
+폰의 CouchOn 앱: PC 길게 누르기 › 밖에서 연결 (P2P) › 연결 코드. 또는 폰 카메라로 QR 을 찍으면 CouchOn 이 열립니다.	In CouchOn on the phone: long-press the PC › Connect from outside (P2P) › Connection code. Or scan the QR code with the phone camera to open CouchOn.
 코드는 짝지은 내 기기에만 주세요. 샜다면 '새 연결 코드' 로 바꾸세요.	Give the code only to your own paired devices. If it leaks, use 'New connection code'.
 밖에서 연결 (자체 VPN · P2P)	Connect from outside (built-in VPN · P2P)
-포트를 열지 않고 인터넷 너머의 폰과 직접 연결합니다: 공개 중계(MQTT)로 봉한 신호만 주고받고 양쪽 공유기에 구멍을 뚫어 PlayNow Host 의 스트리밍을 암호화한 터널로 나릅니다. PlayNow 가 켜져 있는 동안 동작. 기본 꺼짐.	Connects directly to your phone over the internet without opening ports: only sealed signals go through a public server (MQTT), a hole is punched through both routers and PlayNow Host's stream travels in an encrypted tunnel. Works while PlayNow is running. Off by default.
+포트를 열지 않고 인터넷 너머의 폰과 직접 연결합니다: 공개 중계(MQTT)로 봉한 신호만 주고받고 양쪽 공유기에 구멍을 뚫어 StreamOn 의 스트리밍을 암호화한 터널로 나릅니다. CouchOn 이 켜져 있는 동안 동작. 기본 꺼짐.	Connects directly to your phone over the internet without opening ports: only sealed signals go through a public server (MQTT), a hole is punched through both routers and StreamOn's stream travels in an encrypted tunnel. Works while CouchOn is running. Off by default.
 밖에서 연결 (P2P 터널) 켜기	Turn on connecting from outside (P2P tunnel)
 코드 복사	Copy code
 연결 코드	Connection code
-폰의 PlayNow 앱: PC 길게 누르기 › 밖에서 연결 (P2P) › 연결 코드. 또는 폰 카메라로 QR 을 찍으면 PlayNow 가 열립니다. 코드는 짝지은 내 기기에만 주세요.	In PlayNow on the phone: long-press the PC › Connect from outside (P2P) › Connection code. Or scan the QR code with the phone camera to open PlayNow. Give the code only to your own paired devices.
+폰의 CouchOn 앱: PC 길게 누르기 › 밖에서 연결 (P2P) › 연결 코드. 또는 폰 카메라로 QR 을 찍으면 CouchOn 이 열립니다. 코드는 짝지은 내 기기에만 주세요.	In CouchOn on the phone: long-press the PC › Connect from outside (P2P) › Connection code. Or scan the QR code with the phone camera to open CouchOn. Give the code only to your own paired devices.
 연결된 기기	Connected devices

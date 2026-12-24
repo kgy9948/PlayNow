@@ -37,7 +37,7 @@ namespace PlayNow
         {
             Opt.H(T("자체 VPN (P2P)")),
             new Opt { Glyph = Style.IGlobe, Label = T("밖에서 연결 (P2P 터널)"), Sub = T("포트를 열지 않고 인터넷 너머의 폰과 직접 연결 · 기본 꺼짐 · 켤 때 경고"), Value = () => OnOff(P2pHost.On), Change = d => Toggle(h), Run = () => Toggle(h) },
-            new Opt { Glyph = Style.ILock, Label = T("연결 코드 · QR"), Sub = T("폰 카메라로 찍거나 PlayNow 앱의 '밖에서 연결' 에 입력"), Show = () => P2pHost.On, Run = () => h.PushLayer(new QrLayer()) },
+            new Opt { Glyph = Style.ILock, Label = T("연결 코드 · QR"), Sub = T("폰 카메라로 찍거나 CouchOn 앱의 '밖에서 연결' 에 입력"), Show = () => P2pHost.On, Run = () => h.PushLayer(new QrLayer()) },
             new Opt { Label = T("P2P 상태"), Sub = T("중계 · NAT · 연결된 기기 · A = 자세히"), Show = () => P2pHost.On, Value = P2pHost.StatusText, Run = () => Status(h) },
             new Opt { Glyph = Style.IRefresh, Label = T("새 연결 코드"), Sub = T("예전 코드를 가진 기기는 더 이상 연결하지 못함"), Show = () => P2pHost.On, Danger = true,
                 Run = () => Menus.Confirm(h, T("새 연결 코드를 만들까요?"), T("지금 코드를 넣어 둔 폰은 새 코드를 다시 넣어야 밖에서 연결할 수 있습니다."), T("새 코드"), () => { P2pHost.NewCode(); h.PushLayer(new QrLayer()); }) },
@@ -82,7 +82,7 @@ namespace PlayNow
                 float tx = qr.Right + St.P(50), tw = box.Right - tx - St.P(36);
                 St.Str(g, T("밖에서 연결 (P2P) 코드"), St.F(36, true), St.Text, new RectangleF(tx, box.Y + St.P(36), tw, St.P(60)));
                 St.Str(g, _code.Length > 14 ? _code.Substring(0, 14) + "\n" + _code.Substring(15) : _code.Length > 0 ? _code : T("코드 없음"), St.F(40, true), St.Accent, new RectangleF(tx, box.Y + St.P(110), tw, St.P(130)));
-                St.Str(g, T("폰의 PlayNow 앱: PC 길게 누르기 › 밖에서 연결 (P2P) › 연결 코드. 또는 폰 카메라로 QR 을 찍으면 PlayNow 가 열립니다.") + "\n\n" + T("코드는 짝지은 내 기기에만 주세요. 샜다면 '새 연결 코드' 로 바꾸세요."),
+                St.Str(g, T("폰의 CouchOn 앱: PC 길게 누르기 › 밖에서 연결 (P2P) › 연결 코드. 또는 폰 카메라로 QR 을 찍으면 CouchOn 이 열립니다.") + "\n\n" + T("코드는 짝지은 내 기기에만 주세요. 샜다면 '새 연결 코드' 로 바꾸세요."),
                     St.F(23), St.Sub, new RectangleF(tx, box.Y + St.P(260), tw, hgt - St.P(340)), Style.Wrap);
                 St.Hints(g, new RectangleF(box.X, box.Bottom - St.P(70), box.Width - St.P(36), St.P(50)), ("B", T("뒤로")));
             }

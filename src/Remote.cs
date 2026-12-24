@@ -22,7 +22,7 @@ namespace PlayNow
         public static List<(string name, string dir)> SunshineHosts()
         {
             var list = new List<(string, string)>();
-            var pn = HostSetup.Find(); if (pn.Length > 0) list.Add(("PlayNow Host", pn));
+            var pn = HostSetup.Find(); if (pn.Length > 0) list.Add(("StreamOn", pn));
             foreach (var root in new[] { Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86) }.Where(x => x.Length > 0).Distinct())
                 foreach (var name in new[] { "Sunshine", "Apollo", "Vibepollo", "Vibeshine" })
                 {
@@ -64,7 +64,7 @@ namespace PlayNow
         /// <summary>PlayNow Host: (설치 폴더 · 실행 중 · 상태). 설치 안 됐으면 폴더가 ""</summary>
         public static (string dir, bool running, string state) HostInfo()
         {
-            var h = (name: "PlayNow Host", dir: HostSetup.Find());
+            var h = (name: "StreamOn", dir: HostSetup.Find());
             if (h.dir.Length == 0) return ("", false, "");
             bool run = Running("playnowhost"); string state = "";
             try
@@ -81,12 +81,12 @@ namespace PlayNow
             var r = new Info();
             // PlayNow Host: config\playnow-status.json 의 state (connected · streaming)
             if (Running("playnowhost"))
-                foreach (var h in new[] { (name: "PlayNow Host", dir: HostSetup.Find()) }.Where(x => x.dir.Length > 0))
+                foreach (var h in new[] { (name: "StreamOn", dir: HostSetup.Find()) }.Where(x => x.dir.Length > 0))
                 {
                     var st = Path.Combine(h.dir, "config", "playnow-status.json");
                     if (!File.Exists(st)) continue;
                     var m = System.Text.RegularExpressions.Regex.Match(Tail(st, 8192), "\"state\"\\s*:\\s*\"(\\w+)\"");
-                    if (m.Success && (m.Groups[1].Value == "connected" || m.Groups[1].Value == "streaming")) { r.Active = true; r.Host = "PlayNow Host"; }
+                    if (m.Success && (m.Groups[1].Value == "connected" || m.Groups[1].Value == "streaming")) { r.Active = true; r.Host = "StreamOn"; }
                 }
             // Sunshine · Apollo: config\sunshine.log 의 "CLIENT CONNECTED" / "CLIENT DISCONNECTED"
             if (!r.Active && Running("sunshine", "apollo", "playnowhost"))
@@ -140,7 +140,7 @@ namespace PlayNow
                 var icon = Path.Combine(Kit.ExeDir, "playnow-cover.png");
                 apps.Add(new Dictionary<string, object>
                 {
-                    ["name"] = "PlayNow",
+                    ["name"] = "PlayNow" /* 옛 이름 그대로: 폰 앱이 이 이름의 앱을 골라 엶 */,
                     ["uuid"] = string.IsNullOrEmpty(uuid) ? Guid.NewGuid().ToString().ToUpperInvariant() : uuid,
                     ["output"] = "",
                     ["cmd"] = "",
