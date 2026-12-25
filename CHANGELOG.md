@@ -1,5 +1,13 @@
 # CouchOn 변경 기록 · Changelog
 
+## 1.15.1 (2026-12-25) — 창 크기와 업데이트 고침 · Window size and update fixes
+- 설정 창이 최대화 · 최소화에서 돌아올 때마다 길어져 아래쪽이 화면 밖으로 나가던 문제를 고쳤습니다
+- 앱 안에서 업데이트하면 지금 쓰는 CouchOn 이 그 자리에서 바뀝니다. 모든 사용자용으로 폴더를 직접 골라 설치했을 때 사용자 폴더에 하나 더 깔리고 쓰던 것은 옛 버전으로 남던 문제를 고쳤습니다
+
+---
+- The settings window no longer gets taller each time it returns from maximised or minimised, which pushed its lower part off the screen
+- Updating from inside the app now replaces the CouchOn you use. If it was installed for all users in a folder of your choice, a second copy went into your user folder and the one in use stayed old
+
 ## 1.15.0 (2026-12-25) — 새 이름 CouchOn · New name: CouchOn
 - **이름이 CouchOn 으로 바뀌었습니다** (옛 이름 PlayNow). 설정과 기록은 그대로 이어집니다. 게임 목록, 키 맵핑, 자동 실행 · 서비스 방식, 연결한 기기도 그대로입니다.
 - **PlayNow Host 의 새 이름은 StreamOn 입니다**. 이미 설치한 Host 는 다시 설치하지 않아도 지금처럼 스트리밍됩니다. CouchOn 폴더에 남는 PlayNow.exe 는 그 Host 가 부르는 파일이니 지우지 마세요.
